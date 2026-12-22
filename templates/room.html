@@ -944,435 +944,660 @@
 
 <script>
     (() => {
-      const body = document.body;
-      const roomCode = (body.dataset.roomCode || "").trim();
-      const gameType = (body.dataset.gameType || "chess").trim().toLowerCase();
-      const username = (body.dataset.username || "").trim();
-      let myColor = (body.dataset.myColor || "spectator").trim();
+      const form = document.getElementById("chat-form");
+      const input = document.getElementById("chat-input");
+      const sendBtn = document.getElementById("chat-send-btn");
+      const messagesEl = document.getElementById("chat-messages");
+      const statusEl = document.getElementById("ws-status");
+      const bannerEl = document.getElementById("chat-error-banner");
+      const searchInput = document.getElementById("chat-search");
 
-      const wsBadge = document.getElementById("wsBadge");
-      const wsStatusText = document.getElementById("wsStatusText");
-      const phaseText = document.getElementById("phaseText");
-      const turnText = document.getElementById("turnText");
-      const roleText = document.getElementById("roleText");
-      const gameBanner = document.getElementById("gameBanner");
-      const playersList = document.getElementById("playersList");
-      const logList = document.getElementById("logList");
+      // Modallar va tugmalar
+      const groupModal = document.getElementById("group-modal");
+      const createGroupForm = document.getElementById("create-group-form");
+      const groupAvatarInput = document.getElementById("group-avatar-input");
+      const createAvatarPreview = document.getElementById("create-avatar-preview");
+      const memberSearchInput = document.getElementById("member-search-input");
+      const selectedChipsEl = document.getElementById("selected-chips");
+      const memberResultsEl = document.getElementById("member-results");
 
-      const WHITE_PIECES = new Set(["♖", "♘", "♗", "♕", "♔", "♙"]);
-      const BLACK_PIECES = new Set(["♜", "♞", "♝", "♛", "♚", "♟"]);
+      const editRoomModal = document.getElementById("edit-room-modal");
+      const editRoomForm = document.getElementById("edit-room-form");
+      const editRoomSlugInput = document.getElementById("edit-room-slug");
+      const editRoomNameInput = document.getElementById("edit-room-name-input");
+      const editRoomAvatarInput = document.getElementById("edit-room-avatar-input");
+      const editAvatarPreview = document.getElementById("edit-avatar-preview");
+      const removeRoomAvatarBtn = document.getElementById("remove-room-avatar-btn");
 
-      let state = {};
-      try {
-        state = JSON.parse(document.getElementById("initial-state")?.textContent || "{}") || {};
-      } catch (_) {}
+      const editMsgModal = document.getElementById("edit-msg-modal");
+      const editMsgForm = document.getElementById("edit-msg-form");
+      const editMsgIdInput = document.getElementById("edit-msg-id");
+      const editMsgInput = document.getElementById("edit-msg-input");
 
-      let selectedCell = null;
-      let selectedCardIds = new Set();
+      const confirmModal = document.getElementById("confirm-modal");
+      const confirmTitleEl = document.getElementById("confirm-title");
+      const confirmMessageEl = document.getElementById("confirm-message");
+      const okConfirmBtn = document.getElementById("ok-confirm-btn");
+      const cancelConfirmBtn = document.getElementById("cancel-confirm-btn");
+      const closeConfirmBtn = document.getElementById("close-confirm-modal");
+
+      const scrollBottomBtn = document.getElementById("scroll-bottom-btn");
+      const unreadPill = document.getElementById("unread-pill");
+
+      const params = new URLSearchParams(location.search);
+      const room = params.get("room") || "sinf";
+      const externalWsBase = (window.SINFROOM_WS_URL || "").replace(/\/+$/, "");
+
       let socket = null;
-      let pingTimer = null;
-      let retryTimer = null;
-      let retryCount = 0;
-      let manuallyClosed = false;
-      let isConnecting = false;
+      let wsOpen = false;
+      let pollTimer = null;
+      let fallbackActive = false;
+      let lastMsgId = 0;
+      let unreadWhileScrolled = Number(unreadPill?.textContent || 0) || 0;
+      let selectedMembers = new Map();
+      let removeAvatarFlag = false;
+      let confirmResolver = null;
 
-      function formatUnoCard(card) {
-        if (!card) return "—";
-        if (card.value === "wild4") return "WILD +4";
-        if (card.value === "wild") return "WILD";
-        if (card.value === "draw2") return `${String(card.color).toUpperCase()} +2`;
-        return `${String(card.color).toUpperCase()} ${card.value}`;
+      document.querySelectorAll("[data-msg-id]").forEach((el) => {
+        const id = Number(el.dataset.msgId || 0);
+        if (id > lastMsgId) lastMsgId = id;
+      });
+
+      function setBanner(msg) {
+        if (!bannerEl) return;
+        bannerEl.textContent = msg || "";
+        bannerEl.style.display = msg ? "block" : "none";
       }
 
-      function syncMyColor() {
-        if (gameType !== "chess") {
-          myColor = "player";
-          return;
+      function setStatus(text) {
+        if (statusEl) statusEl.textContent = text;
+      }
+
+      function getCsrfToken() {
+        const m = document.cookie.match(/csrftoken=([^;]+)/);
+        return m ? decodeURIComponent(m[1]) : "";
+      }
+
+      function openModal(modal) {
+        if (!modal) return;
+        modal.classList.add("is-open");
+        modal.setAttribute("aria-hidden", "false");
+      }
+
+      function closeModal(modal) {
+        if (!modal) return;
+        modal.classList.remove("is-open");
+        modal.setAttribute("aria-hidden", "true");
+      }
+
+      function askConfirm(message, title = "Tasdiqlash") {
+        return new Promise((resolve) => {
+          confirmResolver = resolve;
+          if (confirmTitleEl) confirmTitleEl.textContent = title;
+          if (confirmMessageEl) confirmMessageEl.textContent = message;
+          openModal(confirmModal);
+        });
+      }
+
+      function finishConfirm(result) {
+        closeModal(confirmModal);
+        if (confirmResolver) {
+          const fn = confirmResolver;
+          confirmResolver = null;
+          fn(result);
         }
-        const roles = state.roles || {};
-        if (roles.white === username) myColor = "white";
-        else if (roles.black === username) myColor = "black";
-        else myColor = "spectator";
       }
 
-      function setStatus(label, mode) {
-        if (wsStatusText) wsStatusText.textContent = label;
-        if (!wsBadge) return;
-        wsBadge.classList.remove("ok", "err");
-        wsBadge.textContent = mode === "ok" ? "FAOL" : mode === "err" ? "UZILGAN" : "ULANMOQDA";
-        if (mode === "ok" || mode === "err") wsBadge.classList.add(mode);
+      okConfirmBtn?.addEventListener("click", () => finishConfirm(true));
+      cancelConfirmBtn?.addEventListener("click", () => finishConfirm(false));
+      closeConfirmBtn?.addEventListener("click", () => finishConfirm(false));
+      confirmModal?.addEventListener("click", (e) => {
+        if (e.target === confirmModal) finishConfirm(false);
+      });
+
+      function isNearBottom() {
+        if (!messagesEl) return true;
+        return messagesEl.scrollHeight - messagesEl.scrollTop - messagesEl.clientHeight < 120;
       }
 
-      function appendLog(text, isError = false) {
-        if (!text || !logList) return;
-        const empty = logList.querySelector(".muted");
-        if (empty) empty.remove();
-        const li = document.createElement("li");
-        li.className = "log-item";
-        if (isError) {
-          li.style.borderColor = "rgba(239,68,68,.55)";
-          li.style.color = "#fca5a5";
+      function updateScrollButton() {
+        if (!scrollBottomBtn || !messagesEl) return;
+        const near = isNearBottom();
+        scrollBottomBtn.classList.toggle("is-visible", !near || unreadWhileScrolled > 0);
+        if (unreadPill) {
+          unreadPill.textContent = String(unreadWhileScrolled);
+          unreadPill.classList.toggle("is-empty", unreadWhileScrolled <= 0);
         }
-        li.textContent = text;
-        logList.prepend(li);
       }
 
-      function sendPayload(payload) {
-        if (!socket || socket.readyState !== WebSocket.OPEN) {
-          appendLog("WebSocket hozircha ulanmagan.", true);
-          return;
-        }
-        socket.send(JSON.stringify(payload));
+      scrollBottomBtn?.addEventListener("click", () => {
+        if (!messagesEl) return;
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+        unreadWhileScrolled = 0;
+        updateScrollButton();
+      });
+
+      messagesEl?.addEventListener("scroll", () => {
+        if (isNearBottom()) unreadWhileScrolled = 0;
+        updateScrollButton();
+      });
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
       }
 
-      function renderPlayers() {
-        const roles = state.roles || {};
-        const list = Array.isArray(state.players) ? state.players : [];
-        playersList.innerHTML = "";
-        if (!list.length) {
-          playersList.innerHTML = '<li class="muted">Bo‘sh</li>';
-          return;
+      function buildAvatarNode(url, username, cls = "msg-avatar") {
+        if (url) {
+          const img = document.createElement("img");
+          img.className = cls;
+          img.src = url;
+          img.alt = username || "user";
+          return img;
         }
-        list.forEach((p) => {
-          const li = document.createElement("li");
-          li.className = "player-item";
-          if (gameType === "chess") {
-            const tag =
-              roles.white === p ? " (white)" :
-              roles.black === p ? " (black)" :
-              " (spectator)";
-            li.textContent = `@${p}${tag}`;
-          } else {
-            const cnt = (state.card_counts && state.card_counts[p] !== undefined) ? ` · ${state.card_counts[p]} karta` : "";
-            li.textContent = `@${p}${cnt}`;
+        const span = document.createElement("span");
+        span.className = cls;
+        span.textContent = (username || "U").slice(0, 1).toUpperCase();
+        return span;
+      }
+
+      function appendMessage(msg) {
+        if (!messagesEl || !msg) return;
+        if (msg.id && document.querySelector(`[data-msg-id="${msg.id}"]`)) return;
+
+        const emptyNotice = messagesEl.querySelector("p.muted");
+        if (emptyNotice) emptyNotice.remove();
+
+        const wasNearBottom = isNearBottom();
+        const isMine = Boolean(msg.is_mine);
+
+        const row = document.createElement("div");
+        row.className = isMine ? "msg-row mine" : "msg-row";
+        if (msg.id) row.dataset.msgId = msg.id;
+        row.dataset.isMine = isMine ? "1" : "0";
+
+        const box = document.createElement("div");
+        box.className = isMine ? "msg mine" : "msg";
+
+        const meta = document.createElement("div");
+        meta.className = "msg-meta";
+
+        const author = document.createElement("strong");
+        author.textContent = `@${msg.sender || "user"}`;
+
+        const right = document.createElement("span");
+        right.textContent = msg.time || "";
+
+        if (msg.edited) {
+          const em = document.createElement("em");
+          em.className = "msg-edited-tag";
+          em.textContent = "(tahrirlangan)";
+          right.appendChild(em);
+        }
+
+        if (isMine && msg.id) {
+          const actions = document.createElement("span");
+          actions.className = "msg-actions";
+          actions.innerHTML = `
+            <button type="button" class="msg-action-btn" title="Tahrirlash" data-edit-msg="${escapeHtml(msg.id)}">✎</button>
+            <button type="button" class="msg-action-btn del" title="O'chirish" data-delete-msg="${escapeHtml(msg.id)}">🗑</button>
+          `;
+          right.appendChild(actions);
+        }
+
+        meta.append(author, right);
+
+        const body = document.createElement("div");
+        body.className = "msg-body";
+        body.textContent = msg.text || "";
+
+        box.append(meta, body);
+
+        const avatar = buildAvatarNode(msg.avatar_url || "", msg.sender || "user", "msg-avatar");
+        if (isMine) {
+          row.append(box, avatar);
+        } else {
+          row.append(avatar, box);
+        }
+
+        messagesEl.appendChild(row);
+
+        if (wasNearBottom || isMine) {
+          messagesEl.scrollTop = messagesEl.scrollHeight;
+          unreadWhileScrolled = 0;
+        } else {
+          unreadWhileScrolled += 1;
+        }
+        updateScrollButton();
+
+        if (msg.id && Number(msg.id) > lastMsgId) lastMsgId = Number(msg.id);
+      }
+
+      function updateMessageDom(msg) {
+        if (!msg || !msg.id) return;
+        const row = document.querySelector(`[data-msg-id="${msg.id}"]`);
+        if (!row) return;
+        const body = row.querySelector(".msg-body");
+        if (body) body.textContent = msg.text || "";
+        const metaRight = row.querySelector(".msg-meta > span");
+        if (metaRight && !metaRight.querySelector(".msg-edited-tag")) {
+          const em = document.createElement("em");
+          em.className = "msg-edited-tag";
+          em.textContent = "(tahrirlangan)";
+          const actions = metaRight.querySelector(".msg-actions");
+          if (actions) metaRight.insertBefore(em, actions);
+          else metaRight.appendChild(em);
+        }
+      }
+
+      function removeMessageDom(msgId) {
+        const row = document.querySelector(`[data-msg-id="${msgId}"]`);
+        if (row) row.remove();
+      }
+
+      async function pollMessages() {
+        try {
+          const res = await fetch(
+            `/chat/messages/?room=${encodeURIComponent(room)}&after=${lastMsgId}`,
+            { credentials: "same-origin" }
+          );
+          if (!res.ok) return;
+          const data = await res.json();
+          if (Array.isArray(data.messages)) {
+            data.messages.forEach(appendMessage);
           }
-          playersList.appendChild(li);
-        });
-      }
-
-      function renderUno() {
-        const playersEl = document.getElementById("unoPlayers");
-        const topEl = document.getElementById("unoTopCard");
-        const metaEl = document.getElementById("unoMeta");
-        const winEl = document.getElementById("unoWinnerBanner");
-        const handEl = document.getElementById("unoHand");
-        const drawBtn = document.getElementById("unoDrawBtn");
-        const playSelBtn = document.getElementById("unoPlaySelectedBtn");
-        if (!playersEl || !topEl || !handEl) return;
-
-        const players = Array.isArray(state.players) ? state.players : [];
-        const currentTurn = state.current_turn || "";
-        const isMyTurn = currentTurn === username && !state.winner;
-
-        if (phaseText) phaseText.textContent = state.phase || "playing";
-        if (turnText) turnText.textContent = currentTurn ? `@${currentTurn}` : "—";
-        if (roleText) roleText.textContent = isMyTurn ? "navbat sizda" : "o‘yinchi";
-
-        if (drawBtn) drawBtn.disabled = !isMyTurn;
-
-        playersEl.innerHTML = "";
-        players.forEach((p) => {
-          const cnt = (state.card_counts && state.card_counts[p]) ?? 0;
-          const unoTag = state.uno_called && state.uno_called[p] ? " [UNO!]" : "";
-          const chip = document.createElement("span");
-          chip.className = `uno-chip${p === currentTurn ? " active" : ""}`;
-          chip.textContent = `@${p}: ${cnt} karta${unoTag}`;
-          playersEl.appendChild(chip);
-        });
-
-        const top = state.top_card;
-        const cClass = `uno-c-${(top && top.color) || "wild"}`;
-        topEl.className = `uno-card-btn ${cClass}`;
-        topEl.textContent = formatUnoCard(top);
-
-        if (metaEl) {
-          const dir = state.direction === -1 ? "← (teskari)" : "→ (soat strelkasi)";
-          const curVal = state.current_value === "wild4" ? "+4" : (state.current_value || "—");
-          metaEl.textContent = `Rang: ${state.current_color || "—"} · Qiymat: ${curVal} · Yo'nalish: ${dir}`;
-        }
-
-        if (winEl) {
-          winEl.textContent = state.winner ? `G'olib: @${state.winner}` : "";
-        }
-
-        gameBanner.className = "banner";
-        gameBanner.textContent = "";
-        if (state.winner) {
-          gameBanner.classList.add("finished");
-          gameBanner.textContent = `UNO tugadi! G'olib: @${state.winner}.`;
-        }
-
-        const hand = Array.isArray(state.my_hand) ? state.my_hand : [];
-        const validIds = new Set(hand.map((c) => c.id));
-        selectedCardIds = new Set([...selectedCardIds].filter((id) => validIds.has(id)));
-
-        if (playSelBtn) {
-          playSelBtn.textContent = `Tanlanganlarni tashlash (${selectedCardIds.size})`;
-          playSelBtn.disabled = !isMyTurn || selectedCardIds.size === 0;
-        }
-
-        handEl.innerHTML = "";
-        if (!hand.length) {
-          handEl.innerHTML = '<span class="muted">Kartalar yo‘q.</span>';
-          return;
-        }
-
-        hand.forEach((card) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          const isSel = selectedCardIds.has(card.id);
-          btn.className = `uno-card-btn uno-c-${card.color || "wild"}${isSel ? " selected" : ""}`;
-          btn.textContent = formatUnoCard(card);
-          btn.disabled = !isMyTurn;
-
-          btn.addEventListener("click", () => {
-            if (!isMyTurn) return;
-            if (selectedCardIds.has(card.id)) {
-              selectedCardIds.delete(card.id);
-            } else {
-              if (selectedCardIds.size > 0) {
-                const firstId = [...selectedCardIds][0];
-                const firstCard = hand.find((c) => c.id === firstId);
-                if (firstCard && firstCard.value !== card.value) {
-                  selectedCardIds.clear();
-                }
-              }
-              selectedCardIds.add(card.id);
-            }
-            renderUno();
-          });
-
-          handEl.appendChild(btn);
-        });
-      }
-
-      function renderMeta() {
-        syncMyColor();
-        if (gameType === "uno") {
-          renderUno();
-          return;
-        }
-
-        const phase = state.phase || "lobby";
-        const turn = state.turn || "white";
-
-        if (phaseText) {
-          phaseText.textContent = phase === "finished"
-            ? (state.winner === "draw" ? "finished (PAT)" : `finished (MOT — ${state.winner})`)
-            : phase;
-        }
-        if (turnText) turnText.textContent = turn;
-        if (roleText) {
-          roleText.textContent =
-            myColor === "black" ? "black (qora — pastda)" :
-            myColor === "white" ? "white (oq — pastda)" :
-            "spectator (faqat ko‘rish)";
-        }
-
-        gameBanner.className = "banner";
-        gameBanner.textContent = "";
-        if (phase === "finished") {
-          gameBanner.classList.add("finished");
-          gameBanner.textContent = state.winner === "draw"
-            ? "O‘yin tugadi: PAT (durang)."
-            : `O‘yin tugadi: MOT! ${String(state.winner || "").toUpperCase()} g‘olib.`;
-        } else if (state.in_check) {
-          gameBanner.classList.add("check");
-          gameBanner.textContent = `SHOH! ${turn.toUpperCase()} shohini himoya qiling.`;
-        }
-      }
-
-      function getViewBoard() {
-        const board = Array.isArray(state.board) ? state.board : [];
-        const flip = myColor === "black";
-        const rows = [];
-        for (let vr = 0; vr < 8; vr++) {
-          const sr = flip ? 7 - vr : vr;
-          const row = [];
-          for (let vc = 0; vc < 8; vc++) {
-            const sc = flip ? 7 - vc : vc;
-            row.push({ r: sr, c: sc, piece: (board[sr] && board[sr][sc]) || "" });
+          if (Array.isArray(data.deleted_ids)) {
+            data.deleted_ids.forEach(removeMessageDom);
           }
-          rows.push(row);
-        }
-        return rows;
-      }
-
-      function renderBoard() {
-        if (gameType !== "chess") return;
-        const boardEl = document.getElementById("chessBoard");
-        if (!boardEl || !Array.isArray(state.board)) return;
-        const rows = getViewBoard();
-        const legalList = (selectedCell && state.legal_moves && state.legal_moves[`${selectedCell.r},${selectedCell.c}`]) || [];
-        const legalSet = new Set(legalList.map(([r, c]) => `${r},${c}`));
-        const turn = state.turn || "white";
-        const checkKing = state.in_check ? (turn === "white" ? "♔" : "♚") : null;
-
-        boardEl.innerHTML = "";
-        rows.forEach((row, vr) => {
-          row.forEach(({ r, c, piece }, vc) => {
-            const cell = document.createElement("div");
-            cell.className = `cell ${(vr + vc) % 2 === 0 ? "light" : "dark"}`;
-            if (selectedCell && selectedCell.r === r && selectedCell.c === c) cell.classList.add("selected");
-            if (legalSet.has(`${r},${c}`)) cell.classList.add("legal");
-            if (checkKing && piece === checkKing) cell.classList.add("in-check");
-            cell.textContent = piece;
-            cell.addEventListener("click", () => handleCellClick(r, c));
-            boardEl.appendChild(cell);
-          });
-        });
-      }
-
-      function handleCellClick(r, c) {
-        if (myColor === "spectator") {
-          return appendLog("Siz tomoshabinsiz (spectator), yurish mumkin emas.", true);
-        }
-        if (state.phase === "finished") {
-          return appendLog("O‘yin tugagan.", true);
-        }
-
-        const piece = (state.board && state.board[r] && state.board[r][c]) || "";
-        const turn = state.turn || "white";
-
-        if (!selectedCell) {
-          if (!piece) return;
-          if (myColor !== turn) return appendLog(`Hozir ${turn} navbati.`, true);
-          if ((myColor === "white" && !WHITE_PIECES.has(piece)) || (myColor === "black" && !BLACK_PIECES.has(piece))) {
-            return appendLog(`Faqat o‘z (${myColor}) donangizni tanlang.`, true);
+          if (Array.isArray(data.edited_messages)) {
+            data.edited_messages.forEach(updateMessageDom);
           }
-          selectedCell = { r, c };
-          renderBoard();
-          return;
-        }
-
-        if (selectedCell.r === r && selectedCell.c === c) {
-          selectedCell = null;
-          renderBoard();
-          return;
-        }
-        if (piece && ((myColor === "white" && WHITE_PIECES.has(piece)) || (myColor === "black" && BLACK_PIECES.has(piece)))) {
-          selectedCell = { r, c };
-          renderBoard();
-          return;
-        }
-
-        sendPayload({ type: "chess_move", from: selectedCell, to: { r, c }, actor: username });
-        selectedCell = null;
-        renderBoard();
+        } catch (_) {}
       }
 
-      document.getElementById("startBtn")?.addEventListener("click", () => {
-        if (gameType === "uno") {
-          sendPayload({ type: "uno_action", payload: { action: "start_uno" } });
-          return;
-        }
-        if (myColor === "spectator") {
-          return appendLog("Tomoshabin o‘yinni boshlay olmaydi.", true);
-        }
-        sendPayload({ type: "start_game", actor: username });
-      });
-
-      document.getElementById("unoPlaySelectedBtn")?.addEventListener("click", () => {
-        if (!selectedCardIds.size) return;
-        const chosenColor = document.getElementById("unoColorSelect")?.value || "red";
-        sendPayload({
-          type: "uno_action",
-          payload: {
-            action: "play_cards",
-            card_ids: [...selectedCardIds],
-            chosen_color: chosenColor,
-          },
-        });
-        selectedCardIds.clear();
-      });
-
-      document.getElementById("unoDrawBtn")?.addEventListener("click", () => {
-        sendPayload({ type: "uno_action", payload: { action: "draw_card" } });
-      });
-
-      document.getElementById("unoCallBtn")?.addEventListener("click", () => {
-        sendPayload({ type: "uno_action", payload: { action: "call_uno" } });
-      });
-
-      function cleanupTimers() {
-        clearInterval(pingTimer);
-        clearTimeout(retryTimer);
-        pingTimer = null;
-        retryTimer = null;
+      function startFallback(reason) {
+        if (fallbackActive) return;
+        fallbackActive = true;
+        wsOpen = false;
+        if (sendBtn) sendBtn.disabled = false;
+        setStatus("HTTP-rejim (faol)");
+        setBanner(reason || "WebSocket bu hostingda ulanmadi — HTTP polling ishga tushdi.");
+        pollMessages();
+        clearInterval(pollTimer);
+        pollTimer = setInterval(pollMessages, 2000);
       }
 
-      function connectWS(force = false) {
-        if (!roomCode || isConnecting) return;
-        if (!force && socket && (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING)) return;
-        cleanupTimers();
-        manuallyClosed = false;
-        isConnecting = true;
-        setStatus("Ulanmoqda...", "wait");
-
+      function connectChatWS() {
         const proto = location.protocol === "https:" ? "wss" : "ws";
-        socket = new WebSocket(`${proto}://${location.host}/ws/games/${encodeURIComponent(roomCode)}/`);
+        const wsUrl = externalWsBase
+          ? `${externalWsBase}/ws/chat/${encodeURIComponent(room)}/`
+          : `${proto}://${location.host}/ws/chat/${encodeURIComponent(room)}/`;
+
+        setStatus("WS ulanmoqda...");
+        try {
+          socket = new WebSocket(wsUrl);
+        } catch (_) {
+          startFallback();
+          return;
+        }
+
+        const handshakeTimeout = setTimeout(() => {
+          if (!wsOpen) {
+            try { socket.close(); } catch (_) {}
+            startFallback("WS javob bermadi — HTTP fallback faollashtirildi.");
+          }
+        }, 3500);
 
         socket.onopen = () => {
-          isConnecting = false;
-          retryCount = 0;
-          setStatus("Faol", "ok");
-          pingTimer = setInterval(() => {
-            if (socket && socket.readyState === WebSocket.OPEN) {
-              socket.send(JSON.stringify({ type: "ping" }));
-            }
-          }, 25000);
+          clearTimeout(handshakeTimeout);
+          wsOpen = true;
+          fallbackActive = false;
+          clearInterval(pollTimer);
+          setBanner("");
+          setStatus("WS faol");
+          if (sendBtn) sendBtn.disabled = false;
         };
 
         socket.onmessage = (event) => {
-          let data = null;
-          try { data = JSON.parse(event.data); } catch (_) { return; }
-          if (!data || data.type === "pong") return;
-          if (data.type === "error") return appendLog(`Xato: ${data.message}`, true);
-          if (data.my_color) myColor = data.my_color;
-          if (data.state) state = { ...state, ...data.state };
-          if (Array.isArray(data.players)) state.players = data.players;
-          if (data.message) appendLog(data.message);
-          selectedCell = null;
-          if (data.type === "uno_update" || data.type === "uno_sync") {
-            selectedCardIds.clear();
-          }
-          renderMeta();
-          renderPlayers();
-          renderBoard();
+          try {
+            const data = JSON.parse(event.data);
+            if (data.type === "message_deleted" && data.id) {
+              removeMessageDom(data.id);
+            } else if (data.type === "message_edited" && data.message) {
+              updateMessageDom(data.message);
+            } else if (data.message) {
+              appendMessage(data.message);
+            } else if (data.text) {
+              appendMessage(data);
+            }
+          } catch (_) {}
         };
 
-        socket.onerror = () => { isConnecting = false; };
+        socket.onerror = () => {
+          clearTimeout(handshakeTimeout);
+          if (!wsOpen) startFallback();
+        };
 
-        socket.onclose = (event) => {
-          isConnecting = false;
-          cleanupTimers();
-          setStatus(`Uzilgan (${event.code})`, "err");
-          if (event.code === 4404) {
-            appendLog("Xona yopilgan yoki topilmadi.", true);
-            return;
-          }
-          if (!manuallyClosed && event.code !== 4401) {
-            retryTimer = setTimeout(() => connectWS(false), Math.min(10000, 1500 * Math.pow(1.5, retryCount++)));
-          }
+        socket.onclose = () => {
+          clearTimeout(handshakeTimeout);
+          wsOpen = false;
+          if (!fallbackActive) startFallback();
         };
       }
 
-      document.getElementById("reconnectBtn")?.addEventListener("click", () => {
-        retryCount = 0;
-        connectWS(true);
+      // Xabar yuborish (WS yoki HTTP POST)
+      form?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const text = (input?.value || "").trim();
+        if (!text) return;
+
+        if (socket && wsOpen && socket.readyState === WebSocket.OPEN) {
+          socket.send(JSON.stringify({ type: "chat_message", room, text }));
+          input.value = "";
+          return;
+        }
+
+        try {
+          const res = await fetch(`/chat/send/?room=${encodeURIComponent(room)}`, {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {
+              "Content-Type": "application/json",
+              "X-CSRFToken": getCsrfToken(),
+            },
+            body: JSON.stringify({ room, text }),
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data.message) appendMessage({ ...data.message, is_mine: true });
+            input.value = "";
+            setBanner("");
+          } else {
+            setBanner(`Xabar yuborilmadi (HTTP ${res.status}).`);
+          }
+        } catch (_) {
+          setBanner("Tarmoq xatosi: xabar yuborib bo'lmadi.");
+        }
       });
 
-      window.addEventListener("beforeunload", () => {
-        manuallyClosed = true;
-        cleanupTimers();
-        if (socket) socket.close(1000);
+      // Xabarni tahrirlash va o'chirish
+      messagesEl?.addEventListener("click", async (e) => {
+        const editBtn = e.target.closest("[data-edit-msg]");
+        if (editBtn) {
+          const msgId = editBtn.dataset.editMsg;
+          const row = document.querySelector(`[data-msg-id="${msgId}"]`);
+          const currentText = row?.querySelector(".msg-body")?.textContent || "";
+          if (editMsgIdInput) editMsgIdInput.value = msgId;
+          if (editMsgInput) editMsgInput.value = currentText;
+          openModal(editMsgModal);
+          return;
+        }
+
+        const delBtn = e.target.closest("[data-delete-msg]");
+        if (delBtn) {
+          const msgId = delBtn.dataset.deleteMsg;
+          const ok = await askConfirm("Ushbu xabarni o'chirishni xohlaysizmi?", "Xabarni o'chirish");
+          if (!ok) return;
+
+          if (socket && wsOpen && socket.readyState === WebSocket.OPEN) {
+            socket.send(JSON.stringify({ type: "delete_message", id: msgId }));
+          }
+          try {
+            const res = await fetch(`/chat/messages/${encodeURIComponent(msgId)}/delete/`, {
+              method: "POST",
+              credentials: "same-origin",
+              headers: { "X-CSRFToken": getCsrfToken() },
+            });
+            if (res.ok) removeMessageDom(msgId);
+          } catch (_) {}
+        }
       });
 
-      renderMeta();
-      renderPlayers();
-      renderBoard();
-      connectWS(false);
+      editMsgForm?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const msgId = editMsgIdInput?.value;
+        const text = (editMsgInput?.value || "").trim();
+        if (!msgId || !text) return;
+
+        if (socket && wsOpen && socket.readyState === WebSocket.OPEN) {
+          socket.send(JSON.stringify({ type: "edit_message", id: msgId, text }));
+        }
+        try {
+          const res = await fetch(`/chat/messages/${encodeURIComponent(msgId)}/edit/`, {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {
+              "Content-Type": "application/json",
+              "X-CSRFToken": getCsrfToken(),
+            },
+            body: JSON.stringify({ text }),
+          });
+          if (res.ok) {
+            const data = await res.json();
+            updateMessageDom(data.message || { id: msgId, text, edited: true });
+            closeModal(editMsgModal);
+          }
+        } catch (_) {}
+      });
+
+      document.getElementById("close-edit-msg-modal")?.addEventListener("click", () => closeModal(editMsgModal));
+
+      // Chat qidiruvi
+      searchInput?.addEventListener("input", () => {
+        const q = (searchInput.value || "").trim().toLowerCase();
+        document.querySelectorAll("#chat-list .chat-thread-wrap").forEach((wrap) => {
+          const hay = wrap.dataset.filterText || "";
+          wrap.style.display = !q || hay.includes(q) ? "" : "none";
+        });
+      });
+
+      // Avatar preview helper
+      function bindImagePreview(inputEl, previewEl) {
+        inputEl?.addEventListener("change", () => {
+          const file = inputEl.files && inputEl.files[0];
+          if (!file || !previewEl) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            previewEl.innerHTML = `<img src="${reader.result}" alt="Preview">`;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+      bindImagePreview(groupAvatarInput, createAvatarPreview);
+      bindImagePreview(editRoomAvatarInput, editAvatarPreview);
+
+      // Guruh yaratish modali
+      document.getElementById("open-group-modal")?.addEventListener("click", () => openModal(groupModal));
+      document.getElementById("close-group-modal")?.addEventListener("click", () => closeModal(groupModal));
+
+      function renderSelectedChips() {
+        if (!selectedChipsEl) return;
+        selectedChipsEl.innerHTML = "";
+        selectedMembers.forEach((username, id) => {
+          const chip = document.createElement("span");
+          chip.className = "user-chip";
+          chip.innerHTML = `@${escapeHtml(username)} <button type="button" data-remove-member="${escapeHtml(id)}">×</button>`;
+          selectedChipsEl.appendChild(chip);
+        });
+      }
+
+      memberResultsEl?.addEventListener("click", (e) => {
+        const btn = e.target.closest(".toggle-member-btn");
+        if (!btn) return;
+        const row = btn.closest(".member-row");
+        if (!row) return;
+        const id = row.dataset.userId;
+        const uname = row.dataset.display;
+        if (selectedMembers.has(id)) {
+          selectedMembers.delete(id);
+          btn.textContent = "Qo'shish";
+        } else {
+          selectedMembers.set(id, uname);
+          btn.textContent = "Olib tashlash";
+        }
+        renderSelectedChips();
+      });
+
+      selectedChipsEl?.addEventListener("click", (e) => {
+        const rem = e.target.closest("[data-remove-member]");
+        if (!rem) return;
+        const id = rem.dataset.removeMember;
+        selectedMembers.delete(id);
+        const row = memberResultsEl?.querySelector(`[data-user-id="${id}"] .toggle-member-btn`);
+        if (row) row.textContent = "Qo'shish";
+        renderSelectedChips();
+      });
+
+      memberSearchInput?.addEventListener("input", () => {
+        const q = (memberSearchInput.value || "").trim().toLowerCase();
+        memberResultsEl?.querySelectorAll(".member-row").forEach((row) => {
+          const uname = row.dataset.username || "";
+          row.style.display = !q || uname.includes(q) ? "" : "none";
+        });
+      });
+
+      createGroupForm?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const name = (document.getElementById("group-name-input")?.value || "").trim();
+        if (!name) return;
+
+        const fd = new FormData();
+        fd.append("name", name);
+        selectedMembers.forEach((_, id) => fd.append("members", id));
+        if (groupAvatarInput?.files?.[0]) fd.append("avatar", groupAvatarInput.files[0]);
+
+        try {
+          const res = await fetch("/chat/groups/create/", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "X-CSRFToken": getCsrfToken() },
+            body: fd,
+          });
+          if (res.ok) {
+            const data = await res.json();
+            location.href = data.redirect_url || `?room=${encodeURIComponent(data.slug || "")}`;
+          }
+        } catch (_) {}
+      });
+
+      // Guruhni tahrirlash / chiqish / o'chirish
+      function openEditRoom(slug, name, avatarUrl) {
+        removeAvatarFlag = false;
+        if (editRoomSlugInput) editRoomSlugInput.value = slug || "";
+        if (editRoomNameInput) editRoomNameInput.value = name || "";
+        if (editRoomAvatarInput) editRoomAvatarInput.value = "";
+        if (editAvatarPreview) {
+          editAvatarPreview.innerHTML = avatarUrl
+            ? `<img src="${escapeHtml(avatarUrl)}" alt="${escapeHtml(name)}">`
+            : escapeHtml((name || "GR").slice(0, 2).toUpperCase());
+        }
+        openModal(editRoomModal);
+      }
+
+      document.getElementById("close-edit-room-modal")?.addEventListener("click", () => closeModal(editRoomModal));
+      removeRoomAvatarBtn?.addEventListener("click", () => {
+        removeAvatarFlag = true;
+        if (editRoomAvatarInput) editRoomAvatarInput.value = "";
+        if (editAvatarPreview) editAvatarPreview.textContent = "GR";
+      });
+
+      editRoomForm?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const slug = editRoomSlugInput?.value;
+        const name = (editRoomNameInput?.value || "").trim();
+        if (!slug || !name) return;
+
+        const fd = new FormData();
+        fd.append("name", name);
+        if (removeAvatarFlag) fd.append("remove_avatar", "1");
+        if (editRoomAvatarInput?.files?.[0]) fd.append("avatar", editRoomAvatarInput.files[0]);
+
+        try {
+          const res = await fetch(`/chat/groups/${encodeURIComponent(slug)}/edit/`, {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "X-CSRFToken": getCsrfToken() },
+            body: fd,
+          });
+          if (res.ok) location.reload();
+        } catch (_) {}
+      });
+
+      async function leaveRoom(slug, name) {
+        const ok = await askConfirm(`"${name}" guruhidan chiqmoqchimisiz?`, "Guruhdan chiqish");
+        if (!ok) return;
+        const res = await fetch(`/chat/groups/${encodeURIComponent(slug)}/leave/`, {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "X-CSRFToken": getCsrfToken() },
+        });
+        if (res.ok) location.href = "{% url 'chat:room' %}";
+      }
+
+      async function deleteRoom(slug, name) {
+        const ok = await askConfirm(`"${name}" chatini butunlay o'chirmoqchimisiz?`, "Chatni o'chirish");
+        if (!ok) return;
+        const res = await fetch(`/chat/groups/${encodeURIComponent(slug)}/delete/`, {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "X-CSRFToken": getCsrfToken() },
+        });
+        if (res.ok) location.href = "{% url 'chat:room' %}";
+      }
+
+      document.getElementById("chat-list")?.addEventListener("click", (e) => {
+        const leaveBtn = e.target.closest("[data-leave-room]");
+        if (leaveBtn) return leaveRoom(leaveBtn.dataset.leaveRoom, leaveBtn.dataset.roomName);
+
+        const editBtn = e.target.closest("[data-edit-room]");
+        if (editBtn) return openEditRoom(editBtn.dataset.editRoom, editBtn.dataset.roomName, editBtn.dataset.roomAvatar);
+
+        const delBtn = e.target.closest("[data-delete-room]");
+        if (delBtn) return deleteRoom(delBtn.dataset.deleteRoom, delBtn.dataset.roomName);
+
+        const dmBtn = e.target.closest("[data-open-dm-ws]");
+        if (dmBtn) {
+          const userId = dmBtn.dataset.openDmWs;
+          fetch("/chat/dm/start/", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {
+              "Content-Type": "application/json",
+              "X-CSRFToken": getCsrfToken(),
+            },
+            body: JSON.stringify({ user_id: userId }),
+          })
+            .then((r) => r.json())
+            .then((d) => {
+              if (d.redirect_url) location.href = d.redirect_url;
+              else if (d.room_slug) location.href = `?room=${encodeURIComponent(d.room_slug)}`;
+            })
+            .catch(() => {});
+        }
+      });
+
+      document.getElementById("leave-current-group-btn")?.addEventListener("click", () => {
+        leaveRoom(room, document.getElementById("current-room-title")?.textContent || room);
+      });
+      document.getElementById("edit-current-room-btn")?.addEventListener("click", () => {
+        const name = document.getElementById("current-room-title")?.textContent || room;
+        const imgSrc = document.querySelector("#current-room-avatar img")?.getAttribute("src") || "";
+        openEditRoom(room, name, imgSrc);
+      });
+      document.getElementById("delete-current-room-btn")?.addEventListener("click", () => {
+        deleteRoom(room, document.getElementById("current-room-title")?.textContent || room);
+      });
+
+      // Boshlang'ich holat
+      if (sendBtn) sendBtn.disabled = false;
+      if (messagesEl) messagesEl.scrollTop = messagesEl.scrollHeight;
+      updateScrollButton();
+      pollMessages();
+      connectChatWS();
     })();
-  </script>
+</script>
 </body>
 </html>
