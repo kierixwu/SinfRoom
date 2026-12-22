@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ room_name|default:"Sinf Chat" }} — Chatlar — SinfRoom</title>
+  <style>
+    :root {
+      --sr-bg: #0f172a;
+      --sr-panel: #1e293b;
+      --sr-panel-2: #111827;
+      --sr-sidebar: #0b1220;
+      --sr-border: #334155;
+      --sr-text: #e2e8f0;
+      --sr-muted: #94a3b8;
+      --sr-accent: #0284c7;
+      --sr-active-bg: rgba(56, 189, 248, 0.14);
+      --sr-active-border: #38bdf8;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--sr-bg);
+      color: var(--sr-text);
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+
+    .sr-shell {
+      display: grid;
+      grid-template-columns: 232px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .sr-sidebar {
+      background: var(--sr-sidebar);
+      border-right: 1px solid var(--sr-border);
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      min-height: 100vh;
+    }
+
+    .sr-brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 8px 14px;
+      border-bottom: 1px solid var(--sr-border);
+    }
+
+    .sr-brand-name { font-size: 1.15rem; font-weight: 800; color: #f8fafc; }
+
+    .sr-brand-tag {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--sr-active-bg);
+      color: #bae6fd;
+      border: 1px solid var(--sr-accent);
+    }
+
+    .sr-nav { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+
+    .sr-nav a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      color: var(--sr-text);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.93rem;
+      border: 1px solid transparent;
+    }
+
+    .sr-nav a:hover { background: var(--sr-panel); border-color: var(--sr-border); }
+    .sr-nav a.is-active { background: var(--sr-active-bg); border-color: var(--sr-active-border); color: #f8fafc; }
+
+    .sr-sidebar-foot {
+      border-top: 1px solid var(--sr-border);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sr-user-box {
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--sr-panel);
+      border: 1px solid var(--sr-border);
+      font-size: 0.85rem;
+      color: var(--sr-muted);
+    }
+
+    .sr-user-box strong { display: block; color: #f8fafc; }
+
+    .sr-main {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      height: 100vh;
+      min-width: 0;
+    }
+
+    .sr-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      background: var(--sr-panel);
+      border: 1px solid var(--sr-border);
+      border-radius: 16px;
+    }
+
+    .sr-btn-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    .btn, button {
+      padding: 8px 13px;
+      border-radius: 11px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: linear-gradient(180deg, #1e293b, #0f172a);
+      color: #f8fafc;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      font-size: 0.86rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:hover, button:hover:not(:disabled) { border-color: var(--sr-active-border); }
+    .btn.primary, button.primary { background: linear-gradient(135deg, #0ea5e9, #2563eb); border-color: transparent; color: #fff; }
+    .btn.danger, button.danger { background: rgba(239, 68, 68, 0.16); border-color: rgba(248, 113, 113, 0.55); color: #fecaca; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-full { width: 100%; }
+
+    .messenger-shell {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 325px minmax(0, 1fr);
+      background: var(--sr-panel);
+      border: 1px solid var(--sr-border);
+      border-radius: 18px;
+      overflow: hidden;
+    }
+
+    .chat-list-pane {
+      background: var(--sr-panel-2);
+      border-right: 1px solid var(--sr-border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .chat-list-head {
+      padding: 13px;
+      border-bottom: 1px solid var(--sr-border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .chat-head-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chat-list-title { font-size: 1rem; font-weight: 800; color: #f8fafc; }
+
+    .chat-search, .modal-input {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 1px solid #475569;
+      background: var(--sr-bg);
+      color: #f8fafc;
+      font-size: 0.86rem;
+      font-family: inherit;
+    }
+
+    .chat-search:focus, .modal-input:focus { outline: none; border-color: var(--sr-active-border); }
+
+    .chat-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .chat-section-label {
+      font-size: 0.69rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--sr-muted);
+      padding: 8px 10px 4px;
+      font-weight: 700;
+    }
+
+    .chat-thread-wrap { display: flex; align-items: center; gap: 4px; }
+
+    .chat-thread {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      text-decoration: none;
+      color: var(--sr-text);
+      border: 1px solid transparent;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .chat-thread:hover { background: var(--sr-panel); }
+    .chat-thread.is-active { background: var(--sr-active-bg); border-color: var(--sr-active-border); }
+
+    button.chat-thread { text-align: left; background: transparent; border-radius: 12px; padding: 9px 11px; }
+    button.chat-thread:hover { background: var(--sr-panel); border-color: transparent; }
+
+    .thread-mini-actions { display: flex; gap: 2px; flex-shrink: 0; }
+
+    .mini-icon-btn {
+      padding: 5px 7px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--sr-muted);
+    }
+
+    .mini-icon-btn:hover { color: #f8fafc; background: var(--sr-panel); border-color: var(--sr-border); }
+    .mini-icon-btn.del:hover { color: #fecaca; background: rgba(239, 68, 68, 0.2); border-color: rgba(248, 113, 113, 0.5); }
+
+    .chat-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.88rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .chat-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      display: block;
+    }
+
+    .avatar-picker {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: var(--sr-panel-2);
+      border: 1px solid var(--sr-border);
+    }
+
+    .avatar-preview {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      color: #fff;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .avatar-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      display: block;
+    }
+
+    .chat-thread-body { min-width: 0; flex: 1; }
+    .chat-thread-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .chat-thread-name { font-weight: 700; font-size: 0.9rem; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chat-badge { font-size: 0.66rem; padding: 2px 7px; border-radius: 999px; background: rgba(56, 189, 248, 0.18); color: #7dd3fc; font-weight: 700; }
+    .chat-thread-sub { font-size: 0.78rem; color: var(--sr-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .chat-pane { position: relative; display: flex; flex-direction: column; min-height: 0; }
+
+    .chat-header {
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--sr-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: rgba(15, 23, 42, 0.45);
+      flex-wrap: wrap;
+    }
+
+    .chat-header-info { display: flex; align-items: center; gap: 12px; }
+
+    .chat-error-banner {
+      display: none;
+      padding: 8px 16px;
+      background: rgba(239, 68, 68, 0.16);
+      border-bottom: 1px solid rgba(248, 113, 113, 0.4);
+      color: #fca5a5;
+      font-size: 0.85rem;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      scroll-behavior: smooth;
+    }
+
+    .unread-divider {
+      align-self: stretch;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 6px 0;
+      color: #7dd3fc;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .unread-divider::before,
+    .unread-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: rgba(56, 189, 248, 0.35);
+    }
+
+    .unread-divider span {
+      padding: 3px 12px;
+      border-radius: 999px;
+      background: rgba(2, 132, 199, 0.22);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      white-space: nowrap;
+    }
+
+    .msg-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      align-self: flex-start;
+      width: fit-content;
+      max-width: min(72%, 650px);
+    }
+
+    .msg-row.mine { align-self: flex-end; }
+
+    .msg-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.8rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .msg {
+      flex: 1 1 auto;
+      min-width: 0;
+      max-width: none;
+      width: auto;
+      padding: 10px 13px;
+      border-radius: 14px;
+      background: var(--sr-panel-2);
+      border: 1px solid var(--sr-border);
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .msg.mine { background: rgba(2, 132, 199, 0.25); border-color: rgba(56, 189, 248, 0.55); }
+
+    .msg-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.76rem;
+      color: var(--sr-muted);
+      margin-bottom: 4px;
+    }
+
+    .msg-actions {
+      display: inline-flex;
+      gap: 4px;
+      margin-left: 8px;
+    }
+
+    .msg-action-btn {
+      all: unset;
+      cursor: pointer;
+      font-size: 0.72rem;
+      color: var(--sr-muted);
+      padding: 1px 4px;
+      border-radius: 6px;
+    }
+
+    .msg-action-btn:hover {
+      color: #f8fafc;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .msg-action-btn.del:hover {
+      color: #fecaca;
+      background: rgba(239, 68, 68, 0.22);
+    }
+
+    .msg-edited-tag {
+      font-size: 0.7rem;
+      color: var(--sr-muted);
+      margin-left: 6px;
+      font-style: italic;
+    }
+
+    .scroll-bottom-btn {
+      position: absolute;
+      right: 22px;
+      bottom: 84px;
+      z-index: 20;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.65);
+      background: rgba(15, 23, 42, 0.94);
+      color: #f8fafc;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(8px);
+    }
+
+    .scroll-bottom-btn.is-visible { display: inline-flex; }
+
+    .unread-pill {
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: #0ea5e9;
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 800;
+      display: inline-grid;
+      place-items: center;
+    }
+
+    .unread-pill.is-empty { display: none; }
+
+    .chat-form {
+      display: flex;
+      gap: 10px;
+      padding: 12px 16px;
+      border-top: 1px solid var(--sr-border);
+      background: var(--sr-panel-2);
+    }
+
+    .chat-form input[type="text"] {
+      flex: 1;
+      min-width: 0;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid #475569;
+      background: var(--sr-bg);
+      color: #f8fafc;
+      font-family: inherit;
+    }
+
+    .sr-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .sr-modal.is-open { display: flex; }
+
+    .sr-modal-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--sr-panel);
+      border: 1px solid var(--sr-border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 86vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .confirm-text { color: var(--sr-text); font-size: 0.92rem; line-height: 1.5; }
+    .confirm-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+    .selected-chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 24px; }
+
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--sr-active-bg);
+      border: 1px solid var(--sr-active-border);
+      color: #e0f2fe;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .user-chip button { all: unset; cursor: pointer; font-weight: 800; padding: 0 2px; }
+
+    .member-results { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; }
+
+    .member-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--sr-panel-2);
+      border: 1px solid var(--sr-border);
+      font-size: 0.88rem;
+    }
+
+    .member-user-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .member-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.78rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .muted { color: var(--sr-muted); font-size: 0.83rem; }
+
+    @media (max-width: 980px) {
+      .sr-shell { grid-template-columns: 1fr; }
+      .sr-sidebar { position: static; min-height: auto; }
+      .sr-main { height: auto; min-height: 85vh; }
+      .messenger-shell { grid-template-columns: 1fr; }
+      .chat-list-pane { max-height: 280px; border-right: none; border-bottom: 1px solid var(--sr-border); }
+      .msg-row { max-width: 88%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sr-shell">
+    <aside class="sr-sidebar">
+      <div>
+        <div class="sr-brand">
+          <span class="sr-brand-name">SinfRoom</span>
+          <span class="sr-brand-tag">LIVE</span>
+        </div>
+        <nav class="sr-nav">
+          <a href="{% url 'feed:home' %}">Lenta</a>
+          <a class="is-active" href="{% url 'chat:room' %}">Chatlar</a>
+          <a href="{% url 'games:lobby' %}">O'yin xonalari</a>
+          <a href="{% url 'accounts:follow_requests' %}">Obuna so'rovlari</a>
+          {% if request.user.is_authenticated and request.user.username %}
+            <a href="{% url 'accounts:profile' request.user.username %}">Profilim (@{{ request.user.username }})</a>
+          {% endif %}
+        </nav>
+      </div>
+
+      <div class="sr-sidebar-foot">
+        {% if request.user.is_authenticated %}
+          <div class="sr-user-box">
+            <strong>@{{ request.user.username }}</strong>
+            <span>Faol sessiya</span>
+          </div>
+          <form method="post" action="{% url 'accounts:logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn-full">Chiqish</button>
+          </form>
+        {% else %}
+          <a class="btn primary btn-full" href="{% url 'accounts:login' %}">Kirish</a>
+        {% endif %}
+      </div>
+    </aside>
+
+    <main class="sr-main">
+      <div class="sr-topbar">
+        <div class="sr-btn-group">
+          <button type="button" onclick="history.back()">Orqaga</button>
+          <button type="button" onclick="history.forward()">Oldinga</button>
+        </div>
+        <div class="sr-btn-group">
+          <a class="btn" href="{% url 'feed:home' %}">Lenta</a>
+          <a class="btn" href="{% url 'chat:room' %}">Chatlar</a>
+          <a class="btn" href="{% url 'games:lobby' %}">Xonalar</a>
+          {% if request.user.is_authenticated and request.user.username %}
+            <a class="btn primary" href="{% url 'accounts:profile' request.user.username %}">@{{ request.user.username }}</a>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="messenger-shell">
+        <aside class="chat-list-pane" aria-label="Chatlar ro'yxati">
+          <div class="chat-list-head">
+            <div class="chat-head-row">
+              <div class="chat-list-title">Chatlar</div>
+              <button type="button" class="btn primary" id="open-group-modal">+ Guruh</button>
+            </div>
+            <input type="text" class="chat-search" id="chat-search" placeholder="Chat yoki @username qidirish...">
+          </div>
+
+          <div class="chat-list" id="chat-list">
+            <div class="chat-section-label">Sinf</div>
+            <div class="chat-thread-wrap" data-filter-text="sinf chat asosiy">
+              <a class="chat-thread {% if not current_room or current_room == 'sinf' %}is-active{% endif %}" href="{% url 'chat:room' %}?room=sinf">
+                <div class="chat-avatar">SC</div>
+                <div class="chat-thread-body">
+                  <div class="chat-thread-top">
+                    <span class="chat-thread-name">Sinf Chat</span>
+                    <span class="chat-badge">Asosiy</span>
+                  </div>
+                  <div class="chat-thread-sub">Butun sinf umumiy xonasi</div>
+                </div>
+              </a>
+            </div>
+
+            <div class="chat-section-label">Guruhlar</div>
+            {% for grp in group_rooms %}
+              <div class="chat-thread-wrap" data-filter-text="{{ grp.name|lower }} guruh">
+                <a class="chat-thread {% if current_room == grp.slug %}is-active{% endif %}" href="{% url 'chat:room' %}?room={{ grp.slug }}">
+                  {% if grp.avatar %}
+                    <div class="chat-avatar"><img src="{{ grp.avatar.url }}" alt="{{ grp.name }}"></div>
+                  {% else %}
+                    <div class="chat-avatar">{{ grp.name|slice:":2"|upper }}</div>
+                  {% endif %}
+                  <div class="chat-thread-body">
+                    <div class="chat-thread-top"><span class="chat-thread-name">{{ grp.name }}</span></div>
+                    <div class="chat-thread-sub">{{ grp.members.count }} ishtirokchi</div>
+                  </div>
+                </a>
+                <div class="thread-mini-actions">
+                  <button type="button" class="mini-icon-btn" title="Guruhdan chiqish" data-leave-room="{{ grp.slug }}" data-room-name="{{ grp.name }}">↩</button>
+                  {% if grp.is_owner %}
+                    <button
+                      type="button"
+                      class="mini-icon-btn"
+                      title="Guruhni tahrirlash"
+                      data-edit-room="{{ grp.slug }}"
+                      data-room-name="{{ grp.name }}"
+                      data-room-avatar="{% if grp.avatar %}{{ grp.avatar.url }}{% endif %}"
+                    >✎</button>
+                    <button type="button" class="mini-icon-btn del" title="Guruhni o'chirish" data-delete-room="{{ grp.slug }}" data-room-name="{{ grp.name }}">🗑</button>
+                  {% endif %}
+                </div>
+              </div>
+            {% empty %}
+              <p class="muted" style="padding: 4px 10px;">Guruhlar hali yo'q.</p>
+            {% endfor %}
+
+            <div class="chat-section-label">O'zaro obuna (OneToOne chat)</div>
+            {% for item in mutual_users %}
+              {% if item.room_slug %}
+                <div class="chat-thread-wrap" data-filter-text="{{ item.user.username|lower }} dm">
+                  <a class="chat-thread {% if current_room == item.room_slug %}is-active{% endif %}" href="{% url 'chat:room' %}?room={{ item.room_slug }}">
+                    {% if item.user.avatar %}
+                      <div class="chat-avatar"><img src="{{ item.user.avatar.url }}" alt="{{ item.user.username }}"></div>
+                    {% else %}
+                      <div class="chat-avatar">{{ item.user.username|slice:":2"|upper }}</div>
+                    {% endif %}
+                    <div class="chat-thread-body">
+                      <div class="chat-thread-top">
+                        <span class="chat-thread-name">@{{ item.user.username }}</span>
+                        <span class="chat-badge">DM</span>
+                      </div>
+                      <div class="chat-thread-sub">Shaxsiy chat faol</div>
+                    </div>
+                  </a>
+                </div>
+              {% else %}
+                <div class="chat-thread-wrap" data-filter-text="{{ item.user.username|lower }} dm">
+                  <button type="button" class="chat-thread" data-open-dm-ws="{{ item.user.id }}" data-username="{{ item.user.username }}">
+                    {% if item.user.avatar %}
+                      <div class="chat-avatar"><img src="{{ item.user.avatar.url }}" alt="{{ item.user.username }}"></div>
+                    {% else %}
+                      <div class="chat-avatar">{{ item.user.username|slice:":2"|upper }}</div>
+                    {% endif %}
+                    <div class="chat-thread-body">
+                      <div class="chat-thread-top">
+                        <span class="chat-thread-name">@{{ item.user.username }}</span>
+                        <span class="chat-badge">Yangi</span>
+                      </div>
+                      <div class="chat-thread-sub">Bosib shaxsiy chat ochish</div>
+                    </div>
+                  </button>
+                </div>
+              {% endif %}
+            {% empty %}
+              <p class="muted" style="padding: 4px 10px;">O'zaro obuna bo'lgan foydalanuvchilar yo'q.</p>
+            {% endfor %}
+          </div>
+        </aside>
+
+        <section class="chat-pane" aria-label="Tanlangan chat">
+          <div class="chat-header">
+            <div class="chat-header-info">
+              {% if room_avatar_url %}
+                <div class="chat-avatar" id="current-room-avatar"><img src="{{ room_avatar_url }}" alt="{{ room_name|default:'Chat' }}"></div>
+              {% else %}
+                <div class="chat-avatar" id="current-room-avatar">{{ room_name|default:"SC"|slice:":2"|upper }}</div>
+              {% endif %}
+              <div>
+                <h3 id="current-room-title">{{ room_name|default:"Sinf Chat" }}</h3>
+                <span class="muted" id="ws-status">WS ulanmoqda...</span>
+              </div>
+            </div>
+
+            {% if current_room and current_room != "sinf" %}
+              <div class="sr-btn-group">
+                {% if is_group_room %}
+                  <button type="button" class="btn" id="leave-current-group-btn">Guruhdan chiqish</button>
+                {% endif %}
+                {% if is_room_owner %}
+                  <button type="button" class="btn" id="edit-current-room-btn">Tahrirlash</button>
+                  <button type="button" class="btn danger" id="delete-current-room-btn">Chatni o'chirish</button>
+                {% endif %}
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="chat-error-banner" id="chat-error-banner"></div>
+
+          <div class="chat-messages" id="chat-messages">
+            {% for msg in messages %}
+              {% if first_unread_id and msg.id == first_unread_id %}
+                <div class="unread-divider" id="unread-divider" data-unread-divider>
+                  <span id="unread-divider-text">{{ unread_count }} ta o'qilmagan xabar</span>
+                </div>
+              {% endif %}
+
+              {% if msg.sender == request.user %}
+                <div class="msg-row mine" data-msg-id="{{ msg.id }}" data-is-mine="1">
+                  <div class="msg mine">
+                    <div class="msg-meta">
+                      <strong>@{{ msg.sender.username }}</strong>
+                      <span>
+                        {{ msg.created_at|date:"H:i" }}
+                        {% if msg.edited_at %}<em class="msg-edited-tag">(tahrirlangan)</em>{% endif %}
+                        <span class="msg-actions">
+                          <button type="button" class="msg-action-btn" title="Tahrirlash" data-edit-msg="{{ msg.id }}">✎</button>
+                          <button type="button" class="msg-action-btn del" title="O'chirish" data-delete-msg="{{ msg.id }}">🗑</button>
+                        </span>
+                      </span>
+                    </div>
+                    <div class="msg-body">{{ msg.text }}</div>
+                  </div>
+                  {% if msg.sender.avatar %}
+                    <img class="msg-avatar" src="{{ msg.sender.avatar.url }}" alt="{{ msg.sender.username }}">
+                  {% else %}
+                    <span class="msg-avatar">{{ msg.sender.username|slice:":1"|upper }}</span>
+                  {% endif %}
+                </div>
+              {% else %}
+                <div class="msg-row" data-msg-id="{{ msg.id }}" data-is-mine="0">
+                  {% if msg.sender.avatar %}
+                    <img class="msg-avatar" src="{{ msg.sender.avatar.url }}" alt="{{ msg.sender.username }}">
+                  {% else %}
+                    <span class="msg-avatar">{{ msg.sender.username|slice:":1"|upper }}</span>
+                  {% endif %}
+                  <div class="msg">
+                    <div class="msg-meta">
+                      <strong>@{{ msg.sender.username }}</strong>
+                      <span>
+                        {{ msg.created_at|date:"H:i" }}
+                        {% if msg.edited_at %}<em class="msg-edited-tag">(tahrirlangan)</em>{% endif %}
+                      </span>
+                    </div>
+                    <div class="msg-body">{{ msg.text }}</div>
+                  </div>
+                </div>
+              {% endif %}
+            {% empty %}
+              <p class="muted">Hozircha xabarlar yo'q. Birinchi bo'lib yozing.</p>
+            {% endfor %}
+          </div>
+
+          <button type="button" class="scroll-bottom-btn" id="scroll-bottom-btn" title="Eng pastga tushish">
+            <span>↓ Pastga</span>
+            <span class="unread-pill {% if not unread_count %}is-empty{% endif %}" id="unread-pill">{{ unread_count|default:0 }}</span>
+          </button>
+
+          <form class="chat-form" id="chat-form" novalidate>
+            <input type="text" name="body" id="chat-input" placeholder="Xabar yozing..." autocomplete="off" required>
+            <button type="submit" class="primary" id="chat-send-btn" disabled>Yuborish</button>
+          </form>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Guruh yaratish modali -->
+  <div class="sr-modal" id="group-modal" aria-hidden="true">
+    <form class="sr-modal-card" id="create-group-form" enctype="multipart/form-data" novalidate>
+      <div class="chat-head-row">
+        <h3>Yangi guruh yaratish</h3>
+        <button type="button" class="btn" id="close-group-modal">✕</button>
+      </div>
+
+      <div class="avatar-picker">
+        <span class="avatar-preview" id="create-avatar-preview">GR</span>
+        <div style="flex:1;min-width:0;">
+          <label class="muted" for="group-avatar-input" style="display:block;margin-bottom:4px;">Guruh avatari (ixtiyoriy)</label>
+          <input type="file" id="group-avatar-input" accept="image/*" style="font-size:0.8rem;color:var(--sr-text);">
+        </div>
+      </div>
+
+      <input type="text" class="modal-input" id="group-name-input" placeholder="Guruh nomi..." required>
+      <input type="text" class="modal-input" id="member-search-input" placeholder="@username bo'yicha qidirish..." autocomplete="off">
+      <div class="selected-chips" id="selected-chips"></div>
+      <div class="member-results" id="member-results">
+        {% for u in users %}
+          <div class="member-row" data-username="{{ u.username|lower }}" data-user-id="{{ u.id }}" data-display="{{ u.username }}">
+            <div class="member-user-info">
+              {% if u.avatar %}
+                <img class="member-avatar" src="{{ u.avatar.url }}" alt="{{ u.username }}">
+              {% else %}
+                <span class="member-avatar">{{ u.username|slice:":1"|upper }}</span>
+              {% endif %}
+              <span>@{{ u.username }}</span>
+            </div>
+            <button type="button" class="btn toggle-member-btn">Qo'shish</button>
+          </div>
+        {% empty %}
+          <p class="muted">Foydalanuvchilar topilmadi.</p>
+        {% endfor %}
+      </div>
+      <button type="submit" class="primary">Guruhni yaratish</button>
+    </form>
+  </div>
+
+  <!-- Chat nomini va avatarini tahrirlash modali -->
+  <div class="sr-modal" id="edit-room-modal" aria-hidden="true">
+    <form class="sr-modal-card" id="edit-room-form" enctype="multipart/form-data" novalidate>
+      <div class="chat-head-row">
+        <h3>Guruhni tahrirlash</h3>
+        <button type="button" class="btn" id="close-edit-room-modal">✕</button>
+      </div>
+
+      <div class="avatar-picker">
+        <span class="avatar-preview" id="edit-avatar-preview">GR</span>
+        <div style="flex:1;min-width:0;">
+          <label class="muted" for="edit-room-avatar-input" style="display:block;margin-bottom:4px;">Yangi avatar</label>
+          <input type="file" id="edit-room-avatar-input" accept="image/*" style="font-size:0.8rem;color:var(--sr-text);">
+        </div>
+        <button type="button" class="btn danger" id="remove-room-avatar-btn">O'chirish</button>
+      </div>
+
+      <input type="hidden" id="edit-room-slug">
+      <input type="text" class="modal-input" id="edit-room-name-input" placeholder="Yangi nom..." required>
+      <button type="submit" class="primary">Saqlash</button>
+    </form>
+  </div>
+
+  <!-- Xabarni tahrirlash modali -->
+  <div class="sr-modal" id="edit-msg-modal" aria-hidden="true">
+    <form class="sr-modal-card" id="edit-msg-form" novalidate>
+      <div class="chat-head-row">
+        <h3>Xabarni tahrirlash</h3>
+        <button type="button" class="btn" id="close-edit-msg-modal">✕</button>
+      </div>
+      <input type="hidden" id="edit-msg-id">
+      <input type="text" class="modal-input" id="edit-msg-input" placeholder="Yangi xabar matni..." required>
+      <button type="submit" class="primary">Saqlash</button>
+    </form>
+  </div>
+
+  <!-- Tasdiqlash modali -->
+  <div class="sr-modal" id="confirm-modal" aria-hidden="true">
+    <div class="sr-modal-card" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+      <div class="chat-head-row">
+        <h3 id="confirm-title">Tasdiqlash</h3>
+        <button type="button" class="btn" id="close-confirm-modal">✕</button>
+      </div>
+      <p class="confirm-text" id="confirm-message"></p>
+      <div class="confirm-actions">
+        <button type="button" class="btn" id="cancel-confirm-btn">Bekor qilish</button>
+        <button type="button" class="primary" id="ok-confirm-btn">Tasdiqlash</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+    (() => {
+      const body = document.body;
+      const roomCode = (body.dataset.roomCode || "").trim();
+      const gameType = (body.dataset.gameType || "chess").trim().toLowerCase();
+      const username = (body.dataset.username || "").trim();
+      let myColor = (body.dataset.myColor || "spectator").trim();
+
+      const wsBadge = document.getElementById("wsBadge");
+      const wsStatusText = document.getElementById("wsStatusText");
+      const phaseText = document.getElementById("phaseText");
+      const turnText = document.getElementById("turnText");
+      const roleText = document.getElementById("roleText");
+      const gameBanner = document.getElementById("gameBanner");
+      const playersList = document.getElementById("playersList");
+      const logList = document.getElementById("logList");
+
+      const WHITE_PIECES = new Set(["♖", "♘", "♗", "♕", "♔", "♙"]);
+      const BLACK_PIECES = new Set(["♜", "♞", "♝", "♛", "♚", "♟"]);
+
+      let state = {};
+      try {
+        state = JSON.parse(document.getElementById("initial-state")?.textContent || "{}") || {};
+      } catch (_) {}
+
+      let selectedCell = null;
+      let selectedCardIds = new Set();
+      let socket = null;
+      let pingTimer = null;
+      let retryTimer = null;
+      let retryCount = 0;
+      let manuallyClosed = false;
+      let isConnecting = false;
+
+      function formatUnoCard(card) {
+        if (!card) return "—";
+        if (card.value === "wild4") return "WILD +4";
+        if (card.value === "wild") return "WILD";
+        if (card.value === "draw2") return `${String(card.color).toUpperCase()} +2`;
+        return `${String(card.color).toUpperCase()} ${card.value}`;
+      }
+
+      function syncMyColor() {
+        if (gameType !== "chess") {
+          myColor = "player";
+          return;
+        }
+        const roles = state.roles || {};
+        if (roles.white === username) myColor = "white";
+        else if (roles.black === username) myColor = "black";
+        else myColor = "spectator";
+      }
+
+      function setStatus(label, mode) {
+        if (wsStatusText) wsStatusText.textContent = label;
+        if (!wsBadge) return;
+        wsBadge.classList.remove("ok", "err");
+        wsBadge.textContent = mode === "ok" ? "FAOL" : mode === "err" ? "UZILGAN" : "ULANMOQDA";
+        if (mode === "ok" || mode === "err") wsBadge.classList.add(mode);
+      }
+
+      function appendLog(text, isError = false) {
+        if (!text || !logList) return;
+        const empty = logList.querySelector(".muted");
+        if (empty) empty.remove();
+        const li = document.createElement("li");
+        li.className = "log-item";
+        if (isError) {
+          li.style.borderColor = "rgba(239,68,68,.55)";
+          li.style.color = "#fca5a5";
+        }
+        li.textContent = text;
+        logList.prepend(li);
+      }
+
+      function sendPayload(payload) {
+        if (!socket || socket.readyState !== WebSocket.OPEN) {
+          appendLog("WebSocket hozircha ulanmagan.", true);
+          return;
+        }
+        socket.send(JSON.stringify(payload));
+      }
+
+      function renderPlayers() {
+        const roles = state.roles || {};
+        const list = Array.isArray(state.players) ? state.players : [];
+        playersList.innerHTML = "";
+        if (!list.length) {
+          playersList.innerHTML = '<li class="muted">Bo‘sh</li>';
+          return;
+        }
+        list.forEach((p) => {
+          const li = document.createElement("li");
+          li.className = "player-item";
+          if (gameType === "chess") {
+            const tag =
+              roles.white === p ? " (white)" :
+              roles.black === p ? " (black)" :
+              " (spectator)";
+            li.textContent = `@${p}${tag}`;
+          } else {
+            const cnt = (state.card_counts && state.card_counts[p] !== undefined) ? ` · ${state.card_counts[p]} karta` : "";
+            li.textContent = `@${p}${cnt}`;
+          }
+          playersList.appendChild(li);
+        });
+      }
+
+      function renderUno() {
+        const playersEl = document.getElementById("unoPlayers");
+        const topEl = document.getElementById("unoTopCard");
+        const metaEl = document.getElementById("unoMeta");
+        const winEl = document.getElementById("unoWinnerBanner");
+        const handEl = document.getElementById("unoHand");
+        const drawBtn = document.getElementById("unoDrawBtn");
+        const playSelBtn = document.getElementById("unoPlaySelectedBtn");
+        if (!playersEl || !topEl || !handEl) return;
+
+        const players = Array.isArray(state.players) ? state.players : [];
+        const currentTurn = state.current_turn || "";
+        const isMyTurn = currentTurn === username && !state.winner;
+
+        if (phaseText) phaseText.textContent = state.phase || "playing";
+        if (turnText) turnText.textContent = currentTurn ? `@${currentTurn}` : "—";
+        if (roleText) roleText.textContent = isMyTurn ? "navbat sizda" : "o‘yinchi";
+
+        if (drawBtn) drawBtn.disabled = !isMyTurn;
+
+        playersEl.innerHTML = "";
+        players.forEach((p) => {
+          const cnt = (state.card_counts && state.card_counts[p]) ?? 0;
+          const unoTag = state.uno_called && state.uno_called[p] ? " [UNO!]" : "";
+          const chip = document.createElement("span");
+          chip.className = `uno-chip${p === currentTurn ? " active" : ""}`;
+          chip.textContent = `@${p}: ${cnt} karta${unoTag}`;
+          playersEl.appendChild(chip);
+        });
+
+        const top = state.top_card;
+        const cClass = `uno-c-${(top && top.color) || "wild"}`;
+        topEl.className = `uno-card-btn ${cClass}`;
+        topEl.textContent = formatUnoCard(top);
+
+        if (metaEl) {
+          const dir = state.direction === -1 ? "← (teskari)" : "→ (soat strelkasi)";
+          const curVal = state.current_value === "wild4" ? "+4" : (state.current_value || "—");
+          metaEl.textContent = `Rang: ${state.current_color || "—"} · Qiymat: ${curVal} · Yo'nalish: ${dir}`;
+        }
+
+        if (winEl) {
+          winEl.textContent = state.winner ? `G'olib: @${state.winner}` : "";
+        }
+
+        gameBanner.className = "banner";
+        gameBanner.textContent = "";
+        if (state.winner) {
+          gameBanner.classList.add("finished");
+          gameBanner.textContent = `UNO tugadi! G'olib: @${state.winner}.`;
+        }
+
+        const hand = Array.isArray(state.my_hand) ? state.my_hand : [];
+        const validIds = new Set(hand.map((c) => c.id));
+        selectedCardIds = new Set([...selectedCardIds].filter((id) => validIds.has(id)));
+
+        if (playSelBtn) {
+          playSelBtn.textContent = `Tanlanganlarni tashlash (${selectedCardIds.size})`;
+          playSelBtn.disabled = !isMyTurn || selectedCardIds.size === 0;
+        }
+
+        handEl.innerHTML = "";
+        if (!hand.length) {
+          handEl.innerHTML = '<span class="muted">Kartalar yo‘q.</span>';
+          return;
+        }
+
+        hand.forEach((card) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const isSel = selectedCardIds.has(card.id);
+          btn.className = `uno-card-btn uno-c-${card.color || "wild"}${isSel ? " selected" : ""}`;
+          btn.textContent = formatUnoCard(card);
+          btn.disabled = !isMyTurn;
+
+          btn.addEventListener("click", () => {
+            if (!isMyTurn) return;
+            if (selectedCardIds.has(card.id)) {
+              selectedCardIds.delete(card.id);
+            } else {
+              if (selectedCardIds.size > 0) {
+                const firstId = [...selectedCardIds][0];
+                const firstCard = hand.find((c) => c.id === firstId);
+                if (firstCard && firstCard.value !== card.value) {
+                  selectedCardIds.clear();
+                }
+              }
+              selectedCardIds.add(card.id);
+            }
+            renderUno();
+          });
+
+          handEl.appendChild(btn);
+        });
+      }
+
+      function renderMeta() {
+        syncMyColor();
+        if (gameType === "uno") {
+          renderUno();
+          return;
+        }
+
+        const phase = state.phase || "lobby";
+        const turn = state.turn || "white";
+
+        if (phaseText) {
+          phaseText.textContent = phase === "finished"
+            ? (state.winner === "draw" ? "finished (PAT)" : `finished (MOT — ${state.winner})`)
+            : phase;
+        }
+        if (turnText) turnText.textContent = turn;
+        if (roleText) {
+          roleText.textContent =
+            myColor === "black" ? "black (qora — pastda)" :
+            myColor === "white" ? "white (oq — pastda)" :
+            "spectator (faqat ko‘rish)";
+        }
+
+        gameBanner.className = "banner";
+        gameBanner.textContent = "";
+        if (phase === "finished") {
+          gameBanner.classList.add("finished");
+          gameBanner.textContent = state.winner === "draw"
+            ? "O‘yin tugadi: PAT (durang)."
+            : `O‘yin tugadi: MOT! ${String(state.winner || "").toUpperCase()} g‘olib.`;
+        } else if (state.in_check) {
+          gameBanner.classList.add("check");
+          gameBanner.textContent = `SHOH! ${turn.toUpperCase()} shohini himoya qiling.`;
+        }
+      }
+
+      function getViewBoard() {
+        const board = Array.isArray(state.board) ? state.board : [];
+        const flip = myColor === "black";
+        const rows = [];
+        for (let vr = 0; vr < 8; vr++) {
+          const sr = flip ? 7 - vr : vr;
+          const row = [];
+          for (let vc = 0; vc < 8; vc++) {
+            const sc = flip ? 7 - vc : vc;
+            row.push({ r: sr, c: sc, piece: (board[sr] && board[sr][sc]) || "" });
+          }
+          rows.push(row);
+        }
+        return rows;
+      }
+
+      function renderBoard() {
+        if (gameType !== "chess") return;
+        const boardEl = document.getElementById("chessBoard");
+        if (!boardEl || !Array.isArray(state.board)) return;
+        const rows = getViewBoard();
+        const legalList = (selectedCell && state.legal_moves && state.legal_moves[`${selectedCell.r},${selectedCell.c}`]) || [];
+        const legalSet = new Set(legalList.map(([r, c]) => `${r},${c}`));
+        const turn = state.turn || "white";
+        const checkKing = state.in_check ? (turn === "white" ? "♔" : "♚") : null;
+
+        boardEl.innerHTML = "";
+        rows.forEach((row, vr) => {
+          row.forEach(({ r, c, piece }, vc) => {
+            const cell = document.createElement("div");
+            cell.className = `cell ${(vr + vc) % 2 === 0 ? "light" : "dark"}`;
+            if (selectedCell && selectedCell.r === r && selectedCell.c === c) cell.classList.add("selected");
+            if (legalSet.has(`${r},${c}`)) cell.classList.add("legal");
+            if (checkKing && piece === checkKing) cell.classList.add("in-check");
+            cell.textContent = piece;
+            cell.addEventListener("click", () => handleCellClick(r, c));
+            boardEl.appendChild(cell);
+          });
+        });
+      }
+
+      function handleCellClick(r, c) {
+        if (myColor === "spectator") {
+          return appendLog("Siz tomoshabinsiz (spectator), yurish mumkin emas.", true);
+        }
+        if (state.phase === "finished") {
+          return appendLog("O‘yin tugagan.", true);
+        }
+
+        const piece = (state.board && state.board[r] && state.board[r][c]) || "";
+        const turn = state.turn || "white";
+
+        if (!selectedCell) {
+          if (!piece) return;
+          if (myColor !== turn) return appendLog(`Hozir ${turn} navbati.`, true);
+          if ((myColor === "white" && !WHITE_PIECES.has(piece)) || (myColor === "black" && !BLACK_PIECES.has(piece))) {
+            return appendLog(`Faqat o‘z (${myColor}) donangizni tanlang.`, true);
+          }
+          selectedCell = { r, c };
+          renderBoard();
+          return;
+        }
+
+        if (selectedCell.r === r && selectedCell.c === c) {
+          selectedCell = null;
+          renderBoard();
+          return;
+        }
+        if (piece && ((myColor === "white" && WHITE_PIECES.has(piece)) || (myColor === "black" && BLACK_PIECES.has(piece)))) {
+          selectedCell = { r, c };
+          renderBoard();
+          return;
+        }
+
+        sendPayload({ type: "chess_move", from: selectedCell, to: { r, c }, actor: username });
+        selectedCell = null;
+        renderBoard();
+      }
+
+      document.getElementById("startBtn")?.addEventListener("click", () => {
+        if (gameType === "uno") {
+          sendPayload({ type: "uno_action", payload: { action: "start_uno" } });
+          return;
+        }
+        if (myColor === "spectator") {
+          return appendLog("Tomoshabin o‘yinni boshlay olmaydi.", true);
+        }
+        sendPayload({ type: "start_game", actor: username });
+      });
+
+      document.getElementById("unoPlaySelectedBtn")?.addEventListener("click", () => {
+        if (!selectedCardIds.size) return;
+        const chosenColor = document.getElementById("unoColorSelect")?.value || "red";
+        sendPayload({
+          type: "uno_action",
+          payload: {
+            action: "play_cards",
+            card_ids: [...selectedCardIds],
+            chosen_color: chosenColor,
+          },
+        });
+        selectedCardIds.clear();
+      });
+
+      document.getElementById("unoDrawBtn")?.addEventListener("click", () => {
+        sendPayload({ type: "uno_action", payload: { action: "draw_card" } });
+      });
+
+      document.getElementById("unoCallBtn")?.addEventListener("click", () => {
+        sendPayload({ type: "uno_action", payload: { action: "call_uno" } });
+      });
+
+      function cleanupTimers() {
+        clearInterval(pingTimer);
+        clearTimeout(retryTimer);
+        pingTimer = null;
+        retryTimer = null;
+      }
+
+      function connectWS(force = false) {
+        if (!roomCode || isConnecting) return;
+        if (!force && socket && (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING)) return;
+        cleanupTimers();
+        manuallyClosed = false;
+        isConnecting = true;
+        setStatus("Ulanmoqda...", "wait");
+
+        const proto = location.protocol === "https:" ? "wss" : "ws";
+        socket = new WebSocket(`${proto}://${location.host}/ws/games/${encodeURIComponent(roomCode)}/`);
+
+        socket.onopen = () => {
+          isConnecting = false;
+          retryCount = 0;
+          setStatus("Faol", "ok");
+          pingTimer = setInterval(() => {
+            if (socket && socket.readyState === WebSocket.OPEN) {
+              socket.send(JSON.stringify({ type: "ping" }));
+            }
+          }, 25000);
+        };
+
+        socket.onmessage = (event) => {
+          let data = null;
+          try { data = JSON.parse(event.data); } catch (_) { return; }
+          if (!data || data.type === "pong") return;
+          if (data.type === "error") return appendLog(`Xato: ${data.message}`, true);
+          if (data.my_color) myColor = data.my_color;
+          if (data.state) state = { ...state, ...data.state };
+          if (Array.isArray(data.players)) state.players = data.players;
+          if (data.message) appendLog(data.message);
+          selectedCell = null;
+          if (data.type === "uno_update" || data.type === "uno_sync") {
+            selectedCardIds.clear();
+          }
+          renderMeta();
+          renderPlayers();
+          renderBoard();
+        };
+
+        socket.onerror = () => { isConnecting = false; };
+
+        socket.onclose = (event) => {
+          isConnecting = false;
+          cleanupTimers();
+          setStatus(`Uzilgan (${event.code})`, "err");
+          if (event.code === 4404) {
+            appendLog("Xona yopilgan yoki topilmadi.", true);
+            return;
+          }
+          if (!manuallyClosed && event.code !== 4401) {
+            retryTimer = setTimeout(() => connectWS(false), Math.min(10000, 1500 * Math.pow(1.5, retryCount++)));
+          }
+        };
+      }
+
+      document.getElementById("reconnectBtn")?.addEventListener("click", () => {
+        retryCount = 0;
+        connectWS(true);
+      });
+
+      window.addEventListener("beforeunload", () => {
+        manuallyClosed = true;
+        cleanupTimers();
+        if (socket) socket.close(1000);
+      });
+
+      renderMeta();
+      renderPlayers();
+      renderBoard();
+      connectWS(false);
+    })();
+  </script>
+</body>
+</html>

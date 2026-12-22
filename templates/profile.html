@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>@{{ target.username }} — SinfRoom</title>
+  <style>
+    :root {
+      --sr-bg: #0f172a;
+      --sr-panel: #1e293b;
+      --sr-panel-2: #111827;
+      --sr-sidebar: #0b1220;
+      --sr-border: #334155;
+      --sr-text: #e2e8f0;
+      --sr-muted: #94a3b8;
+      --sr-accent: #0284c7;
+      --sr-accent-hover: #0369a1;
+      --sr-active-bg: rgba(56, 189, 248, 0.14);
+      --sr-active-border: #38bdf8;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--sr-bg);
+      color: var(--sr-text);
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+
+    .sr-shell {
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr);
+      align-items: start;
+      min-height: 100vh;
+    }
+
+    .sr-sidebar {
+      background: var(--sr-sidebar);
+      border-right: 1px solid var(--sr-border);
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      min-height: 100vh;
+      overflow-y: auto;
+    }
+
+    .sr-brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 8px 14px;
+      border-bottom: 1px solid var(--sr-border);
+    }
+
+    .sr-brand-name { font-size: 1.15rem; font-weight: 800; color: #f8fafc; }
+
+    .sr-brand-tag {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--sr-active-bg);
+      color: #bae6fd;
+      border: 1px solid var(--sr-accent);
+    }
+
+    .sr-nav { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+
+    .sr-nav a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      color: var(--sr-text);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.93rem;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .sr-nav a:hover { background: var(--sr-panel); border-color: var(--sr-border); }
+    .sr-nav a.is-active { background: var(--sr-active-bg); border-color: var(--sr-active-border); color: #f8fafc; }
+
+    .sr-sidebar-foot {
+      border-top: 1px solid var(--sr-border);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sr-user-box {
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--sr-panel);
+      border: 1px solid var(--sr-border);
+      font-size: 0.85rem;
+      color: var(--sr-muted);
+    }
+
+    .sr-user-box strong { display: block; color: #f8fafc; }
+
+    .sr-main {
+      padding: 20px 22px;
+      max-width: 1080px;
+      width: 100%;
+      margin: 0 auto;
+      align-self: start;
+    }
+
+    .sr-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      background: var(--sr-panel);
+      border: 1px solid var(--sr-border);
+      border-radius: 16px;
+    }
+
+    .sr-btn-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    button, .btn-link {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid #475569;
+      background: var(--sr-bg);
+      color: #f8fafc;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    button:hover, .btn-link:hover { border-color: var(--sr-active-border); }
+    .btn-primary { background: var(--sr-accent); border-color: var(--sr-accent); color: #fff; }
+    .btn-primary:hover { background: var(--sr-accent-hover); }
+    .btn-danger { background: rgba(248, 113, 113, 0.14); border-color: #f87171; color: #fecaca; }
+    .btn-full { width: 100%; }
+
+    .card {
+      background: var(--sr-panel);
+      border: 1px solid var(--sr-border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.28);
+      margin-bottom: 18px;
+    }
+
+    .profile-header { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+
+    .avatar {
+      width: 86px;
+      height: 86px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      border: 2px solid #38bdf8;
+      display: grid;
+      place-items: center;
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .user-meta { flex: 1; min-width: 220px; }
+    .title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+    h1 { font-size: 1.42rem; }
+
+    .badge {
+      font-size: 0.78rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+
+    .badge-private { background: rgba(251, 191, 36, 0.14); color: #fde68a; border-color: #f59e0b; }
+    .badge-public { background: rgba(56, 189, 248, 0.14); color: #bae6fd; border-color: #0284c7; }
+
+    .stats-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+
+    .stat-box {
+      padding: 8px 14px;
+      border-radius: 12px;
+      background: var(--sr-panel-2);
+      border: 1px solid var(--sr-border);
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .stat-box strong { font-size: 1.04rem; color: #f8fafc; }
+    .stat-box span { font-size: 0.84rem; color: var(--sr-muted); }
+
+    .bio { color: #cbd5e1; font-size: 0.95rem; margin-top: 8px; }
+    .muted { color: var(--sr-muted); font-size: 0.88rem; }
+    .actions { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+
+    .posts-head {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .posts-title { font-size: 1.12rem; justify-self: start; }
+    .posts-count { justify-self: end; }
+
+    .media-tabs { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+
+    .media-tab {
+      padding: 7px 15px;
+      border-radius: 999px;
+      border: 1px solid var(--sr-border);
+      background: var(--sr-panel-2);
+      color: var(--sr-muted);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .media-tab.is-active {
+      background: var(--sr-active-bg);
+      border-color: var(--sr-active-border);
+      color: #f8fafc;
+    }
+
+    .posts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .post-card {
+      background: var(--sr-panel-2);
+      border: 1px solid var(--sr-border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+
+    .post-card:hover { transform: translateY(-3px); border-color: rgba(56, 189, 248, 0.7); }
+    .post-card.is-hidden { display: none; }
+
+    .media-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #090d16;
+      overflow: hidden;
+    }
+
+    .media-frame img, .media-frame video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .media-tag {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(2, 6, 23, 0.78);
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+    }
+
+    .archive-status-pill {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .archive-status-pill.active {
+      background: rgba(14, 165, 233, 0.22);
+      color: #bae6fd;
+      border-color: rgba(56, 189, 248, 0.6);
+    }
+
+    .archive-status-pill.expired {
+      background: rgba(148, 163, 184, 0.22);
+      color: #e2e8f0;
+      border-color: rgba(148, 163, 184, 0.5);
+    }
+
+    .archive-text-tile {
+      width: 100%;
+      height: 100%;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: linear-gradient(145deg, #0f172a, #1e293b);
+      color: #f8fafc;
+      font-weight: 600;
+      font-size: 0.95rem;
+      overflow-wrap: anywhere;
+    }
+
+    .post-body { padding: 14px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+
+    .post-text {
+      color: #f1f5f9;
+      font-size: 0.92rem;
+      overflow-wrap: anywhere;
+      display: -webkit-box;
+      -webkit-line-clamp: 5;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .post-foot {
+      margin-top: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.79rem;
+      color: var(--sr-muted);
+      padding-top: 10px;
+      border-top: 1px solid rgba(51, 65, 85, 0.75);
+    }
+
+    .locked-box { text-align: center; padding: 36px 20px; color: #cbd5e1; }
+
+    .detail-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.86);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 120;
+      overflow-y: auto;
+    }
+
+    .detail-modal.is-open { display: flex; }
+
+    .detail-card {
+      width: 100%;
+      max-width: 960px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--sr-panel);
+      border: 1px solid var(--sr-border);
+      border-radius: 18px;
+      padding: 18px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .detail-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .detail-author { font-weight: 800; color: #f8fafc; font-size: 1rem; }
+    .detail-date { color: var(--sr-muted); font-size: 0.86rem; }
+
+    .detail-media {
+      width: 100%;
+      background: #090d16;
+      border-radius: 14px;
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .detail-media img,
+    .detail-media video {
+      max-width: 100%;
+      max-height: 75vh;
+      width: auto;
+      height: auto;
+      border-radius: 10px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .detail-caption { color: #f1f5f9; font-size: 0.96rem; overflow-wrap: anywhere; }
+    .detail-count { color: var(--sr-muted); font-size: 0.88rem; padding-bottom: 8px; border-bottom: 1px solid var(--sr-border); }
+
+    .detail-error {
+      display: none;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: rgba(248, 113, 113, 0.14);
+      border: 1px solid #f87171;
+      color: #fecaca;
+      font-size: 0.85rem;
+    }
+
+    .edit-box {
+      display: none;
+      background: var(--sr-panel-2);
+      border: 1px solid var(--sr-border);
+      border-radius: 14px;
+      padding: 14px;
+      gap: 10px;
+      flex-direction: column;
+    }
+
+    .edit-box.is-open { display: flex; }
+
+    .field-label { font-size: 0.83rem; color: var(--sr-muted); font-weight: 600; }
+
+    textarea, input[type="email"], input[type="text"], input[type="file"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #475569;
+      background: var(--sr-bg);
+      color: #f8fafc;
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+
+    .comments-box {
+      background: var(--sr-panel-2);
+      border: 1px solid var(--sr-border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .comments-title { font-weight: 800; font-size: 0.95rem; color: #f8fafc; }
+    .comments-list { display: flex; flex-direction: column; gap: 8px; max-height: 240px; overflow-y: auto; }
+
+    .comment-item {
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--sr-panel);
+      border: 1px solid rgba(51, 65, 85, 0.8);
+      font-size: 0.88rem;
+    }
+
+    .comment-meta { display: flex; justify-content: space-between; gap: 8px; font-size: 0.77rem; color: var(--sr-muted); margin-bottom: 3px; }
+    .comment-form { display: flex; gap: 10px; margin-top: 4px; }
+    .comment-form input { flex: 1; min-width: 0; }
+
+    @media (max-width: 1020px) { .posts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 900px) {
+      .sr-shell { grid-template-columns: 1fr; }
+      .sr-sidebar { position: static; min-height: auto; }
+      .posts-head { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+      .posts-title, .posts-count { justify-self: center; }
+    }
+    @media (max-width: 600px) {
+      .posts-grid { grid-template-columns: 1fr; }
+      .comment-form { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sr-shell">
+    <aside class="sr-sidebar">
+      <div>
+        <div class="sr-brand">
+          <span class="sr-brand-name">SinfRoom</span>
+          <span class="sr-brand-tag">LIVE</span>
+        </div>
+        <nav class="sr-nav">
+          <a href="{% url 'feed:home' %}">Lenta</a>
+          <a href="{% url 'chat:room' %}">Chatlar</a>
+          <a href="{% url 'games:lobby' %}">O'yin xonalari</a>
+          <a href="{% url 'accounts:follow_requests' %}">Obuna so'rovlari</a>
+          {% if request.user.is_authenticated %}
+            <a class="{% if target == request.user %}is-active{% endif %}" href="{% url 'accounts:profile' request.user.username %}">
+              Profilim (@{{ request.user.username }})
+            </a>
+          {% endif %}
+        </nav>
+      </div>
+      <div class="sr-sidebar-foot">
+        {% if request.user.is_authenticated %}
+          <div class="sr-user-box">
+            <strong>@{{ request.user.username }}</strong>
+            <span>Faol sessiya</span>
+          </div>
+          <form method="post" action="{% url 'accounts:logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn-danger btn-full">Chiqish</button>
+          </form>
+        {% else %}
+          <a class="btn-link btn-primary btn-full" href="{% url 'accounts:login' %}">Kirish</a>
+        {% endif %}
+      </div>
+    </aside>
+
+    <main class="sr-main">
+      <div class="sr-topbar">
+        <div class="sr-btn-group">
+          <button type="button" onclick="history.back()">Orqaga</button>
+          <button type="button" onclick="history.forward()">Oldinga</button>
+        </div>
+        <div class="sr-btn-group">
+          <a class="btn-link" href="{% url 'feed:home' %}">Lenta</a>
+          <a class="btn-link" href="{% url 'chat:room' %}">Chat</a>
+          <a class="btn-link" href="{% url 'games:lobby' %}">Xonalar</a>
+          <a class="btn-link" href="{% url 'accounts:follow_requests' %}">So'rovlar</a>
+          {% if request.user.is_authenticated %}
+            <a class="btn-link btn-primary" href="{% url 'accounts:profile' request.user.username %}">Mening profilim</a>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="profile-header">
+          {% if target.avatar %}
+            <img class="avatar" id="profile-avatar" src="{{ target.avatar.url }}" alt="{{ target.username }}">
+          {% else %}
+            <div class="avatar" id="profile-avatar-fallback">{{ target.username|slice:":1"|upper }}</div>
+          {% endif %}
+
+          <div class="user-meta">
+            <div class="title-row">
+              <h1>@{{ target.username }}</h1>
+              {% if target.is_private %}
+                <span class="badge badge-private">Yopiq (Private)</span>
+              {% else %}
+                <span class="badge badge-public">Ochiq (Public)</span>
+              {% endif %}
+            </div>
+            <div class="muted" id="profile-email">{{ target.email|default:"" }}</div>
+
+            <div class="stats-row">
+              <div class="stat-box"><strong>{{ posts_count|default:0 }}</strong><span>Postlar</span></div>
+              <div class="stat-box"><strong>{{ followers_count|default:0 }}</strong><span>Obunachilar</span></div>
+              <div class="stat-box"><strong>{{ following_count|default:0 }}</strong><span>Obunalar</span></div>
+            </div>
+
+            <p class="bio" id="profile-bio">{{ target.bio|default:"Bio hali kiritilmagan." }}</p>
+          </div>
+        </div>
+
+        <div class="actions">
+          {% if target == request.user %}
+            <button type="button" id="open-profile-edit" class="btn-primary">Profilni tahrirlash</button>
+            <form method="post">
+              {% csrf_token %}
+              <button type="submit" name="privacy">
+                {% if target.is_private %}Ochiq (Public) qilish{% else %}Yopiq (Private) qilish{% endif %}
+              </button>
+            </form>
+            <a class="btn-link" href="{% url 'feed:home' %}">Yangi post yozish</a>
+          {% else %}
+            <form method="post">
+              {% csrf_token %}
+              {% if follow %}
+                {% if follow.is_accepted %}
+                  <button type="submit" name="follow" class="btn-danger">Obunani bekor qilish</button>
+                {% else %}
+                  <button type="submit" name="follow">So'rov yuborilgan (bekor qilish)</button>
+                {% endif %}
+              {% else %}
+                <button type="submit" name="follow" class="btn-primary">
+                  {% if target.is_private %}Obuna so'rovi yuborish{% else %}Obuna bo'lish{% endif %}
+                </button>
+              {% endif %}
+            </form>
+            <a class="btn-link" href="{% url 'chat:room' %}">Chatga o'tish</a>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="card">
+        {% if can_view %}
+          <div class="posts-head">
+            <h2 class="posts-title" id="section-title">Postlar va medialar</h2>
+            <div class="media-tabs" role="tablist" aria-label="Post turlari">
+              <button type="button" class="media-tab is-active" data-tab="text">Matn</button>
+              <button type="button" class="media-tab" data-tab="image">Rasm</button>
+              <button type="button" class="media-tab" data-tab="video">Video</button>
+              {% if target == request.user %}
+                <button type="button" class="media-tab" data-tab="archive">Arxiv</button>
+              {% endif %}
+            </div>
+            <span class="muted posts-count" id="tab-count">{{ posts_count|default:0 }} ta</span>
+          </div>
+
+          {% if posts %}
+            <div class="posts-grid" id="posts-grid">
+              {% for post in posts %}
+                <article
+                  class="post-card"
+                  data-post-id="{{ post.id }}"
+                  data-comment-url="{{ post.comment_url }}"
+                  data-kind="{% if post.image_url %}image{% elif post.video_url %}video{% else %}text{% endif %}"
+                  data-author="@{{ target.username }}"
+                  data-date="{{ post.created_at|date:'d.m.Y H:i' }}"
+                  data-body="{{ post.body|escape }}"
+                  data-image-url="{{ post.image_url }}"
+                  data-video-url="{{ post.video_url }}"
+                >
+                  {% if post.image_url %}
+                    <div class="media-frame">
+                      <img src="{{ post.image_url }}" alt="Post rasmi" loading="lazy">
+                      <span class="media-tag">RASM</span>
+                    </div>
+                  {% elif post.video_url %}
+                    <div class="media-frame">
+                      <video src="{{ post.video_url }}" muted playsinline preload="metadata"></video>
+                      <span class="media-tag">VIDEO</span>
+                    </div>
+                  {% endif %}
+
+                  <div class="post-body">
+                    {% if post.body %}
+                      <p class="post-text">{{ post.body }}</p>
+                    {% endif %}
+                    <div class="post-foot">
+                      <span>{{ post.created_at|date:"d.m.Y H:i" }}</span>
+                      <span class="post-comment-count">{{ post.comments_count }} ta izoh</span>
+                    </div>
+                  </div>
+                </article>
+              {% endfor %}
+            </div>
+            {{ posts|json_script:"posts-json-data" }}
+          {% else %}
+            <p class="muted" id="posts-empty-note">Bu foydalanuvchi hali post joylamagan.</p>
+          {% endif %}
+
+          {% if target == request.user %}
+            <div class="posts-grid" id="archive-grid" style="display:none;">
+              {% for item in story_archives %}
+                <article
+                  class="post-card archive-card"
+                  data-author="{{ item.author }}"
+                  data-date="{{ item.date }}"
+                  data-status="{{ item.status_label }}"
+                  data-body="{{ item.body|escape }}"
+                  data-image-url="{{ item.image_url }}"
+                  data-video-url="{{ item.video_url }}"
+                >
+                  <div class="media-frame">
+                    {% if item.image_url %}
+                      <img src="{{ item.image_url }}" alt="Story arxivi" loading="lazy">
+                      <span class="media-tag">STORY</span>
+                    {% elif item.video_url %}
+                      <video src="{{ item.video_url }}" muted playsinline preload="metadata"></video>
+                      <span class="media-tag">VIDEO</span>
+                    {% else %}
+                      <div class="archive-text-tile">{{ item.body|default:"Story" }}</div>
+                      <span class="media-tag">MATN</span>
+                    {% endif %}
+                    <span class="archive-status-pill {% if item.is_expired %}expired{% else %}active{% endif %}">
+                      {{ item.status_label }}
+                    </span>
+                  </div>
+                  <div class="post-body">
+                    {% if item.body %}
+                      <p class="post-text">{{ item.body }}</p>
+                    {% endif %}
+                    <div class="post-foot">
+                      <span>{{ item.date }}</span>
+                      <span>{{ item.status_label }}</span>
+                    </div>
+                  </div>
+                </article>
+              {% empty %}
+                <p class="muted" style="grid-column: 1 / -1;">Arxivda storylar hali yo'q.</p>
+              {% endfor %}
+            </div>
+          {% endif %}
+
+          <p class="muted" id="tab-empty-note" style="display:none; margin-top:8px;">Bu bo'limda hozircha post yo'q.</p>
+        {% else %}
+          <div class="locked-box">
+            <h2>Bu akkaunt yopiq (Private)</h2>
+            <p class="muted">Postlar va medialarni ko'rish uchun obuna so'rovi qabul qilinishi kerak.</p>
+          </div>
+        {% endif %}
+      </div>
+    </main>
+  </div>
+
+  <!-- Profile Edit Modal -->
+  <div class="detail-modal" id="profile-edit-modal" aria-hidden="true">
+    <div class="detail-card" style="max-width: 540px;">
+      <div class="detail-top">
+        <span class="detail-author">Profilni tahrirlash</span>
+        <button type="button" id="profile-edit-close">✕</button>
+      </div>
+      <div class="detail-error" id="profile-edit-error"></div>
+      <form id="profile-edit-form" enctype="multipart/form-data" style="display:flex; flex-direction:column; gap:12px;">
+        {% csrf_token %}
+        <label class="field-label">Bio</label>
+        <textarea name="bio" id="edit-bio" rows="3">{{ target.bio|default:"" }}</textarea>
+        <label class="field-label">Email</label>
+        <input type="email" name="email" id="edit-email" value="{{ target.email|default:"" }}">
+        <label class="field-label">Avatar</label>
+        <input type="file" name="avatar" id="edit-avatar" accept="image/*">
+        <button type="submit" class="btn-primary">Saqlash</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Story Archive Viewer Modal -->
+  <div class="detail-modal" id="story-archive-modal" aria-hidden="true">
+    <div class="detail-card" role="dialog" aria-modal="true" style="max-width: 680px;">
+      <div class="detail-top">
+        <span class="detail-author" id="archive-author">@user</span>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span class="badge" id="archive-status-badge"></span>
+          <span class="detail-date" id="archive-date"></span>
+          <button type="button" id="archive-close">✕</button>
+        </div>
+      </div>
+      <div class="detail-media" id="archive-media" style="display:none;"></div>
+      <p class="detail-caption" id="archive-caption" style="display:none;"></p>
+    </div>
+  </div>
+
+  <!-- Post Detail Modal -->
+  <div class="detail-modal" id="post-detail-modal" aria-hidden="true">
+    <div class="detail-card" role="dialog" aria-modal="true">
+      <div class="detail-top">
+        <span class="detail-author" id="detail-author">@user</span>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span class="detail-date" id="detail-date"></span>
+          {% if target == request.user %}
+            <button type="button" id="toggle-post-edit">Tahrirlash</button>
+          {% endif %}
+          <button type="button" id="detail-close">✕</button>
+        </div>
+      </div>
+
+      <div class="detail-media" id="detail-media" style="display:none;"></div>
+      <p class="detail-caption" id="detail-caption" style="display:none;"></p>
+
+      <form class="edit-box" id="post-edit-form" method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="edit_post">
+        <input type="hidden" name="post_id" id="post-edit-id">
+        <label class="field-label">Post matnini tahrirlash</label>
+        <textarea name="body" id="post-edit-textarea" rows="3"></textarea>
+        <div style="display:flex; gap:8px; justify-content:flex-end;">
+          <button type="button" id="post-edit-cancel">Bekor qilish</button>
+          <button type="submit" class="btn-primary">Saqlash</button>
+        </div>
+      </form>
+
+      <div class="detail-count" id="detail-count">0 ta izoh</div>
+      <div class="detail-error" id="detail-error"></div>
+
+      <div class="comments-box">
+        <div class="comments-title">Kommentariyalar</div>
+        <div class="comments-list" id="detail-comments-list"></div>
+        <form class="comment-form" id="detail-comment-form">
+          {% csrf_token %}
+          <input type="text" id="detail-comment-input" placeholder="Izoh yozing..." autocomplete="off" required>
+          <button type="submit" class="btn-primary">Yuborish</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const csrfToken = document.querySelector("input[name=csrfmiddlewaretoken]")?.value || "";
+
+    // Tabs (Matn / Rasm / Video / Arxiv)
+    const tabs = Array.from(document.querySelectorAll(".media-tab"));
+    const cards = Array.from(document.querySelectorAll("#posts-grid .post-card"));
+    const postsGrid = document.getElementById("posts-grid");
+    const postsEmptyNote = document.getElementById("posts-empty-note");
+    const archiveGrid = document.getElementById("archive-grid");
+    const archiveCards = Array.from(document.querySelectorAll("#archive-grid .archive-card"));
+    const sectionTitle = document.getElementById("section-title");
+    const emptyNote = document.getElementById("tab-empty-note");
+    const tabCount = document.getElementById("tab-count");
+
+    function applyTab(tabName) {
+      tabs.forEach((btn) => btn.classList.toggle("is-active", btn.dataset.tab === tabName));
+
+      if (tabName === "archive") {
+        if (sectionTitle) sectionTitle.textContent = "Story arxivi";
+        if (postsGrid) postsGrid.style.display = "none";
+        if (postsEmptyNote) postsEmptyNote.style.display = "none";
+        if (archiveGrid) archiveGrid.style.display = "grid";
+        if (tabCount) tabCount.textContent = `${archiveCards.length} ta`;
+        if (emptyNote) emptyNote.style.display = "none";
+        return;
+      }
+
+      if (sectionTitle) sectionTitle.textContent = "Postlar va medialar";
+      if (archiveGrid) archiveGrid.style.display = "none";
+      if (postsGrid) postsGrid.style.display = "grid";
+      if (postsEmptyNote && !cards.length) postsEmptyNote.style.display = "block";
+
+      let visibleCount = 0;
+      cards.forEach((card) => {
+        const show = (card.dataset.kind || "text") === tabName;
+        card.classList.toggle("is-hidden", !show);
+        if (show) visibleCount += 1;
+      });
+      if (tabCount) tabCount.textContent = `${visibleCount} ta`;
+      if (emptyNote) emptyNote.style.display = cards.length && visibleCount === 0 ? "block" : "none";
+    }
+
+    tabs.forEach((btn) => btn.addEventListener("click", () => applyTab(btn.dataset.tab || "text")));
+    applyTab("text");
+
+    // Story Archive Viewer Modal
+    const archiveModal = document.getElementById("story-archive-modal");
+    const archiveAuthor = document.getElementById("archive-author");
+    const archiveDate = document.getElementById("archive-date");
+    const archiveBadge = document.getElementById("archive-status-badge");
+    const archiveMedia = document.getElementById("archive-media");
+    const archiveCaption = document.getElementById("archive-caption");
+
+    function openArchiveModal(card) {
+      if (!archiveModal) return;
+      archiveAuthor.textContent = card.dataset.author || "@user";
+      archiveDate.textContent = card.dataset.date || "";
+      const statusText = card.dataset.status || "Arxiv";
+      const isExpired = statusText.toLowerCase().includes("o'tgan");
+      archiveBadge.textContent = statusText;
+      archiveBadge.className = `badge ${isExpired ? "badge-private" : "badge-public"}`;
+
+      const imgUrl = card.dataset.imageUrl || "";
+      const vidUrl = card.dataset.videoUrl || "";
+      if (imgUrl) {
+        archiveMedia.style.display = "flex";
+        archiveMedia.innerHTML = `<img src="${imgUrl}" alt="Story rasmi">`;
+      } else if (vidUrl) {
+        archiveMedia.style.display = "flex";
+        archiveMedia.innerHTML = `<video src="${vidUrl}" controls autoplay playsinline></video>`;
+      } else {
+        archiveMedia.style.display = "none";
+        archiveMedia.innerHTML = "";
+      }
+
+      const body = (card.dataset.body || "").trim();
+      archiveCaption.style.display = body ? "block" : "none";
+      archiveCaption.textContent = body;
+      archiveModal.classList.add("is-open");
+    }
+
+    function closeArchiveModal() {
+      archiveModal?.classList.remove("is-open");
+      if (archiveMedia) archiveMedia.innerHTML = "";
+    }
+
+    archiveCards.forEach((card) => card.addEventListener("click", () => openArchiveModal(card)));
+    document.getElementById("archive-close")?.addEventListener("click", closeArchiveModal);
+    archiveModal?.addEventListener("click", (e) => { if (e.target === archiveModal) closeArchiveModal(); });
+
+    // Profile edit AJAX
+    const profModal = document.getElementById("profile-edit-modal");
+    const profForm = document.getElementById("profile-edit-form");
+    const profError = document.getElementById("profile-edit-error");
+    document.getElementById("open-profile-edit")?.addEventListener("click", () => {
+      if (profError) { profError.style.display = "none"; profError.textContent = ""; }
+      profModal?.classList.add("is-open");
+    });
+    document.getElementById("profile-edit-close")?.addEventListener("click", () => profModal?.classList.remove("is-open"));
+    profModal?.addEventListener("click", (e) => { if (e.target === profModal) profModal.classList.remove("is-open"); });
+
+    profForm?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData(profForm);
+      fd.append("edit_profile", "1");
+      try {
+        const resp = await fetch(window.location.pathname, {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "X-CSRFToken": csrfToken, "X-Requested-With": "XMLHttpRequest" },
+          body: fd,
+        });
+        const contentType = resp.headers.get("content-type") || "";
+        if (resp.redirected || !contentType.includes("application/json")) {
+          profForm.submit();
+          return;
+        }
+        const data = await resp.json().catch(() => null);
+        if (!resp.ok || !data?.ok) {
+          if (profError) { profError.textContent = data?.error || "Saqlashda xato."; profError.style.display = "block"; }
+          return;
+        }
+        const bioEl = document.getElementById("profile-bio");
+        const emailEl = document.getElementById("profile-email");
+        if (bioEl) bioEl.textContent = data.bio || "Bio hali kiritilmagan.";
+        if (emailEl) emailEl.textContent = data.email || "";
+        if (data.avatar_url) {
+          const img = document.getElementById("profile-avatar");
+          if (img) img.src = data.avatar_url;
+        }
+        profModal.classList.remove("is-open");
+      } catch {
+        if (profError) { profError.textContent = "Tarmoq xatosi."; profError.style.display = "block"; }
+      }
+    });
+
+    // Post detail + AJAX comments + oddiy (AJAX'siz) post edit
+    const postsJsonEl = document.getElementById("posts-json-data");
+    const commentsByPostId = new Map();
+    if (postsJsonEl) {
+      try {
+        JSON.parse(postsJsonEl.textContent || "[]").forEach((p) => {
+          commentsByPostId.set(String(p.id), Array.isArray(p.comments) ? p.comments : []);
+        });
+      } catch {}
+    }
+
+    const modal = document.getElementById("post-detail-modal");
+    const authorEl = document.getElementById("detail-author");
+    const dateEl = document.getElementById("detail-date");
+    const mediaEl = document.getElementById("detail-media");
+    const captionEl = document.getElementById("detail-caption");
+    const countEl = document.getElementById("detail-count");
+    const errorEl = document.getElementById("detail-error");
+    const commentsListEl = document.getElementById("detail-comments-list");
+    const commentForm = document.getElementById("detail-comment-form");
+    const commentInput = document.getElementById("detail-comment-input");
+    const postEditForm = document.getElementById("post-edit-form");
+    const postEditId = document.getElementById("post-edit-id");
+    const postEditTextarea = document.getElementById("post-edit-textarea");
+
+    let activeCard = null;
+    let activePostId = "";
+    let activeCommentUrl = "";
+
+    function setDetailError(msg) {
+      if (!errorEl) return;
+      errorEl.textContent = msg || "";
+      errorEl.style.display = msg ? "block" : "none";
+    }
+
+    function renderComments(list) {
+      countEl.textContent = `${list.length} ta izoh`;
+      commentsListEl.innerHTML = "";
+      if (!list.length) {
+        commentsListEl.innerHTML = `<p class="muted">Hali izohlar yo'q.</p>`;
+        return;
+      }
+      list.forEach((c) => {
+        const item = document.createElement("div");
+        item.className = "comment-item";
+        const meta = document.createElement("div");
+        meta.className = "comment-meta";
+        const who = document.createElement("strong");
+        who.textContent = c.author || "@user";
+        const when = document.createElement("span");
+        when.textContent = c.time || "";
+        meta.append(who, when);
+        const body = document.createElement("div");
+        body.textContent = c.text || "";
+        item.append(meta, body);
+        commentsListEl.appendChild(item);
+      });
+    }
+
+    function openPostDetail(card) {
+      setDetailError("");
+      postEditForm?.classList.remove("is-open");
+      activeCard = card;
+      activePostId = String(card.dataset.postId || "");
+      activeCommentUrl = card.dataset.commentUrl || `/feed/posts/${activePostId}/comment/`;
+      authorEl.textContent = card.dataset.author || "@user";
+      dateEl.textContent = card.dataset.date || "";
+
+      const imgUrl = card.dataset.imageUrl || "";
+      const vidUrl = card.dataset.videoUrl || "";
+      if (imgUrl) {
+        mediaEl.style.display = "flex";
+        mediaEl.innerHTML = `<img src="${imgUrl}" alt="Post rasmi">`;
+      } else if (vidUrl) {
+        mediaEl.style.display = "flex";
+        mediaEl.innerHTML = `<video src="${vidUrl}" controls autoplay playsinline></video>`;
+      } else {
+        mediaEl.style.display = "none";
+        mediaEl.innerHTML = "";
+      }
+
+      const body = (card.dataset.body || "").trim();
+      captionEl.style.display = body ? "block" : "none";
+      captionEl.textContent = body;
+
+      if (postEditId) postEditId.value = activePostId;
+      if (postEditTextarea) postEditTextarea.value = body;
+      if (postEditForm) postEditForm.action = `/feed/posts/${activePostId}/edit/`;
+
+      renderComments(commentsByPostId.get(activePostId) || []);
+      modal.classList.add("is-open");
+      commentInput?.focus();
+    }
+
+    function closePostDetail() {
+      modal.classList.remove("is-open");
+      mediaEl.innerHTML = "";
+      postEditForm?.classList.remove("is-open");
+      setDetailError("");
+      activeCard = null;
+      activePostId = "";
+      activeCommentUrl = "";
+    }
+
+    cards.forEach((card) => card.addEventListener("click", () => openPostDetail(card)));
+    document.getElementById("detail-close")?.addEventListener("click", closePostDetail);
+    modal?.addEventListener("click", (e) => { if (e.target === modal) closePostDetail(); });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closePostDetail();
+        closeArchiveModal();
+      }
+    });
+
+    document.getElementById("toggle-post-edit")?.addEventListener("click", () => {
+      postEditForm?.classList.toggle("is-open");
+      postEditTextarea?.focus();
+    });
+    document.getElementById("post-edit-cancel")?.addEventListener("click", () => postEditForm?.classList.remove("is-open"));
+
+    commentForm?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!activeCard || !activePostId) return;
+      const text = (commentInput.value || "").trim();
+      if (!text) return;
+      setDetailError("");
+
+      const candidates = [
+        activeCommentUrl,
+        `/feed/posts/${activePostId}/comment/`,
+        `/feed/${activePostId}/comment/`,
+      ].filter((v, i, arr) => v && arr.indexOf(v) === i);
+
+      for (const url of candidates) {
+        try {
+          const resp = await fetch(url, {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {
+              "Content-Type": "application/x-www-form-urlencoded",
+              "X-CSRFToken": csrfToken,
+              "X-Requested-With": "XMLHttpRequest",
+            },
+            body: new URLSearchParams({ text, body: text, post_id: activePostId }),
+          });
+
+          const contentType = resp.headers.get("content-type") || "";
+          if (resp.status === 404 || resp.status === 405) continue;
+
+          if (!contentType.includes("application/json")) {
+            const fallbackResp = await fetch("/feed/", {
+              method: "POST",
+              credentials: "same-origin",
+              headers: {
+                "Content-Type": "application/x-www-form-urlencoded",
+                "X-CSRFToken": csrfToken,
+              },
+              body: new URLSearchParams({
+                action: "comment",
+                post_id: activePostId,
+                body: text,
+                text: text,
+              }),
+            });
+            if (fallbackResp.ok) {
+              const list = commentsByPostId.get(activePostId) || [];
+              list.push({ author: "@{{ request.user.username|escapejs }}", text, time: "Hozir" });
+              commentsByPostId.set(activePostId, list);
+              const countLabel = activeCard.querySelector(".post-comment-count");
+              if (countLabel) countLabel.textContent = `${list.length} ta izoh`;
+              renderComments(list);
+              commentInput.value = "";
+              commentInput.focus();
+              return;
+            }
+            setDetailError("Izoh yuborilmadi.");
+            return;
+          }
+
+          const data = await resp.json().catch(() => null);
+          if (!resp.ok || !data?.ok || !data?.comment) {
+            setDetailError(data?.error || "Izoh saqlanmadi.");
+            return;
+          }
+
+          const list = commentsByPostId.get(activePostId) || [];
+          list.push(data.comment);
+          commentsByPostId.set(activePostId, list);
+          const countLabel = activeCard.querySelector(".post-comment-count");
+          if (countLabel) countLabel.textContent = `${list.length} ta izoh`;
+          renderComments(list);
+          commentInput.value = "";
+          commentInput.focus();
+          return;
+        } catch {}
+      }
+
+      setDetailError("Izoh manzili topilmadi. feed/urls.py ni tekshiring.");
+    });
+  </script>
+</body>
+</html>

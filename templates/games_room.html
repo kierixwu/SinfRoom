@@ -1,0 +1,1243 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Xona {{ room.code }} — SinfRoom</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --panel-2: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.2);
+      --accent: #38bdf8;
+      --light-sq: #e2e8f0;
+      --dark-sq: #475569;
+      --sel: #facc15;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+    }
+
+    .badge.ok { color: #86efac; border-color: rgba(34, 197, 94, 0.5); }
+    .badge.err { color: #fca5a5; border-color: rgba(239, 68, 68, 0.5); }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 350px;
+      gap: 16px;
+      max-width: 1240px;
+      margin: 18px auto;
+      padding: 0 16px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 12px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .meta-row strong { color: var(--text); }
+
+    .banner {
+      display: none;
+      margin-bottom: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .banner.check {
+      display: block;
+      background: rgba(239, 68, 68, 0.18);
+      border: 1px solid rgba(239, 68, 68, 0.7);
+      color: #fecaca;
+    }
+
+    .banner.finished {
+      display: block;
+      background: rgba(250, 204, 21, 0.15);
+      border: 1px solid rgba(250, 204, 21, 0.75);
+      color: #fef08a;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+
+    button, select, a.btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      cursor: pointer;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    button:hover:not(:disabled), select:hover, a.btn:hover { border-color: var(--accent); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.primary { background: #0284c7; border-color: #0284c7; font-weight: 700; }
+
+    /* Chess */
+    .board-wrap { display: flex; justify-content: center; padding: 8px 0; }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(38px, 68px));
+      grid-template-rows: repeat(8, minmax(38px, 68px));
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      user-select: none;
+    }
+    .cell { display: flex; align-items: center; justify-content: center; font-size: clamp(22px, 4vw, 38px); cursor: pointer; }
+    .cell.light { background: var(--light-sq); color: #0f172a; }
+    .cell.dark { background: var(--dark-sq); color: #0f172a; }
+    .cell.selected { outline: 3px solid var(--sel); outline-offset: -3px; }
+    .cell.legal { box-shadow: inset 0 0 0 3px rgba(34, 197, 94, 0.9); }
+    .cell.in-check { background: rgba(239, 68, 68, 0.88) !important; color: #fff !important; }
+
+    /* UNO UI */
+    .uno-players { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .uno-chip { background: var(--panel-2); border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; font-size: 13px; }
+    .uno-chip.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); font-weight: 700; }
+    .uno-stage { background: radial-gradient(circle at top, rgba(56, 189, 248, 0.14), rgba(15, 23, 42, 0.96)); border: 1px solid var(--border); border-radius: 18px; padding: 18px; margin-bottom: 16px; }
+    .uno-center { display: flex; align-items: center; justify-content: center; gap: 24px; flex-wrap: wrap; padding: 12px 6px; }
+    .uno-card {
+      position: relative; width: 96px; height: 140px; border-radius: 16px;
+      border: 3px solid rgba(255, 255, 255, 0.88); display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 26px; color: #fff; cursor: pointer; user-select: none;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45); transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .uno-card::before { content: ""; position: absolute; inset: 12px; border-radius: 999px; border: 2px solid rgba(255, 255, 255, 0.35); transform: rotate(-22deg); }
+    .uno-card span { position: relative; z-index: 1; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.55); }
+    .uno-card:hover:not(:disabled) { transform: translateY(-8px) scale(1.03); }
+    .uno-card.selected { transform: translateY(-14px); box-shadow: 0 0 0 4px #facc15, 0 18px 30px rgba(0, 0, 0, 0.6); }
+    .uno-c-red { background: linear-gradient(145deg, #ef4444, #991b1b); }
+    .uno-c-yellow { background: linear-gradient(145deg, #facc15, #a16207); color: #0f172a; }
+    .uno-c-green { background: linear-gradient(145deg, #22c55e, #166534); }
+    .uno-c-blue { background: linear-gradient(145deg, #3b82f6, #1e3a8a); }
+    .uno-c-wild { background: linear-gradient(145deg, #1e293b, #020617); }
+    .uno-deal-anim { animation: unoDealIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    @keyframes unoDealIn { from { opacity: 0; transform: translateY(-28px) scale(0.75) rotate(-10deg); } to { opacity: 1; transform: translateY(0) scale(1) rotate(0); } }
+    .uno-hand { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 8px; }
+    .uno-modal-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78); display: none; align-items: center; justify-content: center; z-index: 60; padding: 16px; }
+    .uno-modal-backdrop.open { display: flex; }
+    .uno-modal { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 20px; width: min(420px, 100%); text-align: center; }
+    .uno-color-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 14px; }
+
+    /* Mafia UI */
+    .mafia-role-card {
+      background: linear-gradient(135deg, rgba(2, 132, 199, 0.16), rgba(30, 41, 59, 0.92));
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .mafia-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .mafia-player {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .mafia-player.dead { opacity: 0.55; border-style: dashed; }
+
+    .list { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; }
+    .player-item, .log-item { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 13px; overflow-wrap: anywhere; }
+    .chat-msg.mafia-msg { border-color: rgba(239, 68, 68, 0.65); background: rgba(127, 29, 29, 0.25); color: #fecaca; }
+    .chat-head { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+    .chat-form { display: flex; gap: 8px; margin-top: 6px; }
+    .chat-input {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 14px;
+    }
+    .chat-input:focus { outline: none; border-color: var(--accent); }
+    .muted { color: var(--muted); font-size: 13px; }
+
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body
+  data-room-code="{{ room.code }}"
+  data-game-type="{{ room.game_type|default:'chess' }}"
+  data-username="{{ request.user.username }}"
+  data-my-color="{{ my_color|default:'spectator' }}"
+>
+  <header class="topbar">
+    <div class="topbar-left">
+      <strong>Xona: {{ room.code }}</strong>
+      <span class="badge">{{ room.get_game_type_display }}</span>
+      <span id="wsBadge" class="badge">ULANMOQDA</span>
+      <span id="wsStatusText" class="muted">Ulanmoqda...</span>
+    </div>
+    <div class="topbar-left">
+      <a class="btn" href="{% url 'games:lobby' %}">← Xonalar</a>
+      <button id="reconnectBtn" type="button">Qayta ulash</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="card">
+      <div class="meta-row">
+        <span>Holat: <strong id="phaseText">{{ safe_state.phase|default:"lobby" }}</strong></span>
+        <span>Navbat: <strong id="turnText">{{ safe_state.turn|default:"—" }}</strong></span>
+        <span>Sizning rol: <strong id="roleText">{{ my_color|default:"player" }}</strong></span>
+      </div>
+
+      <div id="gameBanner" class="banner"></div>
+
+      {% if room.game_type == "uno" %}
+        <div class="controls">
+          <button id="startBtn" type="button" class="primary">UNO boshlash</button>
+          <button id="unoPlaySelectedBtn" type="button" class="primary" disabled>Tanlanganlarni tashlash (0)</button>
+          <button id="unoDrawBtn" type="button">Karta olish</button>
+          <button id="unoCallBtn" type="button">UNO!</button>
+        </div>
+
+        <div id="unoPlayers" class="uno-players"></div>
+
+        <div class="uno-stage">
+          <div class="uno-center">
+            <div>
+              <div class="muted" style="text-align:center; margin-bottom:8px;">Stoldagi karta</div>
+              <div id="unoTopCard" class="uno-card uno-c-wild"><span>—</span></div>
+            </div>
+            <div>
+              <div id="unoMeta" style="font-weight:700; font-size:15px;"></div>
+              <div id="unoWinnerBanner" style="color:#4ade80; font-weight:700; margin-top:6px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <h3 style="margin:0 0 6px;">Sizning kartalaringiz</h3>
+        <div class="muted" style="margin-bottom:8px;">Bir xil raqam yoki belgili kartalarni tanlab birga tashlash mumkin.</div>
+        <div id="unoHand" class="uno-hand"></div>
+
+        <div id="unoColorModal" class="uno-modal-backdrop">
+          <div class="uno-modal">
+            <h3 style="margin:0 0 6px;">Rang tanlang</h3>
+            <div class="muted">Tanlangan karta uchun yangi rangni bosing</div>
+            <div class="uno-color-grid">
+              <button type="button" class="uno-card uno-c-red" style="width:100%;height:64px;font-size:16px;" data-pick-color="red"><span>Qizil</span></button>
+              <button type="button" class="uno-card uno-c-yellow" style="width:100%;height:64px;font-size:16px;" data-pick-color="yellow"><span>Sariq</span></button>
+              <button type="button" class="uno-card uno-c-green" style="width:100%;height:64px;font-size:16px;" data-pick-color="green"><span>Yashil</span></button>
+              <button type="button" class="uno-card uno-c-blue" style="width:100%;height:64px;font-size:16px;" data-pick-color="blue"><span>Ko‘k</span></button>
+            </div>
+          </div>
+        </div>
+
+        <div id="unoDrawChoiceModal" class="uno-modal-backdrop">
+          <div class="uno-modal">
+            <h3 style="margin:0 0 6px;">Zarba keldi!</h3>
+            <div id="unoDrawChoiceText" class="muted" style="margin-bottom:14px;"></div>
+            <div id="unoDrawChoiceCards" class="uno-hand" style="justify-content:center; margin-bottom:14px;"></div>
+            <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+              <button id="unoStackBtn" type="button" class="primary" style="display:none;">+ kartani oshirib yubor</button>
+              <button id="unoAcceptDrawBtn" type="button">+ kartalarni ol</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="unoRematchModal" class="uno-modal-backdrop">
+          <div class="uno-modal">
+            <h3 style="margin:0 0 8px;">Yana o‘ynaysizmi?</h3>
+            <div id="unoRematchText" class="muted" style="margin-bottom:14px;">Raqib yangi UNO o‘yinini taklif qildi.</div>
+            <div style="display:flex;gap:10px;justify-content:center;">
+              <button id="rematchYesBtn" type="button" class="primary">Ha, o‘ynayman</button>
+              <button id="rematchNoBtn" type="button">Yo‘q</button>
+            </div>
+          </div>
+        </div>
+      {% elif room.game_type == "mafia" %}
+        <div class="controls">
+          <button id="startBtn" type="button" class="primary">Mafiya boshlash</button>
+          <button id="mafiaSkipVoteBtn" type="button" style="display:none;">Ovozni o‘tkazib yuborish</button>
+          <button id="mafiaEndPhaseBtn" type="button" style="display:none;">Bosqichni yakunlash (Host)</button>
+        </div>
+
+        <div class="mafia-role-card">
+          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+            <div><strong>Sizning rolingiz:</strong> <span id="mafiaMyRole">—</span></div>
+            <div class="muted" id="mafiaRoundInfo">Bosqich: lobby</div>
+          </div>
+          <div id="mafiaTeammates" class="muted" style="margin-top:6px;"></div>
+          <div id="mafiaDetectiveResult" style="margin-top:6px; color:#7dd3fc; font-weight:600;"></div>
+          <div id="mafiaBomjResult" style="margin-top:6px; color:#fde68a; font-weight:600;"></div>
+        </div>
+
+        <h3 style="margin:0 0 6px;">Ishtirokchilar va amallar</h3>
+        <div id="mafiaPlayersGrid" class="mafia-grid"></div>
+      {% else %}
+        <div class="controls">
+          <button id="startBtn" type="button">O‘yinni boshlash</button>
+        </div>
+
+        <div class="board-wrap">
+          <div id="chessBoard" class="board"></div>
+        </div>
+      {% endif %}
+    </section>
+
+    <aside class="card">
+      <h3>Ishtirokchilar</h3>
+      <ul id="playersList" class="list"><li class="muted">Yuklanmoqda...</li></ul>
+
+      <div class="chat-head">
+        <h3 style="margin:0;">Xona chati</h3>
+        <select id="roomChatChannel" style="margin-left:auto; padding:4px 8px; font-size:12px;">
+          <option value="public">Umumiy (Ertalab)</option>
+          <option value="mafia" style="display:none;">Mafiya (Kecha)</option>
+        </select>
+      </div>
+      <div id="roomChatNotice" class="muted" style="margin-bottom:6px;"></div>
+      <ul id="roomChatList" class="list"><li class="muted">Xabarlar hali yo‘q.</li></ul>
+      <form id="roomChatForm" class="chat-form">
+        <input id="roomChatInput" class="chat-input" type="text" placeholder="Xabar yozing..." autocomplete="off" maxlength="400">
+        <button id="roomChatSendBtn" type="submit" class="primary">Yuborish</button>
+      </form>
+
+      <h3 style="margin-top:16px;">Tarix / Log</h3>
+      <ul id="logList" class="list"><li class="muted">Hali yurish yo‘q.</li></ul>
+    </aside>
+  </main>
+
+  {% if safe_state_json %}
+    <script id="initial-state" type="application/json">{{ safe_state_json|safe }}</script>
+  {% else %}
+    {{ safe_state|json_script:"initial-state" }}
+  {% endif %}
+
+<script>
+    (() => {
+      const body = document.body;
+      const roomCode = (body.dataset.roomCode || "").trim();
+      const gameType = (body.dataset.gameType || "chess").trim().toLowerCase();
+      const username = (body.dataset.username || "").trim();
+      let myColor = (body.dataset.myColor || "spectator").trim();
+
+      const wsBadge = document.getElementById("wsBadge");
+      const wsStatusText = document.getElementById("wsStatusText");
+      const phaseText = document.getElementById("phaseText");
+      const turnText = document.getElementById("turnText");
+      const roleText = document.getElementById("roleText");
+      const gameBanner = document.getElementById("gameBanner");
+      const playersList = document.getElementById("playersList");
+      const roomChatList = document.getElementById("roomChatList");
+      const roomChatChannel = document.getElementById("roomChatChannel");
+      const roomChatNotice = document.getElementById("roomChatNotice");
+      const roomChatInput = document.getElementById("roomChatInput");
+      const roomChatSendBtn = document.getElementById("roomChatSendBtn");
+      const logList = document.getElementById("logList");
+
+      const WHITE_PIECES = new Set(["♖", "♘", "♗", "♕", "♔", "♙"]);
+      const BLACK_PIECES = new Set(["♜", "♞", "♝", "♛", "♚", "♟"]);
+
+      const COLOR_LABELS = { red: "Qizil", yellow: "Sariq", green: "Yashil", blue: "Ko‘k" };
+      const VALUE_LABELS = { skip: "⊘", reverse: "⇄", draw2: "+2", wild4: "+4", wild: "★" };
+
+      let state = {};
+      try {
+        state = JSON.parse(document.getElementById("initial-state")?.textContent || "{}") || {};
+      } catch (_) {}
+
+      let chatMeta = { public_enabled: true, mafia_enabled: false, reason: "" };
+      let selectedCell = null;
+      let selectedCardIds = new Set();
+      let pendingWildCardIds = null;
+      let isDealing = false;
+      let lastDealSignature = "";
+      let rematchAccepted = new Set();
+      let socket = null;
+      let pingTimer = null;
+      let retryTimer = null;
+      let retryCount = 0;
+      let manuallyClosed = false;
+      let isConnecting = false;
+
+      function isWildCard(card) {
+        if (!card) return false;
+        return card.color === "wild" || card.value === "wild" || card.value === "wild4";
+      }
+
+      function formatCardFace(card) {
+        if (!card) return "—";
+        if (card.value === "wild4") return "+4";
+        if (card.value === "wild") return "★";
+        return VALUE_LABELS[card.value] || String(card.value || "").toUpperCase();
+      }
+
+      function canStackCard(pendingType, card) {
+        if (!pendingType || !card) return false;
+        if (pendingType === "wild4") return card.value === "wild4";
+        if (pendingType === "draw2") return card.value === "draw2" || card.value === "wild4";
+        return false;
+      }
+
+      function syncMyColor() {
+        if (gameType !== "chess") {
+          myColor = "player";
+          return;
+        }
+        const roles = state.roles || {};
+        if (roles.white === username) myColor = "white";
+        else if (roles.black === username) myColor = "black";
+        else myColor = "spectator";
+      }
+
+      function setStatus(label, mode) {
+        if (wsStatusText) wsStatusText.textContent = label;
+        if (!wsBadge) return;
+        wsBadge.classList.remove("ok", "err");
+        wsBadge.textContent = mode === "ok" ? "FAOL" : mode === "err" ? "UZILGAN" : "ULANMOQDA";
+        if (mode === "ok" || mode === "err") wsBadge.classList.add(mode);
+      }
+
+      function clearRoomChat() {
+        if (!roomChatList) return;
+        roomChatList.innerHTML = '<li class="muted">O‘yin tugadi — chat tozalandi.</li>';
+      }
+
+      function renderChatHistory(items) {
+        if (!roomChatList) return;
+        const list = Array.isArray(items) ? items : [];
+        if (!list.length) {
+          roomChatList.innerHTML = '<li class="muted">Xabarlar hali yo‘q.</li>';
+          return;
+        }
+        roomChatList.innerHTML = "";
+        list.forEach((m) => {
+          const li = document.createElement("li");
+          const isMafia = m.channel === "mafia";
+          li.className = `log-item chat-msg${isMafia ? " mafia-msg" : ""}`;
+          const prefix = isMafia ? "[MAFIYA] " : "";
+          li.textContent = `${prefix}@${m.sender || "user"}: ${m.text || ""}`;
+          roomChatList.appendChild(li);
+        });
+        roomChatList.scrollTop = roomChatList.scrollHeight;
+      }
+
+      function appendChatMessage(msgObj) {
+        if (!msgObj || !msgObj.text || !roomChatList) return;
+        const empty = roomChatList.querySelector(".muted");
+        if (empty) empty.remove();
+        const li = document.createElement("li");
+        const isMafia = msgObj.channel === "mafia";
+        li.className = `log-item chat-msg${isMafia ? " mafia-msg" : ""}`;
+        const prefix = isMafia ? "[MAFIYA] " : "";
+        li.textContent = `${prefix}@${msgObj.sender || "user"}: ${msgObj.text}`;
+        roomChatList.appendChild(li);
+        roomChatList.scrollTop = roomChatList.scrollHeight;
+      }
+
+      function renderChatControls() {
+        if (!roomChatChannel || !roomChatInput || !roomChatSendBtn) return;
+        const mafiaOpt = roomChatChannel.querySelector('option[value="mafia"]');
+        const publicOpt = roomChatChannel.querySelector('option[value="public"]');
+
+        if (gameType === "mafia") {
+          if (mafiaOpt) mafiaOpt.style.display = chatMeta.mafia_enabled ? "" : "none";
+          if (publicOpt) publicOpt.disabled = !chatMeta.public_enabled;
+
+          if (chatMeta.mafia_enabled && !chatMeta.public_enabled) {
+            roomChatChannel.value = "mafia";
+          } else if (chatMeta.public_enabled) {
+            roomChatChannel.value = "public";
+          }
+        } else {
+          if (mafiaOpt) mafiaOpt.style.display = "none";
+          if (publicOpt) publicOpt.disabled = !chatMeta.public_enabled;
+          roomChatChannel.value = "public";
+        }
+
+        const activeChannel = roomChatChannel.value;
+        const canSend = activeChannel === "mafia" ? Boolean(chatMeta.mafia_enabled) : Boolean(chatMeta.public_enabled);
+
+        roomChatInput.disabled = !canSend;
+        roomChatSendBtn.disabled = !canSend;
+        if (roomChatNotice) {
+          roomChatNotice.textContent = canSend
+            ? (activeChannel === "mafia" ? "Mafiya yashirin chati faol." : "Umumiy chat faol.")
+            : (chatMeta.reason || "Chat hozir yopiq.");
+        }
+      }
+
+      function appendLog(text, isError = false) {
+        if (!text || !logList) return;
+        const empty = logList.querySelector(".muted");
+        if (empty) empty.remove();
+        const li = document.createElement("li");
+        li.className = "log-item";
+        if (isError) {
+          li.style.borderColor = "rgba(239,68,68,.55)";
+          li.style.color = "#fca5a5";
+        }
+        li.textContent = text;
+        logList.appendChild(li);
+        logList.scrollTop = logList.scrollHeight;
+      }
+
+      function syncHistoryLog() {
+        if (!Array.isArray(state.history) || !state.history.length || !logList) return;
+        logList.innerHTML = "";
+        state.history.forEach((item) => {
+          const text = typeof item === "string" ? item : (item && item.text) || "";
+          if (!text) return;
+          const li = document.createElement("li");
+          li.className = "log-item";
+          li.textContent = text;
+          logList.appendChild(li);
+        });
+        logList.scrollTop = logList.scrollHeight;
+      }
+
+      function sendPayload(payload) {
+        if (!socket || socket.readyState !== WebSocket.OPEN) {
+          appendLog("WebSocket hozircha ulanmagan.", true);
+          return;
+        }
+        socket.send(JSON.stringify(payload));
+      }
+
+      function renderPlayers() {
+        const roles = state.roles || {};
+        const list = Array.isArray(state.players) ? state.players : [];
+        const alive = new Set(Array.isArray(state.alive) ? state.alive : list);
+        playersList.innerHTML = "";
+        if (!list.length) {
+          playersList.innerHTML = '<li class="muted">Bo‘sh</li>';
+          return;
+        }
+        list.forEach((p) => {
+          const li = document.createElement("li");
+          li.className = "player-item";
+          if (gameType === "chess") {
+            const tag = roles.white === p ? " (white)" : roles.black === p ? " (black)" : " (spectator)";
+            li.textContent = `@${p}${tag}`;
+          } else if (gameType === "mafia") {
+            const statusTag = alive.has(p) ? "tirik" : "chiqib ketgan";
+            const roleTag = roles[p] ? ` · ${roles[p]}` : "";
+            li.textContent = `@${p} (${statusTag}${roleTag})`;
+          } else {
+            const cnt = (state.card_counts && state.card_counts[p] !== undefined) ? ` · ${state.card_counts[p]} karta` : "";
+            li.textContent = `@${p}${cnt}`;
+          }
+          playersList.appendChild(li);
+        });
+      }
+
+      function renderMafia() {
+        const myRoleEl = document.getElementById("mafiaMyRole");
+        const roundEl = document.getElementById("mafiaRoundInfo");
+        const matesEl = document.getElementById("mafiaTeammates");
+        const detEl = document.getElementById("mafiaDetectiveResult");
+        const bomjEl = document.getElementById("mafiaBomjResult");
+        const gridEl = document.getElementById("mafiaPlayersGrid");
+        const startBtn = document.getElementById("startBtn");
+        const skipBtn = document.getElementById("mafiaSkipVoteBtn");
+        const endPhaseBtn = document.getElementById("mafiaEndPhaseBtn");
+        if (!gridEl) return;
+
+        const players = Array.isArray(state.players) ? state.players : [];
+        const alive = new Set(Array.isArray(state.alive) ? state.alive : players);
+        const phase = state.phase || "lobby";
+        const round = Number(state.round || 0);
+        const minPlayers = Number(state.min_players || 4);
+        const myRole = state.my_role || null;
+        const isHost = players.length > 0 && players[0] === username;
+        const isAlive = alive.has(username);
+        const isFinished = Boolean(state.winner) || phase === "finished";
+
+        if (phaseText) phaseText.textContent = phase;
+        if (turnText) turnText.textContent = round ? `${round}-raund` : "—";
+        if (roleText) roleText.textContent = state.my_role_label || "Tomoshabin";
+        if (myRoleEl) myRoleEl.textContent = state.my_role_label || "Tomoshabin";
+        if (roundEl) roundEl.textContent = `Bosqich: ${phase} · Tirik: ${alive.size}/${players.length}`;
+
+        const mates = Array.isArray(state.mafia_teammates) ? state.mafia_teammates : [];
+        if (matesEl) {
+          matesEl.textContent = mates.length ? `Mafiya sheriklari: ${mates.map((m) => `@${m}`).join(", ")}` : "";
+        }
+
+        if (detEl) {
+          const dr = state.detective_result;
+          detEl.textContent = dr
+            ? `Komissar tekshiruvi: @${dr.target} — ${dr.is_mafia ? "MAFIYA" : "Tinch aholi"}`
+            : "";
+        }
+
+        if (bomjEl) {
+          const br = state.bomj_result;
+          if (br) {
+            const visitors = Array.isArray(br.visitors) && br.visitors.length
+              ? br.visitors.map((v) => `@${v}`).join(", ")
+              : "hech kim ko‘rinmadi";
+            bomjEl.textContent = `Bomj kuzatuvi (@${br.target}): ${visitors}`;
+          } else {
+            bomjEl.textContent = "";
+          }
+        }
+
+        if (startBtn) {
+          const running = !isFinished && (phase === "night" || phase === "day_vote");
+          startBtn.disabled = running || players.length < minPlayers;
+          startBtn.textContent = isFinished
+            ? "Yangi Mafiya boshlash"
+            : (running ? "O‘yin davom etmoqda..." : `Mafiya boshlash (${players.length}/${minPlayers})`);
+        }
+
+        if (skipBtn) {
+          skipBtn.style.display = phase === "day_vote" && isAlive && !isFinished ? "inline-flex" : "none";
+          skipBtn.onclick = () => sendPayload({ type: "mafia_action", payload: { action: "day_vote", target: "skip" } });
+        }
+
+        if (endPhaseBtn) {
+          endPhaseBtn.style.display = isHost && !isFinished && (phase === "night" || phase === "day_vote") ? "inline-flex" : "none";
+          endPhaseBtn.onclick = () => {
+            const act = phase === "night" ? "end_night" : "end_day_vote";
+            sendPayload({ type: "mafia_action", payload: { action: act } });
+          };
+        }
+
+        gameBanner.className = "banner";
+        gameBanner.textContent = "";
+        if (isFinished) {
+          gameBanner.classList.add("finished");
+          const winMap = {
+            mafia: "Mafiya",
+            town: "Shahar (tinch tomon)",
+            suicide: "Suidsit",
+            serial_killer: "Manyak",
+          };
+          gameBanner.textContent = `O‘yin tugadi! G‘olib: ${winMap[state.winner] || state.winner}.`;
+        } else if (players.length < minPlayers && phase === "lobby") {
+          gameBanner.classList.add("check");
+          gameBanner.textContent = `Mafiya boshlash uchun kamida ${minPlayers} ishtirokchi kerak (hozir ${players.length} ta).`;
+        }
+
+        gridEl.innerHTML = "";
+        const rolesObj = state.roles || {};
+        players.forEach((p) => {
+          const pAlive = alive.has(p);
+          const card = document.createElement("div");
+          card.className = `mafia-player${pAlive ? "" : " dead"}`;
+
+          const title = document.createElement("div");
+          title.innerHTML = `<strong>@${p}</strong> <span class="muted">${pAlive ? "· Tirik" : "· Halok"}</span>`;
+          card.appendChild(title);
+
+          if (isFinished && rolesObj[p]) {
+            const rBadge = document.createElement("div");
+            rBadge.className = "muted";
+            rBadge.textContent = `Rol: ${rolesObj[p]}`;
+            card.appendChild(rBadge);
+          }
+
+          if (!isFinished && isAlive && pAlive) {
+            if (phase === "night") {
+              if ((myRole === "mafia" || myRole === "don") && p !== username && rolesObj[p] !== "mafia" && rolesObj[p] !== "don") {
+                const b = document.createElement("button");
+                b.className = "primary";
+                b.textContent = "Hujum qilish";
+                b.onclick = () => sendPayload({ type: "mafia_action", payload: { action: "mafia_kill", target: p } });
+                card.appendChild(b);
+              } else if (myRole === "doctor") {
+                const b = document.createElement("button");
+                b.textContent = "Davolash";
+                b.onclick = () => sendPayload({ type: "mafia_action", payload: { action: "doctor_save", target: p } });
+                card.appendChild(b);
+              } else if (myRole === "mashuqa" && p !== username) {
+                const b = document.createElement("button");
+                b.textContent = "Bloklash";
+                b.onclick = () => sendPayload({ type: "mafia_action", payload: { action: "mashuqa_block", target: p } });
+                card.appendChild(b);
+              } else if (myRole === "bomj" && p !== username) {
+                const b = document.createElement("button");
+                b.textContent = "Kuzatish";
+                b.onclick = () => sendPayload({ type: "mafia_action", payload: { action: "bomj_watch", target: p } });
+                card.appendChild(b);
+              } else if (myRole === "serial_killer" && p !== username) {
+                const b = document.createElement("button");
+                b.className = "primary";
+                b.textContent = "O‘ldirish";
+                b.onclick = () => sendPayload({ type: "mafia_action", payload: { action: "sk_kill", target: p } });
+                card.appendChild(b);
+              } else if (myRole === "detective" && p !== username) {
+                const b = document.createElement("button");
+                b.textContent = "Tekshirish";
+                b.onclick = () => sendPayload({ type: "mafia_action", payload: { action: "detective_check", target: p } });
+                card.appendChild(b);
+              }
+            } else if (phase === "day_vote" && p !== username) {
+              const b = document.createElement("button");
+              b.textContent = "Ovoz berish";
+              b.onclick = () => sendPayload({ type: "mafia_action", payload: { action: "day_vote", target: p } });
+              card.appendChild(b);
+            }
+          }
+
+          gridEl.appendChild(card);
+        });
+      }
+
+      function openColorModal(cardIds) {
+        pendingWildCardIds = cardIds;
+        document.getElementById("unoColorModal")?.classList.add("open");
+      }
+
+      function closeColorModal() {
+        pendingWildCardIds = null;
+        document.getElementById("unoColorModal")?.classList.remove("open");
+      }
+
+      function playUnoCards(cardIds, chosenColor = "red") {
+        if (!cardIds || !cardIds.length) return;
+        sendPayload({
+          type: "uno_action",
+          payload: { action: "play_cards", card_ids: cardIds, chosen_color: chosenColor },
+        });
+        selectedCardIds.clear();
+      }
+
+      async function animateDealAndRenderHand(hand, isMyTurn, pendingDraw, pendingType) {
+        const handEl = document.getElementById("unoHand");
+        if (!handEl) return;
+        handEl.innerHTML = "";
+        if (!hand.length) {
+          handEl.innerHTML = '<span class="muted">Kartalar yo‘q.</span>';
+          return;
+        }
+
+        const sig = `${state.phase}:${hand.map((c) => c.id).join(",")}`;
+        const shouldAnimate =
+          state.phase === "playing" &&
+          hand.length >= 6 &&
+          sig !== lastDealSignature &&
+          (state.history || []).length <= 2;
+
+        if (shouldAnimate) {
+          lastDealSignature = sig;
+          isDealing = true;
+          appendLog("Kartalar bitta-bittalab tarqatilmoqda...");
+          for (let i = 0; i < hand.length; i++) {
+            const card = hand[i];
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = `uno-card uno-c-${card.color || "wild"} uno-deal-anim`;
+            btn.innerHTML = `<span>${formatCardFace(card)}</span>`;
+            btn.disabled = true;
+            handEl.appendChild(btn);
+            await new Promise((r) => setTimeout(r, 95));
+          }
+          isDealing = false;
+          appendLog("O‘yin boshlandi!");
+        }
+
+        handEl.innerHTML = "";
+        hand.forEach((card) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const isSel = selectedCardIds.has(card.id);
+          const blockedByPending = pendingDraw > 0 && !canStackCard(pendingType, card);
+          btn.className = `uno-card uno-c-${card.color || "wild"}${isSel ? " selected" : ""}`;
+          btn.title = `${COLOR_LABELS[card.color] || card.color} ${card.value}`;
+          btn.innerHTML = `<span>${formatCardFace(card)}</span>`;
+          btn.disabled = !isMyTurn || isDealing || blockedByPending;
+
+          btn.addEventListener("click", () => {
+            if (!isMyTurn || isDealing || blockedByPending) return;
+            if (selectedCardIds.has(card.id)) {
+              selectedCardIds.delete(card.id);
+            } else {
+              if (selectedCardIds.size > 0) {
+                const firstId = [...selectedCardIds][0];
+                const firstCard = hand.find((c) => c.id === firstId);
+                if (firstCard && firstCard.value !== card.value) selectedCardIds.clear();
+              }
+              selectedCardIds.add(card.id);
+            }
+            renderUno();
+          });
+          handEl.appendChild(btn);
+        });
+      }
+
+      function renderUno() {
+        const playersEl = document.getElementById("unoPlayers");
+        const topEl = document.getElementById("unoTopCard");
+        const metaEl = document.getElementById("unoMeta");
+        const winEl = document.getElementById("unoWinnerBanner");
+        const drawBtn = document.getElementById("unoDrawBtn");
+        const playSelBtn = document.getElementById("unoPlaySelectedBtn");
+        const startBtn = document.getElementById("startBtn");
+        if (!playersEl || !topEl) return;
+
+        const players = Array.isArray(state.players) ? state.players : [];
+        const currentTurn = state.current_turn || "";
+        const isFinished = Boolean(state.winner) || state.phase === "finished";
+        const isGameRunning = state.phase === "playing" && !state.winner;
+        const isMyTurn = currentTurn === username && !isFinished && !isDealing;
+        const pendingDraw = Number(state.pending_draw || 0);
+        const pendingType = state.pending_draw_type || null;
+
+        if (phaseText) phaseText.textContent = state.phase || "playing";
+        if (turnText) turnText.textContent = currentTurn ? `@${currentTurn}` : "—";
+        if (roleText) roleText.textContent = isMyTurn ? "navbat sizda" : "o‘yinchi";
+
+        if (drawBtn) drawBtn.disabled = !isMyTurn || pendingDraw > 0;
+        if (startBtn) {
+          startBtn.disabled = isGameRunning;
+          startBtn.textContent = isFinished ? "Yangi o‘yin so‘rash" : (isGameRunning ? "O‘yin davom etmoqda..." : "UNO boshlash");
+        }
+
+        playersEl.innerHTML = "";
+        players.forEach((p) => {
+          const cnt = (state.card_counts && state.card_counts[p]) ?? 0;
+          const unoTag = state.uno_called && state.uno_called[p] ? " [UNO!]" : "";
+          const chip = document.createElement("span");
+          chip.className = `uno-chip${p === currentTurn ? " active" : ""}`;
+          chip.textContent = `@${p}: ${cnt} karta${unoTag}`;
+          playersEl.appendChild(chip);
+        });
+
+        const top = state.top_card;
+        const activeColor = state.current_color || (top && top.color) || "wild";
+        topEl.className = `uno-card uno-c-${activeColor}`;
+        topEl.innerHTML = `<span>${formatCardFace(top)}</span>`;
+
+        if (metaEl) {
+          const dir = state.direction === -1 ? "←" : "→";
+          const curColorLabel = COLOR_LABELS[activeColor] || activeColor;
+          const pendingTxt = pendingDraw > 0 ? ` · Zarba: +${pendingDraw}` : "";
+          metaEl.textContent = `Rang: ${curColorLabel} · Yo‘nalish: ${dir}${pendingTxt}`;
+        }
+
+        if (winEl) winEl.textContent = state.winner ? `G‘olib: @${state.winner}` : "";
+
+        gameBanner.className = "banner";
+        gameBanner.textContent = "";
+        if (isFinished) {
+          gameBanner.classList.add("finished");
+          gameBanner.textContent = `O‘yin tugadi! G‘olib: @${state.winner || "—"}.`;
+        } else if (pendingDraw > 0) {
+          gameBanner.classList.add("check");
+          gameBanner.textContent = `DIQQAT: +${pendingDraw} zarba faol (${pendingType === "wild4" ? "faqat +4" : "+2 yoki +4"}).`;
+        }
+
+        const hand = Array.isArray(state.my_hand) ? state.my_hand : [];
+        const validIds = new Set(hand.map((c) => c.id));
+        selectedCardIds = new Set([...selectedCardIds].filter((id) => validIds.has(id)));
+
+        if (playSelBtn) {
+          playSelBtn.textContent = `Tanlanganlarni tashlash (${selectedCardIds.size})`;
+          playSelBtn.disabled = !isMyTurn || selectedCardIds.size === 0;
+        }
+
+        const drawModal = document.getElementById("unoDrawChoiceModal");
+        const drawText = document.getElementById("unoDrawChoiceText");
+        const drawCardsEl = document.getElementById("unoDrawChoiceCards");
+        const stackBtn = document.getElementById("unoStackBtn");
+        const acceptBtn = document.getElementById("unoAcceptDrawBtn");
+
+        if (drawModal && drawText && drawCardsEl && stackBtn && acceptBtn) {
+          if (isMyTurn && pendingDraw > 0) {
+            const stackable = hand.filter((c) => canStackCard(pendingType, c));
+            drawText.textContent = pendingType === "wild4"
+              ? `Sizga +${pendingDraw} zarba keldi. Faqat +4 bilan oshirib yubora olasiz yoki kartalarni oling.`
+              : `Sizga +${pendingDraw} zarba keldi. +2 yoki +4 bilan oshirib yubora olasiz yoki kartalarni oling.`;
+
+            drawCardsEl.innerHTML = "";
+            let chosenIds = new Set(stackable.length ? [stackable[0].id] : []);
+
+            stackable.forEach((card) => {
+              const b = document.createElement("button");
+              b.type = "button";
+              b.className = `uno-card uno-c-${card.color || "wild"}${chosenIds.has(card.id) ? " selected" : ""}`;
+              b.style.width = "72px";
+              b.style.height = "104px";
+              b.style.fontSize = "20px";
+              b.innerHTML = `<span>${formatCardFace(card)}</span>`;
+              b.onclick = () => {
+                if (chosenIds.has(card.id)) chosenIds.delete(card.id);
+                else chosenIds.add(card.id);
+                b.classList.toggle("selected", chosenIds.has(card.id));
+                stackBtn.disabled = chosenIds.size === 0;
+              };
+              drawCardsEl.appendChild(b);
+            });
+
+            stackBtn.style.display = stackable.length ? "inline-flex" : "none";
+            stackBtn.disabled = chosenIds.size === 0;
+            stackBtn.onclick = () => {
+              const ids = [...chosenIds];
+              if (!ids.length) return;
+              const first = hand.find((c) => c.id === ids[0]);
+              drawModal.classList.remove("open");
+              if (isWildCard(first)) openColorModal(ids);
+              else playUnoCards(ids, "red");
+            };
+
+            acceptBtn.textContent = `+${pendingDraw} kartani ol`;
+            acceptBtn.onclick = () => {
+              drawModal.classList.remove("open");
+              sendPayload({ type: "uno_action", payload: { action: "accept_draw" } });
+            };
+
+            drawModal.classList.add("open");
+          } else {
+            drawModal.classList.remove("open");
+          }
+        }
+
+        animateDealAndRenderHand(hand, isMyTurn, pendingDraw, pendingType);
+      }
+
+      function renderMeta() {
+        syncMyColor();
+        if (gameType === "uno") {
+          renderUno();
+          return;
+        }
+        if (gameType === "mafia") {
+          renderMafia();
+          return;
+        }
+
+        const phase = state.phase || "lobby";
+        const turn = state.turn || "white";
+        if (phaseText) phaseText.textContent = phase === "finished" ? (state.winner === "draw" ? "finished (PAT)" : `finished (MOT — ${state.winner})`) : phase;
+        if (turnText) turnText.textContent = turn;
+        if (roleText) roleText.textContent = myColor === "black" ? "black (qora — pastda)" : myColor === "white" ? "white (oq — pastda)" : "spectator";
+
+        gameBanner.className = "banner";
+        gameBanner.textContent = "";
+        if (phase === "finished") {
+          gameBanner.classList.add("finished");
+          gameBanner.textContent = state.winner === "draw" ? "O‘yin tugadi: PAT." : `MOT! ${String(state.winner || "").toUpperCase()} g‘olib.`;
+        } else if (state.in_check) {
+          gameBanner.classList.add("check");
+          gameBanner.textContent = `SHOH! ${turn.toUpperCase()} shohini himoya qiling.`;
+        }
+      }
+
+      function getViewBoard() {
+        const board = Array.isArray(state.board) ? state.board : [];
+        const flip = myColor === "black";
+        const rows = [];
+        for (let vr = 0; vr < 8; vr++) {
+          const sr = flip ? 7 - vr : vr;
+          const row = [];
+          for (let vc = 0; vc < 8; vc++) {
+            const sc = flip ? 7 - vc : vc;
+            row.push({ r: sr, c: sc, piece: (board[sr] && board[sr][sc]) || "" });
+          }
+          rows.push(row);
+        }
+        return rows;
+      }
+
+      function renderBoard() {
+        if (gameType !== "chess") return;
+        const boardEl = document.getElementById("chessBoard");
+        if (!boardEl || !Array.isArray(state.board)) return;
+        const rows = getViewBoard();
+        const legalList = (selectedCell && state.legal_moves && state.legal_moves[`${selectedCell.r},${selectedCell.c}`]) || [];
+        const legalSet = new Set(legalList.map(([r, c]) => `${r},${c}`));
+        const turn = state.turn || "white";
+        const checkKing = state.in_check ? (turn === "white" ? "♔" : "♚") : null;
+
+        boardEl.innerHTML = "";
+        rows.forEach((row, vr) => {
+          row.forEach(({ r, c, piece }, vc) => {
+            const cell = document.createElement("div");
+            cell.className = `cell ${(vr + vc) % 2 === 0 ? "light" : "dark"}`;
+            if (selectedCell && selectedCell.r === r && selectedCell.c === c) cell.classList.add("selected");
+            if (legalSet.has(`${r},${c}`)) cell.classList.add("legal");
+            if (checkKing && piece === checkKing) cell.classList.add("in-check");
+            cell.textContent = piece;
+            cell.addEventListener("click", () => handleCellClick(r, c));
+            boardEl.appendChild(cell);
+          });
+        });
+      }
+
+      function handleCellClick(r, c) {
+        if (myColor === "spectator") return appendLog("Siz tomoshabinsiz.", true);
+        if (state.phase === "finished") return appendLog("O‘yin tugagan.", true);
+        const piece = (state.board && state.board[r] && state.board[r][c]) || "";
+        const turn = state.turn || "white";
+        if (!selectedCell) {
+          if (!piece) return;
+          if (myColor !== turn) return appendLog(`Hozir ${turn} navbati.`, true);
+          if ((myColor === "white" && !WHITE_PIECES.has(piece)) || (myColor === "black" && !BLACK_PIECES.has(piece))) {
+            return appendLog(`Faqat o‘z (${myColor}) donangizni tanlang.`, true);
+          }
+          selectedCell = { r, c };
+          renderBoard();
+          return;
+        }
+        if (selectedCell.r === r && selectedCell.c === c) { selectedCell = null; renderBoard(); return; }
+        if (piece && ((myColor === "white" && WHITE_PIECES.has(piece)) || (myColor === "black" && BLACK_PIECES.has(piece)))) {
+          selectedCell = { r, c }; renderBoard(); return;
+        }
+        sendPayload({ type: "chess_move", from: selectedCell, to: { r, c }, actor: username });
+        selectedCell = null;
+        renderBoard();
+      }
+
+      document.getElementById("roomChatForm")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const text = (roomChatInput?.value || "").trim();
+        if (!text) return;
+        const channel = roomChatChannel?.value || "public";
+        sendPayload({ type: "chat_message", text, channel });
+        roomChatInput.value = "";
+        roomChatInput.focus();
+      });
+
+      roomChatChannel?.addEventListener("change", renderChatControls);
+
+      document.getElementById("startBtn")?.addEventListener("click", () => {
+        if (gameType === "uno") {
+          const isFinished = Boolean(state.winner) || state.phase === "finished";
+          if (state.phase === "playing" && !state.winner) {
+            return appendLog("O‘yin tugamaguncha yangi UNO boshlab bo‘lmaydi.", true);
+          }
+          if (isFinished) {
+            rematchAccepted = new Set([username]);
+            sendPayload({ type: "uno_action", payload: { action: "rematch_request" } });
+            appendLog("Raqibga yangi o‘yin taklifi yuborildi...");
+            return;
+          }
+          sendPayload({ type: "uno_action", payload: { action: "start_uno" } });
+          return;
+        }
+        if (gameType === "mafia") {
+          const isFinished = Boolean(state.winner) || state.phase === "finished";
+          sendPayload({ type: "mafia_action", payload: { action: isFinished ? "restart_mafia" : "start_mafia" } });
+          return;
+        }
+        if (myColor === "spectator") return appendLog("Tomoshabin o‘yinni boshlay olmaydi.", true);
+        sendPayload({ type: "start_game", actor: username });
+      });
+
+      document.querySelectorAll("[data-pick-color]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const color = btn.dataset.pickColor || "red";
+          const ids = pendingWildCardIds;
+          closeColorModal();
+          playUnoCards(ids, color);
+        });
+      });
+
+      document.getElementById("unoPlaySelectedBtn")?.addEventListener("click", () => {
+        const ids = [...selectedCardIds];
+        if (!ids.length) return;
+        const hand = Array.isArray(state.my_hand) ? state.my_hand : [];
+        const firstCard = hand.find((c) => c.id === ids[0]);
+        if (isWildCard(firstCard)) {
+          openColorModal(ids);
+          return;
+        }
+        playUnoCards(ids, "red");
+      });
+
+      document.getElementById("unoDrawBtn")?.addEventListener("click", () => {
+        sendPayload({ type: "uno_action", payload: { action: "draw_card" } });
+      });
+
+      document.getElementById("unoCallBtn")?.addEventListener("click", () => {
+        sendPayload({ type: "uno_action", payload: { action: "call_uno" } });
+      });
+
+      document.getElementById("rematchYesBtn")?.addEventListener("click", () => {
+        document.getElementById("unoRematchModal")?.classList.remove("open");
+        sendPayload({ type: "uno_action", payload: { action: "rematch_response", accept: true } });
+      });
+
+      document.getElementById("rematchNoBtn")?.addEventListener("click", () => {
+        document.getElementById("unoRematchModal")?.classList.remove("open");
+        sendPayload({ type: "uno_action", payload: { action: "rematch_response", accept: false } });
+      });
+
+      function cleanupTimers() {
+        clearInterval(pingTimer);
+        clearTimeout(retryTimer);
+        pingTimer = null;
+        retryTimer = null;
+      }
+
+      function connectWS(force = false) {
+        if (!roomCode || isConnecting) return;
+        if (!force && socket && (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING)) return;
+        cleanupTimers();
+        manuallyClosed = false;
+        isConnecting = true;
+        setStatus("Ulanmoqda...", "wait");
+
+        const proto = location.protocol === "https:" ? "wss" : "ws";
+        socket = new WebSocket(`${proto}://${location.host}/ws/games/${encodeURIComponent(roomCode)}/`);
+
+        socket.onopen = () => {
+          isConnecting = false;
+          retryCount = 0;
+          setStatus("Faol", "ok");
+          pingTimer = setInterval(() => {
+            if (socket && socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type: "ping" }));
+          }, 25000);
+        };
+
+        socket.onmessage = (event) => {
+          let data = null;
+          try { data = JSON.parse(event.data); } catch (_) { return; }
+          if (!data || data.type === "pong") return;
+          if (data.type === "error") return appendLog(`Xato: ${data.message}`, true);
+          if (data.type === "room_chat_clear") {
+            clearRoomChat();
+            chatMeta = { public_enabled: false, mafia_enabled: false, reason: "O‘yin tugadi — chat tozalandi." };
+            renderChatControls();
+            return;
+          }
+          if (data.type === "chat_message") {
+            appendChatMessage({ sender: data.sender, text: data.text, channel: data.channel });
+            return;
+          }
+
+          if (data.type === "uno_rematch") {
+            if (data.action === "rematch_request") {
+              rematchAccepted.add(data.actor);
+              if (data.actor !== username) {
+                const txt = document.getElementById("unoRematchText");
+                if (txt) txt.textContent = `@${data.actor} yana UNO o‘ynashni taklif qildi. O‘ynaysizmi?`;
+                document.getElementById("unoRematchModal")?.classList.add("open");
+              }
+            } else if (data.action === "rematch_response") {
+              if (!data.accept) {
+                appendLog(`@${data.actor} yangi o‘yindan voz kechdi.`, true);
+                rematchAccepted.clear();
+              } else {
+                rematchAccepted.add(data.actor);
+                appendLog(`@${data.actor} rozilik bildirdi.`);
+                const players = Array.isArray(state.players) ? state.players : [];
+                if (players.length >= 2 && players.every((p) => rematchAccepted.has(p)) && username === players[0]) {
+                  rematchAccepted.clear();
+                  sendPayload({ type: "uno_action", payload: { action: "start_uno" } });
+                }
+              }
+            }
+            return;
+          }
+
+          if (data.my_color) myColor = data.my_color;
+          if (data.state) state = { ...state, ...data.state };
+          if (Array.isArray(data.players)) state.players = data.players;
+          if (data.chat_meta) chatMeta = data.chat_meta;
+          if (Array.isArray(data.chat_history)) renderChatHistory(data.chat_history);
+          selectedCell = null;
+          if (data.type === "uno_update" || data.type === "uno_sync") {
+            selectedCardIds.clear();
+            if (state.phase === "playing" && !state.winner) rematchAccepted.clear();
+          }
+          renderMeta();
+          renderPlayers();
+          renderBoard();
+          renderChatControls();
+          if (Array.isArray(state.history) && state.history.length) syncHistoryLog();
+          else if (data.message) appendLog(data.message);
+        };
+
+        socket.onerror = () => { isConnecting = false; };
+
+        socket.onclose = (event) => {
+          isConnecting = false;
+          cleanupTimers();
+          setStatus(`Uzilgan (${event.code})`, "err");
+          if (event.code === 4404) return appendLog("Xona yopilgan yoki topilmadi.", true);
+          if (!manuallyClosed && event.code !== 4401) {
+            retryTimer = setTimeout(() => connectWS(false), Math.min(10000, 1500 * Math.pow(1.5, retryCount++)));
+          }
+        };
+      }
+
+      document.getElementById("reconnectBtn")?.addEventListener("click", () => { retryCount = 0; connectWS(true); });
+      window.addEventListener("beforeunload", () => { manuallyClosed = true; cleanupTimers(); if (socket) socket.close(1000); });
+
+      renderMeta();
+      renderPlayers();
+      renderBoard();
+      renderChatControls();
+      syncHistoryLog();
+      connectWS(false);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>O'yinlar — SinfRoom</title>
+  <style>
+    :root {
+      --sr-bg: #0f172a;
+      --sr-panel: #1e293b;
+      --sr-panel-2: #111827;
+      --sr-sidebar: #0b1220;
+      --sr-border: #334155;
+      --sr-text: #e2e8f0;
+      --sr-muted: #94a3b8;
+      --sr-accent: #0284c7;
+      --sr-accent-hover: #0369a1;
+      --sr-active-bg: rgba(56, 189, 248, 0.14);
+      --sr-active-border: #38bdf8;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--sr-bg);
+      color: var(--sr-text);
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+
+    .sr-shell {
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr);
+      align-items: start;
+      min-height: 100vh;
+    }
+
+    .sr-sidebar {
+      background: var(--sr-sidebar);
+      border-right: 1px solid var(--sr-border);
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      min-height: 100vh;
+      overflow-y: auto;
+    }
+
+    .sr-brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 8px 14px;
+      border-bottom: 1px solid var(--sr-border);
+    }
+
+    .sr-brand-name {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .sr-brand-tag {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--sr-active-bg);
+      color: #bae6fd;
+      border: 1px solid var(--sr-accent);
+    }
+
+    .sr-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .sr-nav a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      color: var(--sr-text);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.93rem;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .sr-nav a:hover {
+      background: var(--sr-panel);
+      border-color: var(--sr-border);
+    }
+
+    .sr-nav a.is-active {
+      background: var(--sr-active-bg);
+      border-color: var(--sr-active-border);
+      color: #f8fafc;
+    }
+
+    .sr-sidebar-foot {
+      border-top: 1px solid var(--sr-border);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sr-user-box {
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--sr-panel);
+      border: 1px solid var(--sr-border);
+      font-size: 0.85rem;
+      color: var(--sr-muted);
+    }
+
+    .sr-user-box strong {
+      display: block;
+      color: #f8fafc;
+    }
+
+    .sr-main {
+      padding: 20px 22px;
+      max-width: 860px;
+      width: 100%;
+      margin: 0 auto;
+      align-self: start;
+      min-width: 0;
+    }
+
+    .btn, button, a.btn {
+      padding: 9px 15px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: linear-gradient(180deg, #1e293b, #0f172a);
+      color: #f8fafc;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      flex-shrink: 0;
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+    }
+
+    .btn:hover, button:hover {
+      border-color: var(--sr-active-border);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(2, 132, 199, 0.18);
+    }
+
+    .btn.primary, button.primary {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 10px 22px rgba(37, 99, 235, 0.28);
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    select.sr-select {
+      appearance: none;
+      -webkit-appearance: none;
+      min-width: 190px;
+      padding: 10px 38px 10px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background-color: #0b1220;
+      background-image:
+        linear-gradient(45deg, transparent 50%, #38bdf8 50%),
+        linear-gradient(135deg, #38bdf8 50%, transparent 50%);
+      background-position:
+        calc(100% - 18px) calc(50% - 2px),
+        calc(100% - 12px) calc(50% - 2px);
+      background-size: 6px 6px, 6px 6px;
+      background-repeat: no-repeat;
+      color: #f8fafc;
+      font-weight: 600;
+      font-size: 0.92rem;
+      color-scheme: dark;
+      cursor: pointer;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+    }
+
+    select.sr-select:hover,
+    select.sr-select:focus {
+      outline: none;
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+    }
+
+    select.sr-select option {
+      background-color: #0f172a;
+      color: #f8fafc;
+      padding: 10px;
+    }
+
+    select.sr-select option:checked,
+    select.sr-select option:hover {
+      background-color: #0284c7;
+      color: #ffffff;
+    }
+
+    .card {
+      background: var(--sr-panel);
+      border: 1px solid var(--sr-border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.22);
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .room-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--sr-border);
+    }
+
+    .room-item:last-child {
+      border-bottom: none;
+    }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      padding: 12px 16px;
+      background: var(--sr-panel);
+      border: 1px solid var(--sr-border);
+      border-radius: 16px;
+    }
+
+    .muted {
+      color: var(--sr-muted);
+      font-size: 0.86rem;
+    }
+
+    @media (max-width: 900px) {
+      .sr-shell { grid-template-columns: 1fr; }
+      .sr-sidebar { position: static; min-height: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sr-shell">
+    <aside class="sr-sidebar">
+      <div>
+        <div class="sr-brand">
+          <span class="sr-brand-name">SinfRoom</span>
+          <span class="sr-brand-tag">LIVE</span>
+        </div>
+
+        <nav class="sr-nav">
+          <a href="{% url 'feed:home' %}">Lenta</a>
+          <a href="{% url 'chat:room' %}">Chatlar</a>
+          <a class="is-active" href="{% url 'games:lobby' %}">O'yin xonalari</a>
+          <a href="{% url 'accounts:follow_requests' %}">Obuna so'rovlari</a>
+          {% if request.user.is_authenticated and request.user.username %}
+            <a href="{% url 'accounts:profile' request.user.username %}">Profilim (@{{ request.user.username }})</a>
+          {% endif %}
+        </nav>
+      </div>
+
+      <div class="sr-sidebar-foot">
+        {% if request.user.is_authenticated %}
+          <div class="sr-user-box">
+            <strong>@{{ request.user.username }}</strong>
+            <span>Faol sessiya</span>
+          </div>
+          <form method="post" action="{% url 'accounts:logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn-full">Chiqish</button>
+          </form>
+        {% else %}
+          <a class="btn primary btn-full" href="{% url 'accounts:login' %}">Kirish</a>
+        {% endif %}
+      </div>
+    </aside>
+
+    <main class="sr-main">
+      <div class="top">
+        <h2>SinfRoom O'yinlar</h2>
+        <div class="row">
+          <a class="btn" href="{% url 'feed:home' %}">Lenta</a>
+          <a class="btn" href="{% url 'chat:room' %}">Chat</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom: 10px;">Yangi xona yaratish</h3>
+        <form method="post" class="row">
+          {% csrf_token %}
+          <select name="game_type" class="sr-select">
+            {% for value, label in choices %}
+              <option value="{{ value }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="primary">Xona ochish</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom: 10px;">Faol xonalar</h3>
+        {% for r in rooms %}
+          <div class="room-item">
+            <div>
+              <strong>{{ r.get_game_type_display }}</strong> · Kod: <code>{{ r.code }}</code>
+              <div class="muted">Host: @{{ r.host.username }}</div>
+            </div>
+            <a class="btn" href="{% url 'games:room' r.code %}">Kirish</a>
+          </div>
+        {% empty %}
+          <p class="muted">Hozircha xonalar yo'q.</p>
+        {% endfor %}
+      </div>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lenta — SinfRoom</title>
+  <style>
+    :root {
+      --sr-bg: #0f172a;
+      --sr-panel: #1e293b;
+      --sr-panel-2: #111827;
+      --sr-sidebar: #0b1220;
+      --sr-border: #334155;
+      --sr-text: #e2e8f0;
+      --sr-muted: #94a3b8;
+      --sr-accent: #0284c7;
+      --sr-accent-hover: #0369a1;
+      --sr-active-bg: rgba(56, 189, 248, 0.14);
+      --sr-active-border: #38bdf8;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--sr-bg);
+      color: var(--sr-text);
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+
+    .sr-shell {
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr);
+      align-items: start;
+      min-height: 100vh;
+    }
+
+    .sr-sidebar {
+      background: var(--sr-sidebar);
+      border-right: 1px solid var(--sr-border);
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      min-height: 100vh;
+      overflow-y: auto;
+    }
+
+    .sr-brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 8px 14px;
+      border-bottom: 1px solid var(--sr-border);
+    }
+
+    .sr-brand-name {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .sr-brand-tag {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--sr-active-bg);
+      color: #bae6fd;
+      border: 1px solid var(--sr-accent);
+    }
+
+    .sr-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .sr-nav a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      color: var(--sr-text);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.93rem;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .sr-nav a:hover {
+      background: var(--sr-panel);
+      border-color: var(--sr-border);
+    }
+
+    .sr-nav a.is-active {
+      background: var(--sr-active-bg);
+      border-color: var(--sr-active-border);
+      color: #f8fafc;
+    }
+
+    .sr-sidebar-foot {
+      border-top: 1px solid var(--sr-border);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sr-user-box {
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--sr-panel);
+      border: 1px solid var(--sr-border);
+      font-size: 0.85rem;
+      color: var(--sr-muted);
+    }
+
+    .sr-user-box strong {
+      display: block;
+      color: #f8fafc;
+    }
+
+    .sr-main {
+      padding: 20px 22px;
+      max-width: 1040px;
+      width: 100%;
+      margin: 0 auto;
+      align-self: start;
+      min-width: 0;
+    }
+
+    .sr-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      background: var(--sr-panel);
+      border: 1px solid var(--sr-border);
+      border-radius: 16px;
+    }
+
+    .sr-btn-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .btn, button {
+      padding: 9px 15px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: linear-gradient(180deg, #1e293b, #0f172a);
+      color: #f8fafc;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      flex-shrink: 0;
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+    }
+
+    .btn:hover, button:hover {
+      border-color: var(--sr-active-border);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(2, 132, 199, 0.18);
+    }
+
+    .btn:active, button:active {
+      transform: translateY(0);
+    }
+
+    .btn.primary, button.primary {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 10px 22px rgba(37, 99, 235, 0.28);
+    }
+
+    .btn.primary:hover, button.primary:hover {
+      background: linear-gradient(135deg, #38bdf8, #3b82f6);
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    .card {
+      background: var(--sr-panel);
+      border: 1px solid var(--sr-border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.22);
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .stories-row {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+
+    .story-item {
+      min-width: 82px;
+      text-align: center;
+      text-decoration: none;
+      color: var(--sr-text);
+      font-size: 0.82rem;
+    }
+
+    .story-ring {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 6px;
+      border-radius: 50%;
+      padding: 2px;
+      background: linear-gradient(135deg, #38bdf8, #a855f7);
+      display: grid;
+      place-items: center;
+    }
+
+    .story-ring.seen {
+      background: #475569;
+    }
+
+    .story-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: var(--sr-bg);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: #f8fafc;
+      overflow: hidden;
+    }
+
+    .story-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .suggest-card {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .suggest-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .suggest-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .suggest-item {
+      background: var(--sr-panel-2);
+      border: 1px solid var(--sr-border);
+      border-radius: 14px;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .suggest-avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      object-fit: cover;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      border: 1.5px solid rgba(56, 189, 248, 0.6);
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+
+    a:hover .suggest-avatar {
+      transform: scale(1.05);
+      border-color: #38bdf8;
+    }
+
+    .suggest-name {
+      color: #f8fafc;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.85rem;
+      width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .suggest-name:hover {
+      color: #38bdf8;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    textarea, input[type="text"], input[type="file"] {
+      width: 100%;
+      min-width: 0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #475569;
+      background: var(--sr-bg);
+      color: #f8fafc;
+      margin: 6px 0 10px;
+      font-family: inherit;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 86px;
+    }
+
+    textarea:focus, input[type="text"]:focus, input[type="file"]:focus {
+      outline: none;
+      border-color: var(--sr-active-border);
+    }
+
+    .media-pickers {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 4px 0 12px;
+    }
+
+    .file-pill {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 13px;
+      border-radius: 12px;
+      border: 1px dashed rgba(56, 189, 248, 0.55);
+      background: rgba(15, 23, 42, 0.72);
+      color: #e2e8f0;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      max-width: 100%;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .file-pill:hover {
+      border-style: solid;
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .file-pill input[type="file"] {
+      display: none;
+    }
+
+    .file-name {
+      color: var(--sr-muted);
+      font-weight: 500;
+      max-width: 150px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .post-actions-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .post-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .post-head a {
+      color: #38bdf8;
+      text-decoration: none;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+
+    .post-author-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .comment-author-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .sr-mini-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+
+    .sr-mini-avatar--sm {
+      width: 24px;
+      height: 24px;
+      font-size: 0.72rem;
+    }
+
+    a:hover .sr-mini-avatar {
+      transform: scale(1.06);
+      border-color: #38bdf8;
+    }
+
+    .post-body {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      line-height: 1.55;
+      margin-bottom: 10px;
+    }
+
+    .post-media {
+      width: 100%;
+      max-height: 460px;
+      border-radius: 14px;
+      margin: 10px 0;
+      background: #020617;
+      border: 1px solid var(--sr-border);
+      display: block;
+      object-fit: cover;
+    }
+
+    .sr-player {
+      --fmt-accent: #38bdf8;
+      --fmt-glow: rgba(56, 189, 248, 0.16);
+      --fmt-badge-bg: rgba(2, 132, 199, 0.35);
+      --fmt-badge-text: #e0f2fe;
+
+      position: relative;
+      margin: 10px 0;
+      border-radius: 16px;
+      background: #020617;
+      border: none;
+      overflow: hidden;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.38);
+    }
+
+    .sr-player[data-ext="mp4"] { --fmt-accent: #38bdf8; --fmt-glow: rgba(56, 189, 248, 0.18); --fmt-badge-bg: rgba(2, 132, 199, 0.35); --fmt-badge-text: #e0f2fe; }
+    .sr-player[data-ext="webm"] { --fmt-accent: #34d399; --fmt-glow: rgba(52, 211, 153, 0.16); --fmt-badge-bg: rgba(16, 185, 129, 0.32); --fmt-badge-text: #d1fae5; }
+    .sr-player[data-ext="ogg"], .sr-player[data-ext="ogv"] { --fmt-accent: #fbbf24; --fmt-glow: rgba(251, 191, 36, 0.16); --fmt-badge-bg: rgba(217, 119, 6, 0.35); --fmt-badge-text: #fef3c7; }
+    .sr-player[data-ext="mov"] { --fmt-accent: #c084fc; --fmt-glow: rgba(192, 132, 252, 0.18); --fmt-badge-bg: rgba(147, 51, 234, 0.35); --fmt-badge-text: #f3e8ff; }
+    .sr-player[data-ext="mkv"], .sr-player[data-ext="avi"] { --fmt-accent: #fb7185; --fmt-glow: rgba(251, 113, 133, 0.18); --fmt-badge-bg: rgba(225, 29, 72, 0.35); --fmt-badge-text: #ffe4e6; }
+
+    .sr-player-inner {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: radial-gradient(circle at top, var(--fmt-glow), transparent 60%), #020617;
+      border: none;
+    }
+
+    .sr-player-top {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .sr-format-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: var(--fmt-badge-bg);
+      color: var(--fmt-badge-text);
+      backdrop-filter: blur(8px);
+    }
+
+    .sr-player-time {
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #f8fafc;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(8px);
+    }
+
+    .sr-video {
+      width: 100%;
+      max-height: 440px;
+      object-fit: contain;
+      display: block;
+      background: #020617;
+      cursor: pointer;
+    }
+
+    .sr-player-controls {
+      position: relative;
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px 14px;
+      background: linear-gradient(to top, rgba(2, 6, 23, 0.96), rgba(15, 23, 42, 0.78));
+    }
+
+    .sr-ctrl-btn {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    .sr-seek-wrap {
+      flex: 1;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.26);
+      overflow: hidden;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .sr-seek-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--fmt-accent);
+      transition: width 0.08s linear;
+    }
+
+    .sr-player:fullscreen, .sr-player:-webkit-full-screen {
+      width: 100vw;
+      height: 100vh;
+      max-width: none;
+      margin: 0;
+      border-radius: 0;
+      display: flex;
+      flex-direction: column;
+      background: #020617;
+    }
+
+    .sr-player:fullscreen .sr-player-inner, .sr-player:-webkit-full-screen .sr-player-inner {
+      flex: 1;
+      height: 100%;
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .sr-player:fullscreen .sr-video, .sr-player:-webkit-full-screen .sr-video {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      max-height: none;
+      min-height: 0;
+      object-fit: contain;
+    }
+
+    .muted {
+      color: var(--sr-muted);
+      font-size: 0.84rem;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .comments-section {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--sr-panel-2);
+      border: 1px solid var(--sr-border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .comments-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-bottom: 2px;
+    }
+
+    .comments-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 235px;
+      overflow-y: auto;
+      padding-right: 6px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(56, 189, 248, 0.45) transparent;
+      scrollbar-gutter: stable;
+    }
+
+    .comments-list::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .comments-list::-webkit-scrollbar-track {
+      background: transparent;
+      margin: 4px 0;
+    }
+
+    .comments-list::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background-clip: content-box;
+    }
+
+    .comments-list:hover::-webkit-scrollbar-thumb,
+    .comments-list::-webkit-scrollbar-thumb:hover {
+      background: rgba(56, 189, 248, 0.7);
+    }
+
+    .comment {
+      background: var(--sr-panel);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.9rem;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      min-width: 0;
+      flex-shrink: 0;
+    }
+
+    .comment-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--sr-muted);
+      margin-bottom: 4px;
+    }
+
+    .comment-error {
+      display: none;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: rgba(248, 113, 113, 0.14);
+      border: 1px solid #f87171;
+      color: #fecaca;
+      font-size: 0.82rem;
+    }
+
+    .comment-form {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+      min-width: 0;
+    }
+
+    .comment-form input {
+      margin: 0;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    @media (max-width: 1024px) {
+      .suggest-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 900px) {
+      .sr-shell { grid-template-columns: 1fr; }
+      .sr-sidebar { position: static; min-height: auto; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .suggest-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="sr-shell">
+    <aside class="sr-sidebar">
+      <div>
+        <div class="sr-brand">
+          <span class="sr-brand-name">SinfRoom</span>
+          <span class="sr-brand-tag">LIVE</span>
+        </div>
+
+        <nav class="sr-nav">
+          <a class="is-active" href="{% url 'feed:home' %}">Lenta</a>
+          <a href="{% url 'chat:room' %}">Chatlar</a>
+          <a href="{% url 'games:lobby' %}">O'yin xonalari</a>
+          <a href="{% url 'accounts:follow_requests' %}">Obuna so'rovlari</a>
+          {% if request.user.is_authenticated and request.user.username %}
+            <a href="{% url 'accounts:profile' request.user.username %}">Profilim (@{{ request.user.username }})</a>
+          {% endif %}
+        </nav>
+      </div>
+
+      <div class="sr-sidebar-foot">
+        {% if request.user.is_authenticated %}
+          <div class="sr-user-box">
+            <strong>@{{ request.user.username }}</strong>
+            <span>Faol sessiya</span>
+          </div>
+          <form method="post" action="{% url 'accounts:logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn-full">Chiqish</button>
+          </form>
+        {% else %}
+          <a class="btn primary btn-full" href="{% url 'accounts:login' %}">Kirish</a>
+        {% endif %}
+      </div>
+    </aside>
+
+    <main class="sr-main">
+      <div class="sr-topbar">
+        <div class="sr-btn-group">
+          <button type="button" onclick="history.back()">Orqaga</button>
+          <button type="button" onclick="history.forward()">Oldinga</button>
+        </div>
+
+        <div class="sr-btn-group">
+          <a class="btn" href="{% url 'feed:home' %}">Lenta</a>
+          <a class="btn" href="{% url 'chat:room' %}">Chat</a>
+          <a class="btn" href="{% url 'games:lobby' %}">Xonalar</a>
+          <a class="btn" href="{% url 'accounts:follow_requests' %}">So'rovlar</a>
+          {% if request.user.is_authenticated and request.user.username %}
+            <a class="btn primary" href="{% url 'accounts:profile' request.user.username %}">@{{ request.user.username }}</a>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom: 10px;">Stories (24 soat)</h3>
+        <div class="stories-row">
+          {% for story in stories %}
+            <a class="story-item" href="{% url 'feed:story_detail' story.id %}">
+              <div class="story-ring {% if request.user in story.viewers.all %}seen{% endif %}">
+                <div class="story-inner">
+                  {% if story.author.avatar %}
+                    <img src="{{ story.author.avatar.url }}" alt="{{ story.author.username }}">
+                  {% else %}
+                    {{ story.author.username|slice:":1"|upper }}
+                  {% endif %}
+                </div>
+              </div>
+              <div>@{{ story.author.username }}</div>
+            </a>
+          {% empty %}
+            <p class="muted">Hozircha faol storylar yo'q.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      {% if request.user.is_authenticated and suggested_users %}
+        <section class="card suggest-card" aria-label="Tavsiya etilgan foydalanuvchilar">
+          <div class="suggest-head">
+            <h3>Tavsiya etilganlar</h3>
+            <span class="muted">5 tagacha</span>
+          </div>
+
+          <div class="suggest-grid">
+            {% for u in suggested_users|slice:":5" %}
+              <div class="suggest-item">
+                <a href="{% url 'accounts:profile' u.username %}" aria-label="@{{ u.username }} profili">
+                  {% if u.avatar %}
+                    <img class="suggest-avatar" src="{{ u.avatar.url }}" alt="{{ u.username }}">
+                  {% else %}
+                    <span class="suggest-avatar" aria-hidden="true">{{ u.username|slice:":1"|upper }}</span>
+                  {% endif %}
+                </a>
+
+                <a class="suggest-name" href="{% url 'accounts:profile' u.username %}">@{{ u.username }}</a>
+
+                <a class="btn primary btn-full" href="{% url 'accounts:profile' u.username %}" style="padding: 6px 10px; font-size: 0.8rem;">
+                  Profil
+                </a>
+              </div>
+            {% endfor %}
+          </div>
+        </section>
+      {% endif %}
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="margin-bottom: 8px;">Yangi Post</h3>
+          <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="create_post">
+            {{ post_form.body }}
+
+            <div class="media-pickers">
+              <label class="file-pill">
+                <span>🖼 Rasm</span>
+                <span class="file-name" data-for="id_post_image">Tanlanmagan</span>
+                <input type="file" name="image" id="id_post_image" accept="image/*">
+              </label>
+
+              <label class="file-pill">
+                <span>🎬 Video</span>
+                <span class="file-name" data-for="id_post_video">Tanlanmagan</span>
+                <input type="file" name="video" id="id_post_video" accept="video/mp4,video/webm,video/ogg,video/*">
+              </label>
+            </div>
+
+            <div class="post-actions-row">
+              <span class="muted">Matn, rasm yoki video</span>
+              <button type="submit" class="primary">✨ Joylashtirish</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-bottom: 8px;">Yangi Story</h3>
+          <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="create_story">
+
+            <div class="media-pickers">
+              <label class="file-pill">
+                <span>📸 Story rasmi</span>
+                <span class="file-name" data-for="id_story_image">Tanlanmagan</span>
+                <input type="file" name="image" id="id_story_image" accept="image/*">
+              </label>
+            </div>
+
+            {{ story_form.caption }}
+
+            <div class="post-actions-row">
+              <span class="muted">24 soat faol turadi</span>
+              <button type="submit" class="primary">➕ Story qo'shish</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      {% for post in posts %}
+        <article class="card" data-post-id="{{ post.id }}">
+          <div class="post-head">
+            <div class="post-author-row">
+              <a href="{% url 'accounts:profile' post.author.username %}" aria-label="@{{ post.author.username }} profili">
+                {% if post.author.avatar %}
+                  <img class="sr-mini-avatar" src="{{ post.author.avatar.url }}" alt="{{ post.author.username }}">
+                {% else %}
+                  <span class="sr-mini-avatar" aria-hidden="true">{{ post.author.username|slice:":1"|upper }}</span>
+                {% endif %}
+              </a>
+              <a href="{% url 'accounts:profile' post.author.username %}">@{{ post.author.username }}</a>
+            </div>
+            <span class="muted">{{ post.created_at|date:"d.m.Y H:i" }}</span>
+          </div>
+
+          {% if post.body %}
+            <p class="post-body">{{ post.body }}</p>
+          {% endif %}
+
+          {% if post.image %}
+            <img class="post-media" src="{{ post.image.url }}" alt="Post rasmi">
+          {% endif %}
+
+          {% if post.video %}
+            <div class="sr-player" data-video-url="{{ post.video.url }}">
+              <div class="sr-player-inner">
+                <div class="sr-player-top">
+                  <span class="sr-format-badge" data-format-badge>VIDEO</span>
+                  <span class="sr-player-time" data-time-label>00:00 / 00:00</span>
+                </div>
+
+                <video class="sr-video" src="{{ post.video.url }}" preload="metadata" playsinline></video>
+
+                <div class="sr-player-controls">
+                  <button type="button" class="sr-ctrl-btn" data-play-btn title="Ijro / Pauza">▶</button>
+                  <div class="sr-seek-wrap" data-seek-wrap title="Vaqtga o'tish">
+                    <div class="sr-seek-fill" data-seek-fill></div>
+                  </div>
+                  <button type="button" class="sr-ctrl-btn" data-mute-btn title="Ovoz">🔊</button>
+                  <button type="button" class="sr-ctrl-btn" data-fs-btn title="To'liq ekran">⛶</button>
+                </div>
+              </div>
+            </div>
+          {% endif %}
+
+          <div class="actions">
+            <span class="muted" data-comments-count>{{ post.comments.count }} ta izoh</span>
+          </div>
+
+          <section class="comments-section" aria-label="Kommentariyalar">
+            <h4 class="comments-title">Kommentariyalar</h4>
+
+            <div class="comments-list" data-comments-list>
+              {% for c in post.comments.all %}
+                <div class="comment">
+                  <div class="comment-meta">
+                    <div class="comment-author-row">
+                      <a href="{% url 'accounts:profile' c.author.username %}" aria-label="@{{ c.author.username }} profili">
+                        {% if c.author.avatar %}
+                          <img class="sr-mini-avatar sr-mini-avatar--sm" src="{{ c.author.avatar.url }}" alt="{{ c.author.username }}">
+                        {% else %}
+                          <span class="sr-mini-avatar sr-mini-avatar--sm" aria-hidden="true">{{ c.author.username|slice:":1"|upper }}</span>
+                        {% endif %}
+                      </a>
+                      <a href="{% url 'accounts:profile' c.author.username %}" style="color: inherit; text-decoration: none;">
+                        <strong>@{{ c.author.username }}</strong>
+                      </a>
+                    </div>
+                    <span>{{ c.created_at|date:"d.m.Y H:i" }}</span>
+                  </div>
+                  <div>{{ c.body }}</div>
+                </div>
+              {% empty %}
+                <p class="muted" data-empty-comments>Hali izohlar yo'q.</p>
+              {% endfor %}
+            </div>
+
+            <div class="comment-error" data-comment-error></div>
+
+            <form method="post" class="comment-form" data-ajax-comment-form>
+              {% csrf_token %}
+              <input type="hidden" name="action" value="comment">
+              <input type="hidden" name="post_id" value="{{ post.id }}">
+              {{ comment_form.body }}
+              <button type="submit" class="primary">Yuborish</button>
+            </form>
+          </section>
+        </article>
+      {% empty %}
+        <div class="card"><p class="muted">Hozircha ko'rinadigan postlar yo'q.</p></div>
+      {% endfor %}
+    </main>
+  </div>
+
+  <script>
+    document.querySelectorAll('.file-pill input[type="file"]').forEach((input) => {
+      input.addEventListener("change", () => {
+        const label = document.querySelector(`.file-name[data-for="${input.id}"]`);
+        if (!label) return;
+        label.textContent = input.files && input.files.length ? input.files[0].name : "Tanlanmagan";
+      });
+    });
+
+    function formatTime(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return "00:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    document.querySelectorAll(".sr-player").forEach((player) => {
+      const rawUrl = (player.dataset.videoUrl || "").split("?")[0].toLowerCase();
+      const ext = rawUrl.includes(".") ? rawUrl.split(".").pop() : "video";
+      player.dataset.ext = ext;
+
+      const badge = player.querySelector("[data-format-badge]");
+      if (badge) badge.textContent = ext.toUpperCase();
+
+      const video = player.querySelector("video");
+      const playBtn = player.querySelector("[data-play-btn]");
+      const muteBtn = player.querySelector("[data-mute-btn]");
+      const fsBtn = player.querySelector("[data-fs-btn]");
+      const seekWrap = player.querySelector("[data-seek-wrap]");
+      const seekFill = player.querySelector("[data-seek-fill]");
+      const timeLabel = player.querySelector("[data-time-label]");
+      if (!video) return;
+
+      const syncPlay = () => {
+        if (playBtn) playBtn.textContent = video.paused ? "▶" : "❚❚";
+      };
+
+      const syncTime = () => {
+        const dur = video.duration || 0;
+        const cur = video.currentTime || 0;
+        if (timeLabel) timeLabel.textContent = `${formatTime(cur)} / ${formatTime(dur)}`;
+        if (seekFill && dur > 0) seekFill.style.width = `${(cur / dur) * 100}%`;
+      };
+
+      playBtn?.addEventListener("click", () => (video.paused ? video.play() : video.pause()));
+      video.addEventListener("click", () => (video.paused ? video.play() : video.pause()));
+      video.addEventListener("play", syncPlay);
+      video.addEventListener("pause", syncPlay);
+      video.addEventListener("timeupdate", syncTime);
+      video.addEventListener("loadedmetadata", syncTime);
+
+      muteBtn?.addEventListener("click", () => {
+        video.muted = !video.muted;
+        muteBtn.textContent = video.muted ? "🔇" : "🔊";
+      });
+
+      seekWrap?.addEventListener("click", (e) => {
+        if (!video.duration) return;
+        const rect = seekWrap.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        video.currentTime = ratio * video.duration;
+        syncTime();
+      });
+
+      fsBtn?.addEventListener("click", () => {
+        const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+        if (fsEl) {
+          if (document.exitFullscreen) document.exitFullscreen();
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+          return;
+        }
+        if (player.requestFullscreen) player.requestFullscreen();
+        else if (player.webkitRequestFullscreen) player.webkitRequestFullscreen();
+        else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+      });
+    });
+
+    const currentUserHandle = "@{{ request.user.username|escapejs }}";
+    const currentUserAvatarUrl = "{% if request.user.avatar %}{{ request.user.avatar.url|escapejs }}{% endif %}";
+    const currentUserProfileUrl = "{% if request.user.is_authenticated and request.user.username %}{% url 'accounts:profile' request.user.username %}{% endif %}";
+
+    function buildProfileUrl(authorHandle, explicitUrl) {
+      if (explicitUrl) return explicitUrl;
+      const cleanName = (authorHandle || "").replace(/^@/, "").trim();
+      return cleanName ? `/accounts/${encodeURIComponent(cleanName)}/` : "";
+    }
+
+    function buildMiniAvatarLink(authorHandle, avatarUrl, profileUrl, small = true) {
+      const cleanName = (authorHandle || "@u").replace(/^@/, "");
+      const initial = (cleanName.slice(0, 1) || "U").toUpperCase();
+
+      let visual;
+      if (avatarUrl) {
+        visual = document.createElement("img");
+        visual.className = small ? "sr-mini-avatar sr-mini-avatar--sm" : "sr-mini-avatar";
+        visual.src = avatarUrl;
+        visual.alt = cleanName;
+      } else {
+        visual = document.createElement("span");
+        visual.className = small ? "sr-mini-avatar sr-mini-avatar--sm" : "sr-mini-avatar";
+        visual.setAttribute("aria-hidden", "true");
+        visual.textContent = initial;
+      }
+
+      const href = buildProfileUrl(authorHandle, profileUrl);
+      if (!href) return visual;
+
+      const link = document.createElement("a");
+      link.href = href;
+      link.setAttribute("aria-label", `${authorHandle || "@user"} profili`);
+      link.appendChild(visual);
+      return link;
+    }
+
+    document.querySelectorAll("[data-ajax-comment-form]").forEach((form) => {
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const card = form.closest("article.card");
+        const postId = form.querySelector('input[name="post_id"]')?.value || "";
+        const input = form.querySelector('input[name="body"], input[name="text"], textarea');
+        const csrf = form.querySelector('input[name="csrfmiddlewaretoken"]')?.value || "";
+        const listEl = card?.querySelector("[data-comments-list]");
+        const countEl = card?.querySelector("[data-comments-count]");
+        const errorEl = card?.querySelector("[data-comment-error]");
+        if (!postId || !input || !listEl) return;
+
+        const text = (input.value || "").trim();
+        if (!text) return;
+
+        if (errorEl) { errorEl.style.display = "none"; errorEl.textContent = ""; }
+
+        const endpoints = [
+          `/feed/posts/${postId}/comment/`,
+          window.location.pathname,
+        ];
+
+        let commentData = null;
+
+        for (const url of endpoints) {
+          try {
+            const resp = await fetch(url, {
+              method: "POST",
+              credentials: "same-origin",
+              headers: {
+                "Content-Type": "application/x-www-form-urlencoded",
+                "X-CSRFToken": csrf,
+                "X-Requested-With": "XMLHttpRequest",
+              },
+              body: new URLSearchParams({
+                action: "comment",
+                post_id: postId,
+                body: text,
+                text: text,
+              }),
+            });
+
+            if (resp.status === 404 || resp.status === 405) continue;
+
+            const contentType = resp.headers.get("content-type") || "";
+            if (contentType.includes("application/json")) {
+              const data = await resp.json().catch(() => null);
+              if (resp.ok && data?.ok && data?.comment) {
+                commentData = data.comment;
+                break;
+              }
+              if (errorEl) {
+                errorEl.textContent = data?.error || "Izoh saqlanmadi.";
+                errorEl.style.display = "block";
+              }
+              return;
+            }
+
+            if (resp.ok) {
+              commentData = {
+                author: currentUserHandle,
+                avatar_url: currentUserAvatarUrl,
+                profile_url: currentUserProfileUrl,
+                text,
+                time: "Hozir",
+              };
+              break;
+            }
+          } catch {}
+        }
+
+        if (!commentData) {
+          if (errorEl) {
+            errorEl.textContent = "Izoh yuborilmadi.";
+            errorEl.style.display = "block";
+          }
+          return;
+        }
+
+        listEl.querySelector("[data-empty-comments]")?.remove();
+
+        const item = document.createElement("div");
+        item.className = "comment";
+
+        const meta = document.createElement("div");
+        meta.className = "comment-meta";
+
+        const authorHandle = commentData.author || currentUserHandle;
+        const resolvedProfileUrl = buildProfileUrl(authorHandle, commentData.profile_url || currentUserProfileUrl);
+
+        const who = document.createElement("strong");
+        who.textContent = authorHandle;
+
+        const authorLink = document.createElement("a");
+        if (resolvedProfileUrl) authorLink.href = resolvedProfileUrl;
+        authorLink.style.color = "inherit";
+        authorLink.style.textDecoration = "none";
+        authorLink.appendChild(who);
+
+        const authorRow = document.createElement("div");
+        authorRow.className = "comment-author-row";
+        authorRow.append(
+          buildMiniAvatarLink(
+            authorHandle,
+            commentData.avatar_url || currentUserAvatarUrl,
+            resolvedProfileUrl,
+            true
+          ),
+          authorLink
+        );
+
+        const when = document.createElement("span");
+        when.textContent = commentData.time || "Hozir";
+
+        meta.append(authorRow, when);
+
+        const body = document.createElement("div");
+        body.textContent = commentData.text || text;
+
+        item.append(meta, body);
+        listEl.appendChild(item);
+        listEl.scrollTop = listEl.scrollHeight;
+
+        if (countEl) {
+          const currentCount = listEl.querySelectorAll(".comment").length;
+          countEl.textContent = `${currentCount} ta izoh`;
+        }
+
+        input.value = "";
+        input.focus();
+      });
+    });
+  </script>
+</body>
+</html>

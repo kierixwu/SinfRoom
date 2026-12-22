@@ -1,0 +1,54 @@
+from django import forms
+from .models import Comment, Post, Story
+
+from django import forms
+from .models import Comment, Post, Story
+
+
+class PostForm(forms.ModelForm):
+    class Meta:
+        model = Post
+        fields = ("body", "image", "video")
+        widgets = {
+            "body": forms.Textarea(
+                attrs={
+                    "rows":  3,
+                    "placeholder": "Sinfdoshlaringiz bilan nimani bo'lishasiz?",
+                }
+            ),
+            "image": forms.ClearableFileInput(attrs={"accept": "image/*"}),
+            "video": forms.ClearableFileInput(
+                attrs={"accept": "video/mp4,video/webm,video/ogg,video/*"}
+            ),
+        }
+
+    def clean(self):
+        cleaned_data = super().clean()
+        body = (cleaned_data.get("body") or "").strip()
+        image = cleaned_data.get("image")
+        video = cleaned_data.get("video")
+
+        cleaned_data["body"] = body
+
+        if not body and not image and not video:
+            raise forms.ValidationError(
+                "Bo'sh post yaratib bo'lmaydi: matn, rasm yoki video kiriting."
+            )
+        return cleaned_data
+
+class StoryForm(forms.ModelForm):
+    class Meta:
+        model = Story
+        fields = ("image", "caption")
+        widgets = {
+            "caption": forms.TextInput(attrs={"placeholder": "Story izohi (ixtiyoriy)"})
+        }
+
+
+class CommentForm(forms.ModelForm):
+    class Meta:
+        model = Comment
+        fields = ("body",)
+        widgets = {
+            "body": forms.TextInput(attrs={"placeholder": "Izoh yozing..."})
+        }
