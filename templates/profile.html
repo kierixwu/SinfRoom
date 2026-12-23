@@ -808,7 +808,6 @@
   <script>
     const csrfToken = document.querySelector("input[name=csrfmiddlewaretoken]")?.value || "";
 
-    // Tabs (Matn / Rasm / Video / Arxiv)
     const tabs = Array.from(document.querySelectorAll(".media-tab"));
     const cards = Array.from(document.querySelectorAll("#posts-grid .post-card"));
     const postsGrid = document.getElementById("posts-grid");
@@ -850,7 +849,6 @@
     tabs.forEach((btn) => btn.addEventListener("click", () => applyTab(btn.dataset.tab || "text")));
     applyTab("text");
 
-    // Story Archive Viewer Modal
     const archiveModal = document.getElementById("story-archive-modal");
     const archiveAuthor = document.getElementById("archive-author");
     const archiveDate = document.getElementById("archive-date");
@@ -895,7 +893,6 @@
     document.getElementById("archive-close")?.addEventListener("click", closeArchiveModal);
     archiveModal?.addEventListener("click", (e) => { if (e.target === archiveModal) closeArchiveModal(); });
 
-    // Profile edit AJAX
     const profModal = document.getElementById("profile-edit-modal");
     const profForm = document.getElementById("profile-edit-form");
     const profError = document.getElementById("profile-edit-error");
@@ -941,7 +938,6 @@
       }
     });
 
-    // Post detail + AJAX comments + oddiy (AJAX'siz) post edit
     const postsJsonEl = document.getElementById("posts-json-data");
     const commentsByPostId = new Map();
     if (postsJsonEl) {

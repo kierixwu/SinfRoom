@@ -323,7 +323,7 @@
       flex-wrap: wrap;
     }
 
-    .chat-header-info { display: flex; align-items: center; gap: 12px; }
+    .chat-header-info { display: flex; align-items: center; gap: 12px; min-width: 0; }
 
     .chat-error-banner {
       display: none;
@@ -516,6 +516,7 @@
       flex-direction: column;
       gap: 12px;
       max-height: 86vh;
+      max-height: 86dvh;
       overflow-y: auto;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
     }
@@ -582,6 +583,7 @@
       .chat-messages { max-height: 55vh; min-height: 260px; }
       .msg-row { max-width: 90%; }
     }
+
     @media (max-width: 600px) {
       .sr-topbar { padding: 10px 12px; }
       .sr-btn-group { width: 100%; }
@@ -1032,7 +1034,6 @@
       modal.setAttribute("aria-hidden", "false");
     }
 
-
     function closeModal(modal) {
       if (!modal) return;
       modal.classList.remove("is-open");
@@ -1154,7 +1155,6 @@
         ? msg.is_mine
         : (currentUsername && senderName === currentUsername);
 
-
       const row = document.createElement("div");
       row.className = isMine ? "msg-row mine" : "msg-row";
       if (msg.id) row.dataset.msgId = String(msg.id);
@@ -1271,7 +1271,6 @@
       setControlsEnabled(false);
       setStatus("WS ulanmoqda...");
 
-
       const wsUrl = buildWsUrl();
       if (!normalizedWsBase && location.hostname.endsWith("vercel.app")) {
         setBanner("Vercel serverless muhitida WebSocket ishlamaydi: tashqi ASGI domenini (window.SINFROOM_WS_URL) ko'rsating.");
@@ -1376,7 +1375,6 @@
         setStatus("WS uzilgan");
       };
 
-
       socket.onclose = (event) => {
         isConnecting = false;
         cleanupTimers();
@@ -1475,7 +1473,6 @@
 
     document.getElementById("open-group-modal")?.addEventListener("click", () => openModal(groupModal));
     document.getElementById("close-group-modal")?.addEventListener("click", () => closeModal(groupModal));
-
 
     function renderSelectedChips() {
       if (!selectedChipsEl) return;
@@ -1585,7 +1582,6 @@
       } catch (_) {}
     });
 
-
     async function leaveRoom(slug, name) {
       const ok = await askConfirm(`"${name}" guruhidan chiqmoqchimisiz?`, "Guruhdan chiqish");
       if (!ok) return;
@@ -1647,7 +1643,5 @@
     connectChatWS(false);
   })();
 </script>
-
-
 </body>
 </html>

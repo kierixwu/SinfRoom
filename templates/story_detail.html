@@ -271,6 +271,7 @@
       white-space: nowrap;
     }
 
+    /* Ko'rganlar ro'yxati (Instagram bottom sheet) */
     .sheet-backdrop {
       position: fixed;
       inset: 0;
@@ -418,12 +419,12 @@
     </header>
 
     <section class="story-stage">
-      {% if story.image %}
+      {% if story.video %}
+        <video id="storyVideo" class="story-media" src="{{ story.video.url }}" autoplay playsinline controls></video>
+      {% elif story.image %}
         <img class="story-media" src="{{ story.image.url }}" alt="Story by @{{ story.author.username }}">
       {% elif story.media %}
         <img class="story-media" src="{{ story.media.url }}" alt="Story by @{{ story.author.username }}">
-      {% elif story.video %}
-        <video class="story-media" src="{{ story.video.url }}" autoplay playsinline controls></video>
       {% elif story.caption %}
         <div class="story-text-card">{{ story.caption }}</div>
       {% elif story.text %}
@@ -494,6 +495,7 @@
       const sheet = document.getElementById("viewersSheet");
       const openBtn = document.getElementById("openViewersBtn");
       const closeBtn = document.getElementById("closeViewersBtn");
+      const video = document.getElementById("storyVideo");
 
       let elapsed = 0;
       let lastTick = performance.now();
@@ -503,6 +505,10 @@
         paused = val;
         pauseBtn.textContent = paused ? "▶" : "❚❚";
         lastTick = performance.now();
+        if (video) {
+          if (paused) video.pause();
+          else video.play().catch(() => {});
+        }
       }
 
       openBtn?.addEventListener("click", () => {
@@ -531,12 +537,21 @@
 
       function tick(now) {
         if (!paused) {
-          elapsed += now - lastTick;
-          const pct = Math.min(100, (elapsed / DURATION_MS) * 100);
-          if (fill) fill.style.width = `${pct}%`;
-          if (elapsed >= DURATION_MS) {
-            window.location.href = "{% url 'feed:home' %}";
-            return;
+          if (video && Number.isFinite(video.duration) && video.duration > 0) {
+            const pct = Math.min(100, (video.currentTime / video.duration) * 100);
+            if (fill) fill.style.width = `${pct}%`;
+            if (video.ended) {
+              window.location.href = "{% url 'feed:home' %}";
+              return;
+            }
+          } else {
+            elapsed += now - lastTick;
+            const pct = Math.min(100, (elapsed / DURATION_MS) * 100);
+            if (fill) fill.style.width = `${pct}%`;
+            if (elapsed >= DURATION_MS) {
+              window.location.href = "{% url 'feed:home' %}";
+              return;
+            }
           }
         }
         lastTick = now;

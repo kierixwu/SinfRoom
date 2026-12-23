@@ -39,12 +39,12 @@ class PostForm(forms.ModelForm):
 class StoryForm(forms.ModelForm):
     class Meta:
         model = Story
-        fields = ("image", "caption")
+        fields = ("image", "video", "caption")
         widgets = {
-            "caption": forms.TextInput(attrs={"placeholder": "Story izohi (ixtiyoriy)"})
+            "image": forms.ClearableFileInput(attrs={"accept": "image/*"}),
+            "video": forms.ClearableFileInput(attrs={"accept": "video/mp4,video/webm,video/ogg,video/*"}),
         }
-
-
+        
 class CommentForm(forms.ModelForm):
     class Meta:
         model = Comment

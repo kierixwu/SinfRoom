@@ -54,6 +54,7 @@ class Story(models.Model):
         related_name="stories",
     )
     image = models.ImageField(upload_to="stories/", blank=True, null=True)
+    video = models.FileField(upload_to="stories/videos/", blank=True, null=True)
     caption = models.CharField(max_length=160, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     viewers = models.ManyToManyField(
