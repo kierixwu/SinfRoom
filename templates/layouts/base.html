@@ -332,9 +332,11 @@
           <a class="{% if active_page == 'games' %}is-active{% endif %}" href="{% url 'games:lobby' %}">
             <span>O'yin xonalari</span>
           </a>
+          {% if request.user.is_private %}
           <a class="{% if active_page == 'requests' %}is-active{% endif %}" href="{% url 'accounts:follow_requests' %}">
             <span>Obuna so'rovlari</span>
           </a>
+          {% endif %}
         </nav>
       </div>
 
@@ -367,7 +369,9 @@
           <a class="btn" href="{% url 'feed:home' %}">Lenta</a>
           <a class="btn" href="{% url 'chat:room' %}">Chat</a>
           <a class="btn" href="{% url 'games:lobby' %}">Xonalar</a>
+          {% if request.user.is_private %}
           <a class="btn" href="{% url 'accounts:follow_requests' %}">So'rovlar</a>
+          {% endif %}
           {% block top_actions %}{% endblock %}
         </div>
       </div>
@@ -378,5 +382,6 @@
   </div>
 
   {% block extra_script %}{% endblock %}
+  {% include "partials/mobile.html" %}
 </body>
 </html>

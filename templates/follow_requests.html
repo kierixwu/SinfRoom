@@ -255,7 +255,9 @@
 
     @media (max-width: 560px) {
       .topbar-card { flex-wrap: wrap; padding: 10px 12px; }
-      .topbar-left { width: 100%; }
+      .topbar-card { flex-wrap: nowrap; }
+      .topbar-left { flex: 1; }
+      .topbar-left .chip-btn { display: none; }
       .wrap { padding: 14px; }
       .req-row { flex-direction: column; align-items: flex-start; }
       .actions { width: 100%; }
@@ -276,12 +278,14 @@
           <a class="nav-link" href="{% url 'feed:home' %}">Lenta</a>
           <a class="nav-link" href="{% url 'chat:room' %}">Chatlar</a>
           <a class="nav-link" href="{% url 'games:lobby' %}">O‘yin xonalari</a>
+          {% if request.user.is_private %}
           <a class="nav-link active" href="{% url 'accounts:follow_requests' %}">
             <span>Obuna so‘rovlari</span>
             {% if requests %}
               <span class="nav-badge">{{ requests|length }}</span>
             {% endif %}
           </a>
+          {% endif %}
           {% if request.user.is_authenticated and request.user.username %}
             <a class="nav-link" href="{% url 'accounts:profile' request.user.username %}">
               Profilim (@{{ request.user.username }})
@@ -311,7 +315,9 @@
           <a class="chip-btn" href="{% url 'feed:home' %}">Lenta</a>
           <a class="chip-btn" href="{% url 'chat:room' %}">Chat</a>
           <a class="chip-btn" href="{% url 'games:lobby' %}">Xonalar</a>
+          {% if request.user.is_private %}
           <a class="chip-btn primary" href="{% url 'accounts:follow_requests' %}">So‘rovlar</a>
+          {% endif %}
         </div>
         {% if request.user.is_authenticated and request.user.username %}
           <a class="chip-btn primary" href="{% url 'accounts:profile' request.user.username %}">

@@ -2,7 +2,7 @@
 <html lang="uz">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
   <title>{{ room_name|default:"Sinf Chat" }} — Chatlar — SinfRoom</title>
   <style>
     :root {
@@ -233,7 +233,7 @@
     .chat-thread:hover { background: var(--sr-panel); }
     .chat-thread.is-active { background: var(--sr-active-bg); border-color: var(--sr-active-border); }
 
-    button.chat-thread { text-align: left; background: transparent; border-radius: 12px; padding: 9px 11px; }
+    button.chat-thread { justify-content: flex-start; font-weight: 400; text-align: left; background: transparent; border-radius: 12px; padding: 9px 11px; }
     button.chat-thread:hover { background: var(--sr-panel); border-color: transparent; }
 
     .thread-mini-actions { display: flex; gap: 2px; flex-shrink: 0; }
@@ -572,32 +572,65 @@
 
     .muted { color: var(--sr-muted); font-size: 0.83rem; }
 
-    @media (max-width: 980px) {
-      .sr-shell { grid-template-columns: 1fr; }
-      .sr-sidebar { position: static; min-height: auto; padding: 14px; }
-      .sr-nav { flex-direction: row; flex-wrap: wrap; }
-      .sr-nav a { flex: 1 1 auto; justify-content: center; font-size: 0.85rem; padding: 8px 10px; }
-      .sr-main { height: auto; min-height: 85vh; min-height: 85dvh; padding: 12px; }
-      .messenger-shell { grid-template-columns: 1fr; }
-      .chat-list-pane { max-height: 260px; border-right: none; border-bottom: 1px solid var(--sr-border); }
-      .chat-messages { max-height: 55vh; min-height: 260px; }
-      .msg-row { max-width: 90%; }
-    }
+    .chat-back-btn, .chat-more-btn { display: none; }
 
-    @media (max-width: 600px) {
-      .sr-topbar { padding: 10px 12px; }
-      .sr-btn-group { width: 100%; }
-      .sr-btn-group .btn, .sr-btn-group button { flex: 1 1 auto; font-size: 0.82rem; padding: 7px 10px; }
-      .chat-header { padding: 10px 12px; }
-      .chat-form { padding: 10px; gap: 6px; }
-      .chat-form input[type="text"] { padding: 9px 11px; font-size: 0.9rem; }
-      .chat-form button { padding: 9px 12px; font-size: 0.84rem; }
+    /* Telefon: avval chatlar ro'yxati, bosilganda suhbat butun ekranda */
+    @media (max-width: 980px) {
+      .sr-main { height: 100vh; height: 100dvh; gap: 10px; }
+      .messenger-shell { display: flex; flex-direction: column; }
+      .chat-list-pane, .chat-pane { flex: 1; min-height: 0; }
+      .chat-list-pane { border-right: none; }
+      body:not(.in-chat) .chat-pane { display: none; }
+      body.in-chat .chat-list-pane, body.in-chat .sr-topbar { display: none !important; }
+      body.in-chat .sr-shell > .sr-main { padding: 0; gap: 0; }
+      body.in-chat .messenger-shell { border: none; border-radius: 0; }
+
+      .chat-thread { padding: 11px 10px; }
+      .chat-avatar { width: 44px; height: 44px; }
+      .mini-icon-btn { min-width: 36px; min-height: 36px; font-size: 0.9rem; }
+
+      .chat-header { position: relative; flex-wrap: nowrap; gap: 8px; padding: 8px 10px; }
+      .chat-header-info { flex: 1; gap: 8px; }
+      .chat-header-info > div:last-child { min-width: 0; }
+      .chat-header-info h3 { font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .chat-header-info .muted { display: block; font-size: 0.75rem; }
+      .chat-header .chat-avatar { width: 38px; height: 38px; }
+      .chat-back-btn, .chat-more-btn { display: inline-flex; flex-shrink: 0; width: 38px; height: 38px; padding: 0; font-size: 1.15rem; }
+      .chat-header-actions {
+        display: none;
+        position: absolute;
+        top: calc(100% + 4px);
+        right: 8px;
+        z-index: 30;
+        flex-direction: column;
+        align-items: stretch;
+        padding: 8px;
+        background: var(--sr-panel);
+        border: 1px solid var(--sr-border);
+        border-radius: 14px;
+        box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5);
+      }
+      .chat-header-actions.is-open { display: flex; }
+
+      .chat-messages { padding: 12px 10px; }
+      .msg-row { max-width: 90%; }
+      .msg-meta { flex-wrap: wrap; row-gap: 0; }
+      .msg-action-btn { font-size: 0.9rem; padding: 3px 7px; }
+      .chat-form { padding: 8px; gap: 6px; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
       .scroll-bottom-btn { right: 12px; bottom: 72px; }
       .sr-modal-card { padding: 14px; }
+    }
+
+    @media (max-width: 360px) {
+      .chat-thread { gap: 8px; padding: 10px 6px; }
+      .chat-list .chat-avatar { width: 36px; height: 36px; }
+      .thread-mini-actions { gap: 0; }
+      .mini-icon-btn { min-width: 30px; padding: 4px; }
     }
   </style>
 </head>
 <body
+  class="{% if request.GET.room %}in-chat{% endif %}"
   data-room-slug="{{ current_room|default:'sinf' }}"
   data-username="{% if request.user.is_authenticated %}{{ request.user.username }}{% endif %}"
   data-ws-url="{{ sinfroom_ws_url|default:'' }}"
@@ -613,7 +646,9 @@
           <a href="{% url 'feed:home' %}">Lenta</a>
           <a class="is-active" href="{% url 'chat:room' %}">Chatlar</a>
           <a href="{% url 'games:lobby' %}">O'yin xonalari</a>
+          {% if request.user.is_private %}
           <a href="{% url 'accounts:follow_requests' %}">Obuna so'rovlari</a>
+          {% endif %}
           {% if request.user.is_authenticated and request.user.username %}
             <a href="{% url 'accounts:profile' request.user.username %}">Profilim (@{{ request.user.username }})</a>
           {% endif %}
@@ -756,6 +791,7 @@
         <section class="chat-pane" aria-label="Tanlangan chat">
           <div class="chat-header">
             <div class="chat-header-info">
+              <a class="btn chat-back-btn" href="{% url 'chat:room' %}" aria-label="Chatlar ro'yxatiga qaytish">←</a>
               {% if room_avatar_url %}
                 <div class="chat-avatar" id="current-room-avatar"><img src="{{ room_avatar_url }}" alt="{{ room_name|default:'Chat' }}"></div>
               {% else %}
@@ -767,7 +803,8 @@
               </div>
             </div>
 
-            <div class="sr-btn-group">
+            <button type="button" class="btn chat-more-btn" id="chat-more-btn" aria-label="Chat amallari" aria-expanded="false">⋮</button>
+            <div class="sr-btn-group chat-header-actions" id="chat-header-actions">
               <button type="button" class="btn" id="reconnect-ws-btn">Qayta ulash</button>
               {% if current_room and current_room != "sinf" %}
                 {% if is_group_room %}
@@ -1615,7 +1652,9 @@
       const dmBtn = e.target.closest("[data-open-dm-ws]");
       if (dmBtn) {
         const userId = dmBtn.dataset.openDmWs;
-        sendWs({ action: "open_dm", target_user_id: Number(userId) });
+        if (!sendWs({ action: "open_dm", target_user_id: Number(userId) })) {
+          alert("Ulanish hali tayyor emas. Birozdan keyin qayta bosing.");
+        }
       }
     });
 
@@ -1631,6 +1670,14 @@
       deleteRoom(room, document.getElementById("current-room-title")?.textContent || room);
     });
 
+    const moreBtn = document.getElementById("chat-more-btn");
+    const headerActions = document.getElementById("chat-header-actions");
+    document.addEventListener("click", (e) => {
+      const open = Boolean(e.target.closest("#chat-more-btn")) && !headerActions.classList.contains("is-open");
+      headerActions.classList.toggle("is-open", open);
+      moreBtn.setAttribute("aria-expanded", String(open));
+    });
+
     window.addEventListener("beforeunload", () => {
       manuallyClosed = true;
       cleanupTimers();
@@ -1638,10 +1685,17 @@
       if (socket) socket.close(1000);
     });
 
-    if (messagesEl) messagesEl.scrollTop = messagesEl.scrollHeight;
+    if (messagesEl) {
+      // Chat ochilganda darhol oxirgi xabarda tursin
+      messagesEl.style.scrollBehavior = "auto";
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+      messagesEl.style.scrollBehavior = "";
+      unreadWhileScrolled = 0;
+    }
     updateScrollButton();
     connectChatWS(false);
   })();
 </script>
+  {% include "partials/mobile.html" %}
 </body>
 </html>

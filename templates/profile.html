@@ -487,6 +487,7 @@
       .profile-header { flex-direction: column; align-items: flex-start; gap: 14px; }
       .user-meta { min-width: 0; width: 100%; }
       .stats-row { gap: 8px; }
+      .stat-box span { font-size: 0.72rem; }
       .stat-box { flex: 1 1 calc(33.333% - 6px); flex-direction: column; align-items: center; gap: 2px; padding: 8px 6px; text-align: center; }
       .actions { width: 100%; }
       .actions form, .actions button, .actions .btn-link { flex: 1 1 auto; }
@@ -512,7 +513,9 @@
           <a href="{% url 'feed:home' %}">Lenta</a>
           <a href="{% url 'chat:room' %}">Chatlar</a>
           <a href="{% url 'games:lobby' %}">O'yin xonalari</a>
+          {% if request.user.is_private %}
           <a href="{% url 'accounts:follow_requests' %}">Obuna so'rovlari</a>
+          {% endif %}
           {% if request.user.is_authenticated %}
             <a class="{% if target == request.user %}is-active{% endif %}" href="{% url 'accounts:profile' request.user.username %}">
               Profilim (@{{ request.user.username }})
@@ -546,7 +549,9 @@
           <a class="btn-link" href="{% url 'feed:home' %}">Lenta</a>
           <a class="btn-link" href="{% url 'chat:room' %}">Chat</a>
           <a class="btn-link" href="{% url 'games:lobby' %}">Xonalar</a>
+          {% if request.user.is_private %}
           <a class="btn-link" href="{% url 'accounts:follow_requests' %}">So'rovlar</a>
+          {% endif %}
           {% if request.user.is_authenticated %}
             <a class="btn-link btn-primary" href="{% url 'accounts:profile' request.user.username %}">Mening profilim</a>
           {% endif %}
@@ -1137,5 +1142,6 @@
       setDetailError("Izoh manzili topilmadi. feed/urls.py ni tekshiring.");
     });
   </script>
+  {% include "partials/mobile.html" %}
 </body>
 </html>

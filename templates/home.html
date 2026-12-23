@@ -773,7 +773,9 @@
           <a class="is-active" href="{% url 'feed:home' %}">Lenta</a>
           <a href="{% url 'chat:room' %}">Chatlar</a>
           <a href="{% url 'games:lobby' %}">O'yin xonalari</a>
+          {% if request.user.is_private %}
           <a href="{% url 'accounts:follow_requests' %}">Obuna so'rovlari</a>
+          {% endif %}
           {% if request.user.is_authenticated and request.user.username %}
             <a href="{% url 'accounts:profile' request.user.username %}">Profilim (@{{ request.user.username }})</a>
           {% endif %}
@@ -807,7 +809,9 @@
           <a class="btn" href="{% url 'feed:home' %}">Lenta</a>
           <a class="btn" href="{% url 'chat:room' %}">Chat</a>
           <a class="btn" href="{% url 'games:lobby' %}">Xonalar</a>
+          {% if request.user.is_private %}
           <a class="btn" href="{% url 'accounts:follow_requests' %}">So'rovlar</a>
+          {% endif %}
           {% if request.user.is_authenticated and request.user.username %}
             <a class="btn primary" href="{% url 'accounts:profile' request.user.username %}">@{{ request.user.username }}</a>
           {% endif %}
@@ -1260,5 +1264,6 @@
       });
     });
   </script>
+  {% include "partials/mobile.html" %}
 </body>
 </html>
