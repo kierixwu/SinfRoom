@@ -469,16 +469,34 @@
     .comment-form { display: flex; gap: 10px; margin-top: 4px; }
     .comment-form input { flex: 1; min-width: 0; }
 
-    @media (max-width: 1020px) { .posts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 1020px) {
+      .posts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
     @media (max-width: 900px) {
       .sr-shell { grid-template-columns: 1fr; }
-      .sr-sidebar { position: static; min-height: auto; }
+      .sr-sidebar { position: static; min-height: auto; padding: 14px; }
+      .sr-nav { flex-direction: row; flex-wrap: wrap; }
+      .sr-nav a { flex: 1 1 auto; justify-content: center; font-size: 0.85rem; padding: 8px 10px; }
+      .sr-main { padding: 14px; }
       .posts-head { grid-template-columns: 1fr; justify-items: center; text-align: center; }
       .posts-title, .posts-count { justify-self: center; }
     }
     @media (max-width: 600px) {
+      .card { padding: 16px 14px; }
       .posts-grid { grid-template-columns: 1fr; }
+      .profile-header { flex-direction: column; align-items: flex-start; gap: 14px; }
+      .user-meta { min-width: 0; width: 100%; }
+      .stats-row { gap: 8px; }
+      .stat-box { flex: 1 1 calc(33.333% - 6px); flex-direction: column; align-items: center; gap: 2px; padding: 8px 6px; text-align: center; }
+      .actions { width: 100%; }
+      .actions form, .actions button, .actions .btn-link { flex: 1 1 auto; }
+      .sr-btn-group { width: 100%; }
+      .sr-btn-group button, .sr-btn-group .btn-link { flex: 1 1 auto; font-size: 0.82rem; padding: 7px 10px; }
       .comment-form { flex-direction: column; }
+      .comment-form button { width: 100%; }
+      .detail-modal { padding: 10px; }
+      .detail-card { padding: 14px; }
+      .detail-top { flex-wrap: wrap; }
     }
   </style>
 </head>

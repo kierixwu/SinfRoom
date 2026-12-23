@@ -19,9 +19,7 @@
       --sidebar-w: 230px;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     html, body {
       margin: 0;
@@ -32,12 +30,8 @@
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
-    .app-layout {
-      display: flex;
-      min-height: 100vh;
-    }
+    .app-layout { display: flex; min-height: 100vh; }
 
-    /* Sidebar */
     .sidebar {
       width: var(--sidebar-w);
       flex-shrink: 0;
@@ -59,12 +53,7 @@
       margin-bottom: 14px;
     }
 
-    .brand-name {
-      font-size: 18px;
-      font-weight: 800;
-      color: #ffffff;
-      text-decoration: none;
-    }
+    .brand-name { font-size: 18px; font-weight: 800; color: #ffffff; text-decoration: none; }
 
     .live-pill {
       font-size: 10px;
@@ -77,11 +66,7 @@
       border: 1px solid rgba(34, 197, 94, 0.35);
     }
 
-    .nav-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
+    .nav-list { display: flex; flex-direction: column; gap: 6px; }
 
     .nav-link {
       display: flex;
@@ -96,11 +81,7 @@
       border: 1px solid transparent;
     }
 
-    .nav-link:hover {
-      background: rgba(255, 255, 255, 0.05);
-      border-color: var(--border);
-    }
-
+    .nav-link:hover { background: rgba(255, 255, 255, 0.05); border-color: var(--border); }
     .nav-link.active {
       background: rgba(29, 111, 232, 0.22);
       border-color: rgba(59, 130, 246, 0.55);
@@ -132,21 +113,9 @@
       padding: 10px 12px;
     }
 
-    .user-handle {
-      font-size: 13px;
-      font-weight: 700;
-      color: #ffffff;
-    }
-
-    .user-sub {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .logout-form {
-      margin: 0;
-    }
+    .user-handle { font-size: 13px; font-weight: 700; color: #ffffff; }
+    .user-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .logout-form { margin: 0; }
 
     .logout-btn {
       width: 100%;
@@ -160,11 +129,8 @@
       cursor: pointer;
     }
 
-    .logout-btn:hover {
-      background: rgba(255, 255, 255, 0.05);
-    }
+    .logout-btn:hover { background: rgba(255, 255, 255, 0.05); }
 
-    /* Main Area */
     .main-area {
       flex: 1 1 auto;
       min-width: 0;
@@ -185,12 +151,7 @@
       padding: 12px 16px;
     }
 
-    .topbar-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
     .menu-toggle {
       display: none;
@@ -213,18 +174,9 @@
       font-weight: 600;
     }
 
-    .chip-btn.primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
-    }
+    .chip-btn.primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
 
-    .alert-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-width: 680px;
-    }
+    .alert-list { display: flex; flex-direction: column; gap: 8px; max-width: 680px; }
 
     .alert-item {
       padding: 10px 14px;
@@ -243,11 +195,7 @@
       padding: 20px;
     }
 
-    h1 {
-      margin: 0 0 14px;
-      font-size: 18px;
-      color: #ffffff;
-    }
+    h1 { margin: 0 0 14px; font-size: 18px; color: #ffffff; }
 
     .req-row {
       display: flex;
@@ -262,31 +210,13 @@
       flex-wrap: wrap;
     }
 
-    .req-row:last-child {
-      margin-bottom: 0;
-    }
+    .req-row:last-child { margin-bottom: 0; }
+    .user-link { color: #93c5fd; text-decoration: none; font-weight: 600; }
+    .user-link:hover { text-decoration: underline; }
+    .actions { display: flex; gap: 8px; }
+    .actions form { margin: 0; }
 
-    .user-link {
-      color: #93c5fd;
-      text-decoration: none;
-      font-weight: 600;
-    }
-
-    .user-link:hover {
-      text-decoration: underline;
-    }
-
-    .actions {
-      display: flex;
-      gap: 8px;
-    }
-
-    .actions form {
-      margin: 0;
-    }
-
-    .btn-accept,
-    .btn-reject {
+    .btn-accept, .btn-reject {
       padding: 7px 12px;
       border-radius: 9px;
       border: none;
@@ -296,19 +226,9 @@
       cursor: pointer;
     }
 
-    .btn-accept {
-      background: var(--success);
-    }
-
-    .btn-reject {
-      background: var(--danger);
-    }
-
-    .empty {
-      margin: 0;
-      color: var(--muted);
-      font-size: 14px;
-    }
+    .btn-accept { background: var(--success); }
+    .btn-reject { background: var(--danger); }
+    .empty { margin: 0; color: var(--muted); font-size: 14px; }
 
     .backdrop {
       display: none;
@@ -319,10 +239,7 @@
     }
 
     @media (max-width: 860px) {
-      .menu-toggle {
-        display: inline-flex;
-      }
-
+      .menu-toggle { display: inline-flex; }
       .sidebar {
         position: fixed;
         top: 0;
@@ -331,18 +248,18 @@
         transform: translateX(-100%);
         transition: transform 0.2s ease;
       }
+      .sidebar.open { transform: translateX(0); }
+      .backdrop.open { display: block; }
+      .main-area { padding: 12px; }
+    }
 
-      .sidebar.open {
-        transform: translateX(0);
-      }
-
-      .backdrop.open {
-        display: block;
-      }
-
-      .main-area {
-        padding: 12px;
-      }
+    @media (max-width: 560px) {
+      .topbar-card { flex-wrap: wrap; padding: 10px 12px; }
+      .topbar-left { width: 100%; }
+      .wrap { padding: 14px; }
+      .req-row { flex-direction: column; align-items: flex-start; }
+      .actions { width: 100%; }
+      .actions form, .btn-accept, .btn-reject { flex: 1 1 auto; width: 100%; }
     }
   </style>
 </head>
@@ -351,23 +268,25 @@
     <aside id="sidebar" class="sidebar">
       <div>
         <div class="brand-row">
-          <a class="brand-name" href="/">SinfRoom</a>
+          <a class="brand-name" href="{% url 'feed:home' %}">SinfRoom</a>
           <span class="live-pill">LIVE</span>
         </div>
 
         <nav class="nav-list">
-          <a class="nav-link" href="/">Lenta</a>
-          <a class="nav-link" href="/chat/">Chatlar</a>
-          <a class="nav-link" href="/games/">O‘yin xonalari</a>
+          <a class="nav-link" href="{% url 'feed:home' %}">Lenta</a>
+          <a class="nav-link" href="{% url 'chat:room' %}">Chatlar</a>
+          <a class="nav-link" href="{% url 'games:lobby' %}">O‘yin xonalari</a>
           <a class="nav-link active" href="{% url 'accounts:follow_requests' %}">
             <span>Obuna so‘rovlari</span>
             {% if requests %}
               <span class="nav-badge">{{ requests|length }}</span>
             {% endif %}
           </a>
-          <a class="nav-link" href="{% url 'accounts:profile' request.user.username %}">
-            Profilim (@{{ request.user.username }})
-          </a>
+          {% if request.user.is_authenticated and request.user.username %}
+            <a class="nav-link" href="{% url 'accounts:profile' request.user.username %}">
+              Profilim (@{{ request.user.username }})
+            </a>
+          {% endif %}
         </nav>
       </div>
 
@@ -389,14 +308,16 @@
       <div class="topbar-card">
         <div class="topbar-left">
           <button id="menuToggle" class="menu-toggle" type="button" aria-label="Menyu">☰</button>
-          <a class="chip-btn" href="/">Lenta</a>
-          <a class="chip-btn" href="/chat/">Chat</a>
-          <a class="chip-btn" href="/games/">Xonalar</a>
+          <a class="chip-btn" href="{% url 'feed:home' %}">Lenta</a>
+          <a class="chip-btn" href="{% url 'chat:room' %}">Chat</a>
+          <a class="chip-btn" href="{% url 'games:lobby' %}">Xonalar</a>
           <a class="chip-btn primary" href="{% url 'accounts:follow_requests' %}">So‘rovlar</a>
         </div>
-        <a class="chip-btn primary" href="{% url 'accounts:profile' request.user.username %}">
-          @{{ request.user.username }}
-        </a>
+        {% if request.user.is_authenticated and request.user.username %}
+          <a class="chip-btn primary" href="{% url 'accounts:profile' request.user.username %}">
+            @{{ request.user.username }}
+          </a>
+        {% endif %}
       </div>
 
       {% if messages %}
@@ -444,11 +365,11 @@
       const menuToggle = document.getElementById("menuToggle");
 
       function setSidebar(open) {
-        sidebar.classList.toggle("open", open);
-        backdrop.classList.toggle("open", open);
+        sidebar?.classList.toggle("open", open);
+        backdrop?.classList.toggle("open", open);
       }
 
-      menuToggle?.addEventListener("click", () => setSidebar(!sidebar.classList.contains("open")));
+      menuToggle?.addEventListener("click", () => setSidebar(!sidebar?.classList.contains("open")));
       backdrop?.addEventListener("click", () => setSidebar(false));
     })();
   </script>

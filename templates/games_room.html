@@ -224,7 +224,26 @@
     .chat-input:focus { outline: none; border-color: var(--accent); }
     .muted { color: var(--muted); font-size: 13px; }
 
-    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; margin: 12px auto; padding: 0 12px; }
+    }
+    @media (max-width: 600px) {
+      .topbar { padding: 10px 12px; flex-wrap: wrap; }
+      .topbar-left { width: 100%; justify-content: space-between; }
+      .card { padding: 12px; }
+      .board {
+        grid-template-columns: repeat(8, minmax(32px, calc((100vw - 56px) / 8)));
+        grid-template-rows: repeat(8, minmax(32px, calc((100vw - 56px) / 8)));
+      }
+      .cell { font-size: clamp(18px, 6vw, 28px); }
+      .uno-stage { padding: 12px; }
+      .uno-center { gap: 14px; }
+      .uno-card { width: 72px; height: 108px; font-size: 20px; border-radius: 12px; }
+      .uno-hand { gap: 8px; justify-content: center; }
+      .mafia-grid { grid-template-columns: 1fr; }
+      .chat-form { flex-direction: column; }
+      .chat-form button { width: 100%; }
+    }
   </style>
 </head>
 <body
