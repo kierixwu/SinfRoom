@@ -136,6 +136,35 @@
 
     .sr-btn-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
+    .sr-messages {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .sr-alert {
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: rgba(2, 132, 199, 0.16);
+      color: #e0f2fe;
+    }
+
+    .sr-alert.error {
+      border-color: #f87171;
+      background: rgba(248, 113, 113, 0.15);
+      color: #fecaca;
+    }
+
+    .sr-alert.success {
+      border-color: #34d399;
+      background: rgba(16, 185, 129, 0.15);
+      color: #d1fae5;
+    }
+
     .btn, button {
       padding: 10px 16px;
       border-radius: 12px;
@@ -354,9 +383,7 @@
       background: rgba(2, 132, 199, 0.14);
     }
 
-    .file-pill--single {
-      width: 100%;
-    }
+    .file-pill--single { width: 100%; }
 
     .file-name {
       color: var(--sr-muted);
@@ -644,6 +671,14 @@
           {% endif %}
         </div>
       </div>
+
+      {% if messages %}
+        <div class="sr-messages" role="status" aria-live="polite">
+          {% for message in messages %}
+            <div class="sr-alert {{ message.tags|default:'info' }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
 
       <div class="card">
         <h3 style="margin-bottom: 10px;">Stories (24 soat)</h3>
