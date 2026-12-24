@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Qidiruv — SinfRoom</title>
+  <style>
+    :root {
+      --sr-bg: #0f172a;
+      --sr-panel: #1e293b;
+      --sr-panel-2: #111827;
+      --sr-sidebar: #0b1220;
+      --sr-border: #334155;
+      --sr-text: #e2e8f0;
+      --sr-muted: #94a3b8;
+      --sr-accent: #0284c7;
+      --sr-active-bg: rgba(56, 189, 248, 0.14);
+      --sr-active-border: #38bdf8;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(620px 360px at 78% 8%, rgba(56, 189, 248, 0.14), transparent 70%),
+        radial-gradient(520px 340px at 22% 24%, rgba(99, 102, 241, 0.14), transparent 70%),
+        var(--sr-bg);
+      color: var(--sr-text);
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+
+    .sr-shell {
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr);
+      align-items: start;
+      min-height: 100vh;
+    }
+
+    .sr-sidebar {
+      background: var(--sr-sidebar);
+      border-right: 1px solid var(--sr-border);
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      min-height: 100vh;
+      overflow-y: auto;
+    }
+
+    .sr-brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 8px 14px;
+      border-bottom: 1px solid var(--sr-border);
+    }
+
+    .sr-brand-name { font-size: 1.15rem; font-weight: 800; color: #f8fafc; }
+
+    .sr-brand-tag {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--sr-active-bg);
+      color: #bae6fd;
+      border: 1px solid var(--sr-accent);
+    }
+
+    .sr-nav { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+
+    .sr-nav a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      color: var(--sr-text);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.93rem;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .sr-nav a:hover { background: var(--sr-panel); border-color: var(--sr-border); }
+    .sr-nav a.is-active { background: var(--sr-active-bg); border-color: var(--sr-active-border); color: #f8fafc; }
+
+    .sr-sidebar-foot {
+      border-top: 1px solid var(--sr-border);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sr-user-box {
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--sr-panel);
+      border: 1px solid var(--sr-border);
+      font-size: 0.85rem;
+      color: var(--sr-muted);
+    }
+
+    .sr-user-box strong { display: block; color: #f8fafc; }
+
+    .sr-main {
+      padding: 20px 22px 42px;
+      max-width: 1040px;
+      width: 100%;
+      margin: 0 auto;
+      align-self: start;
+      min-width: 0;
+    }
+
+    .sr-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      background: rgba(30, 41, 59, 0.72);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 18px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 12px 28px rgba(2, 6, 23, 0.28);
+    }
+
+    .sr-btn-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    .btn, button {
+      padding: 9px 15px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: linear-gradient(180deg, #1e293b, #0f172a);
+      color: #f8fafc;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:hover, button:hover { border-color: #60a5fa; }
+    .btn.primary, button.primary {
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      border-color: rgba(186, 230, 253, 0.45);
+      color: #fff;
+    }
+    .btn-full { width: 100%; }
+
+    /* iOS Apple Liquid Glass Search Hero */
+    .lg-search-hero {
+      position: relative;
+      padding: 22px;
+      margin-bottom: 18px;
+      border-radius: 28px;
+      background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.12) 0%,
+        rgba(148, 163, 184, 0.06) 48%,
+        rgba(56, 189, 248, 0.10) 100%
+      );
+      backdrop-filter: blur(30px) saturate(190%);
+      -webkit-backdrop-filter: blur(30px) saturate(190%);
+      border: 1px solid rgba(255, 255, 255, 0.20);
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.34),
+        inset 0 -1px 1px rgba(255, 255, 255, 0.06),
+        0 24px 48px rgba(2, 6, 23, 0.42);
+      overflow: hidden;
+    }
+
+    .lg-search-hero::before {
+      content: "";
+      position: absolute;
+      inset: -40% auto auto -10%;
+      width: 260px;
+      height: 180px;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.22), transparent 70%);
+      pointer-events: none;
+      filter: blur(18px);
+    }
+
+    .lg-hero-head {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .lg-hero-title {
+      font-size: 1.32rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #f8fafc;
+    }
+
+    .lg-hero-sub {
+      font-size: 0.86rem;
+      color: rgba(226, 232, 240, 0.72);
+      margin-top: 2px;
+    }
+
+    .lg-count-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #e0f2fe;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    /* Liquid Glass Pill Input */
+    .lg-search-form {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 8px 7px 16px;
+      border-radius: 999px;
+      background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.14) 0%,
+        rgba(255, 255, 255, 0.05) 100%
+      );
+      backdrop-filter: blur(26px) saturate(200%);
+      -webkit-backdrop-filter: blur(26px) saturate(200%);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.38),
+        inset 0 -1px 1px rgba(255, 255, 255, 0.07),
+        0 12px 30px rgba(2, 6, 23, 0.36);
+      transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease;
+    }
+
+    .lg-search-form:focus-within {
+      border-color: rgba(125, 211, 252, 0.65);
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.45),
+        0 0 0 4px rgba(56, 189, 248, 0.16),
+        0 18px 36px rgba(2, 6, 23, 0.48);
+      transform: translateY(-1px);
+    }
+
+    .lg-search-icon {
+      width: 20px;
+      height: 20px;
+      color: rgba(226, 232, 240, 0.85);
+      flex-shrink: 0;
+    }
+
+    .lg-search-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: #f8fafc;
+      font-size: 0.98rem;
+      font-weight: 500;
+      padding: 8px 2px;
+    }
+
+    .lg-search-input::placeholder {
+      color: rgba(203, 213, 225, 0.64);
+    }
+
+    .lg-clear-btn {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.11);
+      color: #e2e8f0;
+      font-size: 0.82rem;
+      display: none;
+      flex-shrink: 0;
+    }
+
+    .lg-clear-btn.is-visible {
+      display: inline-flex;
+    }
+
+    .lg-submit-btn {
+      border-radius: 999px;
+      padding: 10px 18px;
+      border: 1px solid rgba(186, 230, 253, 0.5);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.85), rgba(14, 165, 233, 0.92));
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.88rem;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.48),
+        0 8px 20px rgba(14, 165, 233, 0.34);
+      flex-shrink: 0;
+    }
+
+    .lg-submit-btn:hover {
+      border-color: rgba(224, 242, 254, 0.8);
+      filter: brightness(1.06);
+    }
+
+    /* Results Grid */
+    .lg-results-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .lg-user-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 22px;
+      background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.10) 0%,
+        rgba(30, 41, 59, 0.62) 100%
+      );
+      backdrop-filter: blur(22px) saturate(175%);
+      -webkit-backdrop-filter: blur(22px) saturate(175%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.25),
+        0 12px 26px rgba(2, 6, 23, 0.30);
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      min-width: 0;
+    }
+
+    .lg-user-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(125, 211, 252, 0.45);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.32),
+        0 18px 34px rgba(2, 6, 23, 0.42);
+    }
+
+    .lg-user-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .lg-avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 999px;
+      object-fit: cover;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: #f8fafc;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.72), rgba(99, 102, 241, 0.78));
+      border: 1.5px solid rgba(255, 255, 255, 0.32);
+      box-shadow: 0 6px 16px rgba(2, 6, 23, 0.35);
+    }
+
+    .lg-user-meta {
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .lg-username-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .lg-username {
+      color: #f8fafc;
+      font-weight: 700;
+      font-size: 0.96rem;
+      text-decoration: none;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .lg-username:hover { color: #7dd3fc; }
+
+    .lg-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #cbd5e1;
+    }
+
+    .lg-badge.following {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.4);
+      color: #bae6fd;
+    }
+
+    .lg-bio {
+      font-size: 0.82rem;
+      color: rgba(203, 213, 225, 0.76);
+      margin-top: 2px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .lg-stats {
+      font-size: 0.76rem;
+      color: var(--sr-muted);
+      margin-top: 3px;
+    }
+
+    .lg-profile-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-decoration: none;
+      color: #f8fafc;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      flex-shrink: 0;
+      transition: background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .lg-profile-btn:hover {
+      background: rgba(56, 189, 248, 0.26);
+      border-color: rgba(125, 211, 252, 0.6);
+    }
+
+    .lg-empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 36px 20px;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--sr-muted);
+    }
+
+    .lg-empty strong {
+      display: block;
+      color: #f8fafc;
+      font-size: 1.02rem;
+      margin-bottom: 6px;
+    }
+
+    @media (max-width: 900px) {
+      .sr-shell { grid-template-columns: 1fr; }
+      .sr-sidebar { position: static; min-height: auto; padding: 14px; }
+      .sr-nav { flex-direction: row; flex-wrap: wrap; }
+      .sr-nav a { flex: 1 1 auto; justify-content: center; font-size: 0.85rem; padding: 8px 10px; }
+      .sr-main { padding: 14px; }
+      .lg-results-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .lg-search-hero { padding: 16px; border-radius: 22px; }
+      .lg-search-form { padding: 6px 6px 6px 12px; gap: 6px; }
+      .lg-submit-btn { padding: 8px 13px; font-size: 0.82rem; }
+      .lg-user-card { padding: 12px; border-radius: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sr-shell">
+    <aside class="sr-sidebar">
+      <div>
+        <div class="sr-brand">
+          <span class="sr-brand-name">SinfRoom</span>
+          <span class="sr-brand-tag">LIVE</span>
+        </div>
+        <nav class="sr-nav">
+          <a href="{% url 'feed:home' %}">Lenta</a>
+          <a class="is-active" href="{% url 'accounts:search' %}">Qidiruv</a>
+          <a href="{% url 'chat:room' %}">Chatlar</a>
+          <a href="{% url 'games:lobby' %}">O'yin xonalari</a>
+          {% if request.user.is_private %}
+          <a href="{% url 'accounts:follow_requests' %}">Obuna so'rovlari</a>
+          {% endif %}
+          {% if request.user.is_authenticated and request.user.username %}
+            <a href="{% url 'accounts:profile' request.user.username %}">Profilim (@{{ request.user.username }})</a>
+          {% endif %}
+        </nav>
+      </div>
+
+      <div class="sr-sidebar-foot">
+        {% if request.user.is_authenticated %}
+          <div class="sr-user-box">
+            <strong>@{{ request.user.username }}</strong>
+            <span>Faol sessiya</span>
+          </div>
+          <form method="post" action="{% url 'accounts:logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn-full">Chiqish</button>
+          </form>
+        {% else %}
+          <a class="btn primary btn-full" href="{% url 'accounts:login' %}">Kirish</a>
+        {% endif %}
+      </div>
+    </aside>
+
+    <main class="sr-main">
+      <div class="sr-topbar">
+        <div class="sr-btn-group">
+          <button type="button" onclick="history.back()">Orqaga</button>
+          <button type="button" onclick="history.forward()">Oldinga</button>
+        </div>
+        <div class="sr-btn-group">
+          <a class="btn" href="{% url 'feed:home' %}">Lenta</a>
+          <a class="btn" href="{% url 'chat:room' %}">Chat</a>
+          <a class="btn" href="{% url 'games:lobby' %}">Xonalar</a>
+          {% if request.user.is_authenticated and request.user.username %}
+            <a class="btn primary" href="{% url 'accounts:profile' request.user.username %}">@{{ request.user.username }}</a>
+          {% endif %}
+        </div>
+      </div>
+
+      <section class="lg-search-hero" aria-label="Foydalanuvchilarni qidirish">
+        <div class="lg-hero-head">
+          <div>
+            <h1 class="lg-hero-title">Foydalanuvchilar qidiruvi</h1>
+            <p class="lg-hero-sub">Username, ism yoki bio bo'yicha tezkor qidiring</p>
+          </div>
+          <span class="lg-count-pill" id="search-count-pill">
+            {% if is_searching %}
+              {{ results|length }} ta natija
+            {% else %}
+              Tavsiya etilganlar: {{ results|length }}
+            {% endif %}
+          </span>
+        </div>
+
+        <form class="lg-search-form" method="get" action="{% url 'accounts:search' %}" id="page-search-form">
+          <svg class="lg-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <input
+            type="search"
+            name="q"
+            id="page-search-input"
+            class="lg-search-input"
+            value="{{ query }}"
+            placeholder="Masalan: @ali yoki ism..."
+            autocomplete="off"
+            aria-label="Foydalanuvchi qidirish"
+          >
+          <button
+            type="button"
+            class="lg-clear-btn {% if query %}is-visible{% endif %}"
+            id="page-search-clear"
+            aria-label="Tozalash"
+          >✕</button>
+          <button type="submit" class="lg-submit-btn">Qidirish</button>
+        </form>
+      </section>
+
+      <section class="lg-results-grid" id="search-results-grid" aria-live="polite">
+        {% for item in results %}
+          <article class="lg-user-card">
+            <div class="lg-user-left">
+              <a href="{{ item.profile_url }}" style="text-decoration:none;flex-shrink:0;">
+                {% if item.avatar_url %}
+                  <img class="lg-avatar" src="{{ item.avatar_url }}" alt="{{ item.username }}">
+                {% else %}
+                  <span class="lg-avatar">{{ item.username|slice:":1"|upper }}</span>
+                {% endif %}
+              </a>
+              <div class="lg-user-meta">
+                <div class="lg-username-row">
+                  <a class="lg-username" href="{{ item.profile_url }}">@{{ item.username }}</a>
+                  {% if item.is_private %}
+                    <span class="lg-badge">Yopiq</span>
+                  {% endif %}
+                  {% if item.follow_state == "following" %}
+                    <span class="lg-badge following">Obunachi</span>
+                  {% elif item.follow_state == "pending" %}
+                    <span class="lg-badge">So'rov yuborilgan</span>
+                  {% endif %}
+                </div>
+                {% if item.full_name or item.bio %}
+                  <div class="lg-bio">
+                    {% if item.full_name %}{{ item.full_name }}{% endif %}{% if item.full_name and item.bio %} • {% endif %}{% if item.bio %}{{ item.bio }}{% endif %}
+                  </div>
+                {% endif %}
+                <div class="lg-stats">{{ item.followers_count }} ta obunachi</div>
+              </div>
+            </div>
+            <a class="lg-profile-btn" href="{{ item.profile_url }}">Profil</a>
+          </article>
+        {% empty %}
+          <div class="lg-empty">
+            <strong>Hech kim topilmadi</strong>
+            <span>Boshqa username yoki kalit so'z bilan urinib ko'ring.</span>
+          </div>
+        {% endfor %}
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      const form = document.getElementById("page-search-form");
+      const input = document.getElementById("page-search-input");
+      const clearBtn = document.getElementById("page-search-clear");
+      const grid = document.getElementById("search-results-grid");
+      const countPill = document.getElementById("search-count-pill");
+      if (!form || !input || !grid) return;
+
+      let timer = null;
+      let controller = null;
+
+      function escapeHtml(str) {
+        const div = document.createElement("div");
+        div.textContent = str || "";
+        return div.innerHTML;
+      }
+
+      function renderResults(items, query) {
+        if (countPill) {
+          countPill.textContent = query.trim()
+            ? `${items.length} ta natija`
+            : `Tavsiya etilganlar: ${items.length}`;
+        }
+
+        if (!items.length) {
+          grid.innerHTML = `
+            <div class="lg-empty">
+              <strong>Hech kim topilmadi</strong>
+              <span>"${escapeHtml(query)}" bo'yicha foydalanuvchi topilmadi.</span>
+            </div>
+          `;
+          return;
+        }
+
+        grid.innerHTML = items.map((item) => {
+          const initial = escapeHtml((item.username || "?").slice(0, 1).toUpperCase());
+          const avatarHtml = item.avatar_url
+            ? `<img class="lg-avatar" src="${escapeHtml(item.avatar_url)}" alt="${escapeHtml(item.username)}">`
+            : `<span class="lg-avatar">${initial}</span>`;
+
+          const privateBadge = item.is_private ? `<span class="lg-badge">Yopiq</span>` : "";
+          const followBadge = item.follow_state === "following"
+            ? `<span class="lg-badge following">Obunachi</span>`
+            : item.follow_state === "pending"
+              ? `<span class="lg-badge">So'rov yuborilgan</span>`
+              : "";
+
+          const bioParts = [item.full_name, item.bio].filter(Boolean).map(escapeHtml).join(" • ");
+          const bioHtml = bioParts ? `<div class="lg-bio">${bioParts}</div>` : "";
+
+          return `
+            <article class="lg-user-card">
+              <div class="lg-user-left">
+                <a href="${escapeHtml(item.profile_url)}" style="text-decoration:none;flex-shrink:0;">
+                  ${avatarHtml}
+                </a>
+                <div class="lg-user-meta">
+                  <div class="lg-username-row">
+                    <a class="lg-username" href="${escapeHtml(item.profile_url)}">@${escapeHtml(item.username)}</a>
+                    ${privateBadge}
+                    ${followBadge}
+                  </div>
+                  ${bioHtml}
+                  <div class="lg-stats">${Number(item.followers_count || 0)} ta obunachi</div>
+                </div>
+              </div>
+              <a class="lg-profile-btn" href="${escapeHtml(item.profile_url)}">Profil</a>
+            </article>
+          `;
+        }).join("");
+      }
+
+      async function runSearch(query) {
+        if (controller) controller.abort();
+        controller = new AbortController();
+
+        const url = new URL(form.action, window.location.origin);
+        if (query.trim()) url.searchParams.set("q", query.trim());
+        else url.searchParams.delete("q");
+
+        window.history.replaceState({}, "", url.pathname + url.search);
+
+        try {
+          const resp = await fetch(url.toString(), {
+            headers: {
+              "X-Requested-With": "XMLHttpRequest",
+              "Accept": "application/json",
+            },
+            credentials: "same-origin",
+            signal: controller.signal,
+          });
+          if (!resp.ok) return;
+          const data = await resp.json();
+          if (data && data.ok) {
+            renderResults(data.results || [], query);
+          }
+        } catch (err) {
+          if (err.name !== "AbortError") console.error(err);
+        }
+      }
+
+      function syncClear() {
+        clearBtn?.classList.toggle("is-visible", Boolean(input.value.trim()));
+      }
+
+      input.addEventListener("input", () => {
+        syncClear();
+        clearTimeout(timer);
+        timer = setTimeout(() => runSearch(input.value), 200);
+      });
+
+      clearBtn?.addEventListener("click", () => {
+        input.value = "";
+        syncClear();
+        input.focus();
+        runSearch("");
+      });
+    })();
+  </script>
+  {% include "partials/mobile.html" %}
+</body>
+</html>

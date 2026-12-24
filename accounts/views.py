@@ -3,6 +3,7 @@ from datetime import timedelta
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
+from django.db.models import Count, Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import NoReverseMatch, reverse
@@ -229,3 +230,90 @@ def follow_requests_view(request):
         .order_by("-id")
     )
     return render(request, "follow_requests.html", {"requests": requests_qs})
+
+
+@login_required
+def search_view(request):
+    """Search users by username, name, or bio; returns JSON for AJAX or renders search.html."""
+    raw_query = (request.GET.get("q") or "").strip()
+    clean_query = raw_query.lstrip("@").strip()
+
+    if clean_query:
+        users_qs = UserModel.objects.filter(
+            Q(username__icontains=clean_query)
+            | Q(first_name__icontains=clean_query)
+            | Q(last_name__icontains=clean_query)
+            | Q(bio__icontains=clean_query)
+        ).order_by("username")
+        users_list = list(users_qs[:40])
+        lower_q = clean_query.lower()
+        users_list.sort(
+            key=lambda u: (
+                0 if u.username.lower() == lower_q else 1,
+                0 if u.username.lower().startswith(lower_q) else 1,
+                u.username.lower(),
+            )
+        )
+        users_list = users_list[:24]
+    else:
+        users_list = list(
+            UserModel.objects.exclude(pk=request.user.pk).order_by("-date_joined", "username")[:18]
+        )
+
+    user_ids = [u.id for u in users_list]
+    follow_map = {
+        f.following_id: f.is_accepted
+        for f in Follow.objects.filter(follower=request.user, following_id__in=user_ids)
+    }
+    followers_counts = {
+        row["following_id"]: row["total"]
+        for row in Follow.objects.filter(following_id__in=user_ids, is_accepted=True)
+        .values("following_id")
+        .annotate(total=Count("id"))
+    }
+
+    results = []
+    for u in users_list:
+        if u.id == request.user.id:
+            follow_state = "self"
+        elif u.id in follow_map:
+            follow_state = "following" if follow_map[u.id] else "pending"
+        else:
+            follow_state = "none"
+
+        full_name = f"{getattr(u, 'first_name', '')} {getattr(u, 'last_name', '')}".strip()
+        results.append({
+            "id": u.id,
+            "username": u.username,
+            "full_name": full_name,
+            "bio": getattr(u, "bio", "") or "",
+            "avatar_url": _media_url(u, "avatar"),
+            "is_private": bool(getattr(u, "is_private", False)),
+            "followers_count": followers_counts.get(u.id, 0),
+            "follow_state": follow_state,
+            "profile_url": reverse("accounts:profile", kwargs={"username": u.username}),
+        })
+
+    wants_json = (
+        request.headers.get("x-requested-with") == "XMLHttpRequest"
+        or "application/json" in (request.headers.get("accept") or "")
+        or request.GET.get("format") == "json"
+    )
+    if wants_json:
+        return JsonResponse({
+            "ok": True,
+            "query": raw_query,
+            "clean_query": clean_query,
+            "results": results,
+        })
+
+    return render(
+        request,
+        "search.html",
+        {
+            "query": raw_query,
+            "clean_query": clean_query,
+            "is_searching": bool(clean_query),
+            "results": results,
+        },
+    )
