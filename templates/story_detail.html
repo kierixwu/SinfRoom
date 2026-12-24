@@ -50,18 +50,21 @@
       flex-direction: column;
     }
 
+    /* Tepada bitta uzun bo'lingan chiziqlar qatori */
     .progress-wrap {
       position: absolute;
       top: 10px;
       left: 12px;
       right: 12px;
-      z-index: 15;
+      z-index: 20;
       display: flex;
-      gap: 6px;
+      align-items: center;
+      gap: 4px;
     }
 
     .progress-bar {
-      flex: 1;
+      flex: 1 1 0;
+      min-width: 0;
       height: 3px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.28);
@@ -72,15 +75,15 @@
       height: 100%;
       width: 0%;
       background: #fff;
-      transition: width 0.15s linear;
+      transition: width 0.1s linear;
     }
 
     .story-header {
       position: absolute;
-      top: 20px;
+      top: 22px;
       left: 12px;
       right: 12px;
-      z-index: 15;
+      z-index: 20;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -88,12 +91,7 @@
       text-shadow: 0 1px 8px rgba(0, 0, 0, 0.75);
     }
 
-    .author-box {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
+    .author-box { display: flex; align-items: center; gap: 10px; min-width: 0; }
 
     .avatar {
       width: 36px;
@@ -101,9 +99,6 @@
       border-radius: 50%;
       background: linear-gradient(135deg, #f59e0b, #ec4899, #6366f1);
       padding: 2px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
       flex-shrink: 0;
     }
 
@@ -120,37 +115,13 @@
       overflow: hidden;
     }
 
-    .avatar-inner img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
+    .avatar-inner img { width: 100%; height: 100%; object-fit: cover; }
 
-    .author-meta {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
+    .author-meta { display: flex; flex-direction: column; min-width: 0; }
+    .author-name { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .author-time { font-size: 12px; color: rgba(255, 255, 255, 0.78); }
 
-    .author-name {
-      font-size: 14px;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .author-time {
-      font-size: 12px;
-      color: rgba(255, 255, 255, 0.78);
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
+    .header-actions { display: flex; align-items: center; gap: 6px; }
 
     .icon-btn {
       width: 34px;
@@ -200,11 +171,7 @@
       background: linear-gradient(to top, rgba(0, 0, 0, 0.78), transparent);
     }
 
-    .story-media {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
+    .story-media { width: 100%; height: 100%; object-fit: cover; }
 
     .story-text-card {
       padding: 28px;
@@ -216,12 +183,23 @@
       word-break: break-word;
     }
 
+    .tap-zone {
+      position: absolute;
+      top: 64px;
+      bottom: 64px;
+      z-index: 14;
+      width: 36%;
+      cursor: pointer;
+    }
+    .tap-zone.prev { left: 0; }
+    .tap-zone.next { right: 0; }
+
     .story-caption {
       position: absolute;
       left: 16px;
       right: 16px;
-      bottom: 78px;
-      z-index: 12;
+      bottom: 18px;
+      z-index: 16;
       padding: 10px 14px;
       border-radius: 14px;
       background: rgba(15, 23, 42, 0.65);
@@ -234,7 +212,7 @@
 
     .story-footer {
       position: relative;
-      z-index: 15;
+      z-index: 20;
       padding: 12px 14px;
       background: rgba(15, 23, 42, 0.92);
       border-top: 1px solid var(--border);
@@ -259,19 +237,9 @@
       cursor: pointer;
     }
 
-    .viewers-trigger:hover {
-      border-color: var(--accent);
-    }
+    .viewers-trigger:hover { border-color: var(--accent); }
+    .back-btn { color: var(--text); text-decoration: none; font-size: 13px; opacity: 0.85; white-space: nowrap; }
 
-    .back-btn {
-      color: var(--text);
-      text-decoration: none;
-      font-size: 13px;
-      opacity: 0.85;
-      white-space: nowrap;
-    }
-
-    /* Ko'rganlar ro'yxati (Instagram bottom sheet) */
     .sheet-backdrop {
       position: fixed;
       inset: 0;
@@ -281,10 +249,7 @@
       align-items: flex-end;
       justify-content: center;
     }
-
-    .sheet-backdrop.open {
-      display: flex;
-    }
+    .sheet-backdrop.open { display: flex; }
 
     .sheet {
       width: 100%;
@@ -310,33 +275,9 @@
       font-size: 14px;
     }
 
-    .sheet-close {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      font-size: 18px;
-      cursor: pointer;
-    }
-
-    .viewer-list {
-      list-style: none;
-      margin: 0;
-      padding: 10px 14px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .viewer-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 10px;
-      border-radius: 12px;
-      background: var(--surface-2);
-      font-size: 14px;
-    }
+    .sheet-close { background: transparent; border: none; color: var(--muted); font-size: 18px; cursor: pointer; }
+    .viewer-list { list-style: none; margin: 0; padding: 10px 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .viewer-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: var(--surface-2); font-size: 14px; }
 
     .viewer-avatar {
       width: 32px;
@@ -352,48 +293,21 @@
       flex-shrink: 0;
     }
 
-    .viewer-avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .empty-msg {
-      color: var(--muted);
-      font-size: 13px;
-      text-align: center;
-      padding: 18px 8px;
-    }
+    .viewer-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .empty-msg { color: var(--muted); font-size: 13px; text-align: center; padding: 18px 8px; }
 
     @media (max-width: 480px) {
-      body {
-        padding: 0;
-      }
-      .story-shell {
-        max-width: 100%;
-        height: 100vh;
-        height: 100dvh;
-        border-radius: 0;
-        border: none;
-      }
-      .sheet {
-        max-width: 100%;
-      }
-      .story-caption {
-        bottom: 68px;
-        left: 12px;
-        right: 12px;
-      }
+      body { padding: 0; }
+      .story-shell { max-width: 100%; height: 100vh; height: 100dvh; border-radius: 0; border: none; }
+      .sheet { max-width: 100%; }
+      .story-caption { bottom: 14px; left: 12px; right: 12px; }
     }
   </style>
 </head>
 <body>
   <main class="story-shell">
-    <div class="progress-wrap">
-      <div class="progress-bar">
-        <div id="progressFill" class="progress-fill"></div>
-      </div>
-    </div>
+    <!-- Storylar soniga qarab bitta uzun qatorda bo'linadigan chiziqlar -->
+    <div class="progress-wrap" id="progressWrap"></div>
 
     <header class="story-header">
       <div class="author-box">
@@ -408,7 +322,7 @@
         </div>
         <div class="author-meta">
           <span class="author-name">@{{ story.author.username }}</span>
-          <span class="author-time">{{ story.created_at|timesince }} oldin</span>
+          <span class="author-time" id="storyTime">{{ story.created_at|timesince }} oldin</span>
         </div>
       </div>
 
@@ -418,35 +332,18 @@
       </div>
     </header>
 
-    <section class="story-stage">
-      {% if story.video %}
-        <video id="storyVideo" class="story-media" src="{{ story.video.url }}" autoplay playsinline controls></video>
-      {% elif story.image %}
-        <img class="story-media" src="{{ story.image.url }}" alt="Story by @{{ story.author.username }}">
-      {% elif story.media %}
-        <img class="story-media" src="{{ story.media.url }}" alt="Story by @{{ story.author.username }}">
-      {% elif story.caption %}
-        <div class="story-text-card">{{ story.caption }}</div>
-      {% elif story.text %}
-        <div class="story-text-card">{{ story.text }}</div>
-      {% else %}
-        <div class="story-text-card">Story</div>
-      {% endif %}
-
-      {% if story.image or story.media or story.video %}
-        {% if story.caption %}
-          <div class="story-caption">{{ story.caption }}</div>
-        {% elif story.text %}
-          <div class="story-caption">{{ story.text }}</div>
-        {% endif %}
-      {% endif %}
+    <section class="story-stage" id="storyStage">
+      <div class="tap-zone prev" id="prevZone" title="Oldingi story"></div>
+      <div class="tap-zone next" id="nextZone" title="Keyingi story"></div>
+      <div id="storyMediaHost" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;"></div>
+      <div class="story-caption" id="storyCaption" style="display:none;"></div>
     </section>
 
     <footer class="story-footer">
-      {% if story.author == request.user %}
+      {% if is_owner %}
         <button id="openViewersBtn" class="viewers-trigger" type="button">
           <span>👁 Ko‘rganlar</span>
-          <strong>{{ story.viewers.count }}</strong>
+          <strong>{{ viewers_count }}</strong>
         </button>
       {% else %}
         <span></span>
@@ -455,15 +352,15 @@
     </footer>
   </main>
 
-  {% if story.author == request.user %}
+  {% if is_owner %}
     <div id="viewersSheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Storyni ko‘rganlar">
       <div class="sheet">
         <div class="sheet-head">
-          <span>Storyni ko‘rganlar ({{ story.viewers.count }})</span>
+          <span>Storyni ko‘rganlar ({{ viewers_count }})</span>
           <button id="closeViewersBtn" class="sheet-close" type="button">✕</button>
         </div>
         <ul class="viewer-list">
-          {% for viewer in story.viewers.all %}
+          {% for viewer in viewers %}
             <li class="viewer-item">
               <div class="viewer-avatar">
                 {% if viewer.avatar %}
@@ -487,71 +384,146 @@
     </div>
   {% endif %}
 
+  <script id="authorStoriesData" type="application/json">{{ author_stories_json|safe }}</script>
   <script>
     (() => {
       const DURATION_MS = 7000;
-      const fill = document.getElementById("progressFill");
+      const progressWrap = document.getElementById("progressWrap");
+      const mediaHost = document.getElementById("storyMediaHost");
+      const captionEl = document.getElementById("storyCaption");
+      const timeEl = document.getElementById("storyTime");
       const pauseBtn = document.getElementById("pauseBtn");
       const sheet = document.getElementById("viewersSheet");
       const openBtn = document.getElementById("openViewersBtn");
       const closeBtn = document.getElementById("closeViewersBtn");
-      const video = document.getElementById("storyVideo");
+      const prevZone = document.getElementById("prevZone");
+      const nextZone = document.getElementById("nextZone");
 
+      let items = [];
+      try {
+        items = JSON.parse(document.getElementById("authorStoriesData")?.textContent || "[]");
+      } catch (_) {}
+
+      if (!Array.isArray(items) || !items.length) {
+        items = [{
+          id: {{ story.id }},
+          video_url: "{% if story.video %}{{ story.video.url|escapejs }}{% endif %}",
+          image_url: "{% if story.image %}{{ story.image.url|escapejs }}{% elif story.media %}{{ story.media.url|escapejs }}{% endif %}",
+          caption: "{{ story.caption|default:story.text|default:''|escapejs }}",
+          time_label: "{{ story.created_at|timesince|escapejs }} oldin"
+        }];
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      const fills = items.map(() => {
+        const bar = document.createElement("div");
+        bar.className = "progress-bar";
+        const fill = document.createElement("div");
+        fill.className = "progress-fill";
+        bar.appendChild(fill);
+        progressWrap.appendChild(bar);
+        return fill;
+      });
+
+      let currentIdx = Math.max(0, items.findIndex((x) => Number(x.id) === {{ story.id }}));
       let elapsed = 0;
       let lastTick = performance.now();
       let paused = false;
+      let activeVideo = null;
 
-      function setPaused(val) {
-        paused = val;
-        pauseBtn.textContent = paused ? "▶" : "❚❚";
+      function renderStory(index) {
+        currentIdx = index;
+        elapsed = 0;
         lastTick = performance.now();
-        if (video) {
-          if (paused) video.pause();
-          else video.play().catch(() => {});
+        activeVideo = null;
+
+        fills.forEach((f, i) => {
+          f.style.width = i < currentIdx ? "100%" : "0%";
+        });
+
+        const item = items[currentIdx];
+        if (!item) return;
+
+        if (timeEl && item.time_label) timeEl.textContent = item.time_label;
+
+        if (item.video_url) {
+          mediaHost.innerHTML = `<video id="activeStoryVideo" class="story-media" src="${escapeHtml(item.video_url)}" autoplay playsinline controls></video>`;
+          activeVideo = mediaHost.querySelector("video");
+          if (paused) activeVideo?.pause();
+        } else if (item.image_url) {
+          mediaHost.innerHTML = `<img class="story-media" src="${escapeHtml(item.image_url)}" alt="Story">`;
+        } else {
+          mediaHost.innerHTML = `<div class="story-text-card">${escapeHtml(item.caption || "Story")}</div>`;
+        }
+
+        if (item.caption && (item.video_url || item.image_url)) {
+          captionEl.textContent = item.caption;
+          captionEl.style.display = "block";
+        } else {
+          captionEl.style.display = "none";
         }
       }
 
-      openBtn?.addEventListener("click", () => {
-        sheet?.classList.add("open");
-        setPaused(true);
-      });
-
-      function closeSheet() {
-        sheet?.classList.remove("open");
-        setPaused(false);
+      function goNext() {
+        if (currentIdx + 1 < items.length) renderStory(currentIdx + 1);
+        else window.location.href = "{% url 'feed:home' %}";
       }
 
-      closeBtn?.addEventListener("click", closeSheet);
-      sheet?.addEventListener("click", (e) => {
-        if (e.target === sheet) closeSheet();
-      });
+      function goPrev() {
+        if (currentIdx > 0) renderStory(currentIdx - 1);
+      }
 
+      prevZone?.addEventListener("click", goPrev);
+      nextZone?.addEventListener("click", goNext);
+
+      function setPaused(val) {
+        paused = val;
+        if (pauseBtn) pauseBtn.textContent = paused ? "▶" : "❚❚";
+        lastTick = performance.now();
+        if (activeVideo) {
+          if (paused) activeVideo.pause();
+          else activeVideo.play().catch(() => {});
+        }
+      }
+
+      openBtn?.addEventListener("click", () => { sheet?.classList.add("open"); setPaused(true); });
+      function closeSheet() { sheet?.classList.remove("open"); setPaused(false); }
+      closeBtn?.addEventListener("click", closeSheet);
+      sheet?.addEventListener("click", (e) => { if (e.target === sheet) closeSheet(); });
       pauseBtn?.addEventListener("click", () => setPaused(!paused));
 
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
           if (sheet?.classList.contains("open")) closeSheet();
           else window.location.href = "{% url 'feed:home' %}";
+        } else if (e.key === "ArrowRight") {
+          goNext();
+        } else if (e.key === "ArrowLeft") {
+          goPrev();
         }
       });
 
+      renderStory(currentIdx);
+
       function tick(now) {
         if (!paused) {
-          if (video && Number.isFinite(video.duration) && video.duration > 0) {
-            const pct = Math.min(100, (video.currentTime / video.duration) * 100);
+          const fill = fills[currentIdx];
+          if (activeVideo && Number.isFinite(activeVideo.duration) && activeVideo.duration > 0) {
+            const pct = Math.min(100, (activeVideo.currentTime / activeVideo.duration) * 100);
             if (fill) fill.style.width = `${pct}%`;
-            if (video.ended) {
-              window.location.href = "{% url 'feed:home' %}";
-              return;
-            }
+            if (activeVideo.ended) { goNext(); return; }
           } else {
             elapsed += now - lastTick;
             const pct = Math.min(100, (elapsed / DURATION_MS) * 100);
             if (fill) fill.style.width = `${pct}%`;
-            if (elapsed >= DURATION_MS) {
-              window.location.href = "{% url 'feed:home' %}";
-              return;
-            }
+            if (elapsed >= DURATION_MS) { goNext(); return; }
           }
         }
         lastTick = now;

@@ -1,9 +1,11 @@
 from datetime import timedelta
+import json
 
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.utils.timesince import timesince
 from django.views.decorators.http import require_POST
 
 from accounts.models import Follow, UserModel
@@ -124,6 +126,7 @@ def feed_home_view(request):
         Story.objects.filter(author_id__in=allowed_ids, created_at__gte=cutoff)
         .select_related("author")
         .prefetch_related("viewers")
+        .order_by("author_id", "created_at", "id")
     )
     posts_qs = (
         Post.objects.filter(author_id__in=allowed_ids)
@@ -211,6 +214,30 @@ def story_detail_view(request, story_id):
     story = get_object_or_404(Story.objects.select_related("author"), id=story_id)
     is_owner = story.author_id == request.user.id
 
+    cutoff = timezone.now() - timedelta(hours=24)
+    author_stories_qs = (
+        Story.objects.filter(author=story.author, created_at__gte=cutoff)
+        .order_by("created_at", "id")
+    )
+    author_stories = list(author_stories_qs)
+    if not author_stories:
+        author_stories = [story]
+
+    author_stories_payload = [
+        {
+            "id": s.id,
+            "video_url": s.video.url if getattr(s, "video", None) else "",
+            "image_url": (
+                s.image.url
+                if getattr(s, "image", None)
+                else (s.media.url if getattr(s, "media", None) else "")
+            ),
+            "caption": getattr(s, "caption", None) or getattr(s, "text", None) or "",
+            "time_label": f"{timesince(s.created_at)} oldin" if getattr(s, "created_at", None) else "",
+        }
+        for s in author_stories
+    ]
+
     viewers = []
     viewers_count = 0
 
@@ -229,5 +256,6 @@ def story_detail_view(request, story_id):
             "is_owner": is_owner,
             "viewers": viewers,
             "viewers_count": viewers_count,
+            "author_stories_json": json.dumps(author_stories_payload),
         },
     )

@@ -1037,10 +1037,12 @@
     let socket = null;
     let retryTimer = null;
     let pingTimer = null;
+    let markReadTimer = null;
     let retryCount = 0;
     let manuallyClosed = false;
     let isConnecting = false;
-    let unreadWhileScrolled = Number(unreadPill?.textContent || 0) || 0;
+    let unreadCount = Math.max(0, Number(unreadPill?.textContent || 0) || 0);
+    let lastMarkedReadId = 0;
     let selectedMembers = new Map();
     let removeAvatarFlag = false;
     let confirmResolver = null;
@@ -1107,26 +1109,102 @@
       return messagesEl.scrollHeight - messagesEl.scrollTop - messagesEl.clientHeight < 120;
     }
 
-    function updateScrollButton() {
-      if (!scrollBottomBtn || !messagesEl) return;
-      const near = isNearBottom();
-      scrollBottomBtn.classList.toggle("is-visible", !near || unreadWhileScrolled > 0);
-      if (unreadPill) {
-        unreadPill.textContent = String(unreadWhileScrolled);
-        unreadPill.classList.toggle("is-empty", unreadWhileScrolled <= 0);
+    function getLastMessageId() {
+      const rows = messagesEl?.querySelectorAll("[data-msg-id]");
+      if (!rows || !rows.length) return 0;
+      const last = rows[rows.length - 1];
+      const num = Number(last.dataset.msgId);
+      return Number.isFinite(num) ? num : 0;
+    }
+
+    function ensureUnreadDivider(count) {
+      if (!messagesEl) return;
+      let divider = document.getElementById("unread-divider");
+      let textEl = document.getElementById("unread-divider-text");
+
+      if (count <= 0) {
+        if (divider) divider.remove();
+        return;
       }
+
+      if (!divider) {
+        divider = document.createElement("div");
+        divider.className = "unread-divider";
+        divider.id = "unread-divider";
+        divider.dataset.unreadDivider = "1";
+
+        textEl = document.createElement("span");
+        textEl.id = "unread-divider-text";
+        divider.appendChild(textEl);
+
+        const firstUnreadRow = messagesEl.querySelector('[data-is-mine="0"]');
+        if (firstUnreadRow) {
+          messagesEl.insertBefore(divider, firstUnreadRow);
+        } else {
+          messagesEl.appendChild(divider);
+        }
+      }
+
+      if (textEl) {
+        textEl.textContent = `${count} ta o'qilmagan xabar`;
+      }
+    }
+
+    function updateUnreadUI() {
+      if (unreadPill) {
+        unreadPill.textContent = String(unreadCount);
+        unreadPill.classList.toggle("is-empty", unreadCount <= 0);
+      }
+      if (scrollBottomBtn) {
+        const near = isNearBottom();
+        scrollBottomBtn.classList.toggle("is-visible", !near || unreadCount > 0);
+      }
+      ensureUnreadDivider(unreadCount);
+    }
+
+    function sendWs(payload) {
+      if (!socket || socket.readyState !== WebSocket.OPEN) {
+        return false;
+      }
+      socket.send(JSON.stringify(payload));
+      return true;
+    }
+
+    function flushMarkRead(force = false) {
+      const lastId = getLastMessageId();
+      if (!lastId) return;
+      if (!force && lastId <= lastMarkedReadId && unreadCount === 0) return;
+
+      const sent = sendWs({
+        action: "mark_read",
+        room_slug: room,
+        last_message_id: lastId,
+      });
+      if (sent || force) {
+        lastMarkedReadId = Math.max(lastMarkedReadId, lastId);
+        unreadCount = 0;
+        updateUnreadUI();
+      }
+    }
+
+    function scheduleMarkRead() {
+      clearTimeout(markReadTimer);
+      markReadTimer = setTimeout(() => {
+        if (isNearBottom()) flushMarkRead(false);
+      }, 350);
     }
 
     scrollBottomBtn?.addEventListener("click", () => {
       if (!messagesEl) return;
       messagesEl.scrollTop = messagesEl.scrollHeight;
-      unreadWhileScrolled = 0;
-      updateScrollButton();
+      flushMarkRead(true);
     });
 
     messagesEl?.addEventListener("scroll", () => {
-      if (isNearBottom()) unreadWhileScrolled = 0;
-      updateScrollButton();
+      updateUnreadUI();
+      if (isNearBottom() && unreadCount > 0) {
+        scheduleMarkRead();
+      }
     });
 
     function escapeHtml(str) {
@@ -1240,13 +1318,16 @@
 
       messagesEl.appendChild(row);
 
-      if (wasNearBottom || isMine) {
+      if (isMine) {
         messagesEl.scrollTop = messagesEl.scrollHeight;
-        unreadWhileScrolled = 0;
+        flushMarkRead(true);
+      } else if (wasNearBottom) {
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+        scheduleMarkRead();
       } else {
-        unreadWhileScrolled += 1;
+        unreadCount += 1;
+        updateUnreadUI();
       }
-      updateScrollButton();
     }
 
     function updateMessageDom(msg) {
@@ -1275,17 +1356,10 @@
     function cleanupTimers() {
       clearInterval(pingTimer);
       clearTimeout(retryTimer);
+      clearTimeout(markReadTimer);
       pingTimer = null;
       retryTimer = null;
-    }
-
-    function sendWs(payload) {
-      if (!socket || socket.readyState !== WebSocket.OPEN) {
-        setBanner("WebSocket ulanmagan. Qayta ulanish kutilmoqda...");
-        return false;
-      }
-      socket.send(JSON.stringify(payload));
-      return true;
+      markReadTimer = null;
     }
 
     function buildWsUrl() {
@@ -1329,6 +1403,11 @@
         setBanner("");
         setStatus("WS faol");
         setControlsEnabled(true);
+
+        if (isNearBottom() && unreadCount > 0) {
+          flushMarkRead(false);
+        }
+
         pingTimer = setInterval(() => {
           if (socket && socket.readyState === WebSocket.OPEN) {
             socket.send(JSON.stringify({ action: "ping", type: "ping" }));
@@ -1350,6 +1429,13 @@
 
         if (eventType === "error") {
           setBanner(payload.message || "WebSocket xatosi.");
+          return;
+        }
+        if (eventType === "read_updated") {
+          const readId = Number(payload.last_message_id || 0);
+          if (readId > lastMarkedReadId) lastMarkedReadId = readId;
+          unreadCount = 0;
+          updateUnreadUI();
           return;
         }
         if (eventType === "message_deleted") {
@@ -1446,6 +1532,8 @@
       if (sendWs({ action: "message", room_slug: room, message: text })) {
         input.value = "";
         setBanner("");
+      } else {
+        setBanner("WebSocket ulanmagan. Qayta ulanish kutilmoqda...");
       }
     });
 
@@ -1653,7 +1741,7 @@
       if (dmBtn) {
         const userId = dmBtn.dataset.openDmWs;
         if (!sendWs({ action: "open_dm", target_user_id: Number(userId) })) {
-          alert("Ulanish hali tayyor emas. Birozdan keyin qayta bosing.");
+          setBanner("Ulanish hali tayyor emas. Birozdan keyin qayta bosing.");
         }
       }
     });
@@ -1673,9 +1761,9 @@
     const moreBtn = document.getElementById("chat-more-btn");
     const headerActions = document.getElementById("chat-header-actions");
     document.addEventListener("click", (e) => {
-      const open = Boolean(e.target.closest("#chat-more-btn")) && !headerActions.classList.contains("is-open");
-      headerActions.classList.toggle("is-open", open);
-      moreBtn.setAttribute("aria-expanded", String(open));
+      const open = Boolean(e.target.closest("#chat-more-btn")) && !headerActions?.classList.contains("is-open");
+      headerActions?.classList.toggle("is-open", open);
+      moreBtn?.setAttribute("aria-expanded", String(open));
     });
 
     window.addEventListener("beforeunload", () => {
@@ -1686,13 +1774,17 @@
     });
 
     if (messagesEl) {
-      // Chat ochilganda darhol oxirgi xabarda tursin
+      const unreadDivider = document.getElementById("unread-divider");
       messagesEl.style.scrollBehavior = "auto";
-      messagesEl.scrollTop = messagesEl.scrollHeight;
+      if (unreadDivider && unreadCount > 0) {
+        unreadDivider.scrollIntoView({ block: "center" });
+      } else {
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+        unreadCount = 0;
+      }
       messagesEl.style.scrollBehavior = "";
-      unreadWhileScrolled = 0;
     }
-    updateScrollButton();
+    updateUnreadUI();
     connectChatWS(false);
   })();
 </script>
