@@ -234,9 +234,12 @@ def follow_requests_view(request):
 
 @login_required
 def search_view(request):
-    """Search users by username, name, or bio; returns JSON for AJAX or renders search.html."""
+    """Search users and posts; returns JSON for AJAX or renders search.html."""
     raw_query = (request.GET.get("q") or "").strip()
     clean_query = raw_query.lstrip("@").strip()
+    search_type = (request.GET.get("type") or "all").strip().lower()
+    if search_type not in {"all", "users", "posts"}:
+        search_type = "all"
 
     if clean_query:
         users_qs = UserModel.objects.filter(
@@ -272,7 +275,7 @@ def search_view(request):
         .annotate(total=Count("id"))
     }
 
-    results = []
+    user_results = []
     for u in users_list:
         if u.id == request.user.id:
             follow_state = "self"
@@ -282,7 +285,7 @@ def search_view(request):
             follow_state = "none"
 
         full_name = f"{getattr(u, 'first_name', '')} {getattr(u, 'last_name', '')}".strip()
-        results.append({
+        user_results.append({
             "id": u.id,
             "username": u.username,
             "full_name": full_name,
@@ -294,6 +297,49 @@ def search_view(request):
             "profile_url": reverse("accounts:profile", kwargs={"username": u.username}),
         })
 
+    post_results = []
+    if Post is not None:
+        accepted_following_ids = list(
+            Follow.objects.filter(follower=request.user, is_accepted=True).values_list("following_id", flat=True)
+        )
+        public_user_ids = list(UserModel.objects.filter(is_private=False).values_list("id", flat=True))
+        allowed_author_ids = set(accepted_following_ids + public_user_ids + [request.user.id])
+
+        posts_qs = (
+            Post.objects.filter(author_id__in=allowed_author_ids)
+            .select_related("author")
+            .prefetch_related("likes", "comments")
+            .order_by("-created_at", "-id")
+        )
+        if clean_query:
+            posts_qs = posts_qs.filter(
+                Q(body__icontains=clean_query) | Q(author__username__icontains=clean_query)
+            )
+            posts_slice = posts_qs[:24]
+        else:
+            posts_slice = posts_qs[:12]
+
+        home_url = reverse("feed:home")
+        for p in posts_slice:
+            likes_qs = p.likes.all() if hasattr(p, "likes") else []
+            likes_count = p.likes.count() if hasattr(p, "likes") else 0
+            is_liked = any(u.id == request.user.id for u in likes_qs)
+            comments_count = p.comments.count() if hasattr(p, "comments") else 0
+            post_results.append({
+                "id": p.id,
+                "body": getattr(p, "body", "") or "",
+                "image_url": _media_url(p, "image"),
+                "video_url": _media_url(p, "video"),
+                "created_at": p.created_at.strftime("%d.%m.%Y %H:%M") if getattr(p, "created_at", None) else "",
+                "author_username": p.author.username,
+                "author_avatar_url": _media_url(p.author, "avatar"),
+                "author_profile_url": reverse("accounts:profile", kwargs={"username": p.author.username}),
+                "likes_count": likes_count,
+                "comments_count": comments_count,
+                "is_liked": is_liked,
+                "post_url": f"{home_url}#post-{p.id}",
+            })
+
     wants_json = (
         request.headers.get("x-requested-with") == "XMLHttpRequest"
         or "application/json" in (request.headers.get("accept") or "")
@@ -304,7 +350,10 @@ def search_view(request):
             "ok": True,
             "query": raw_query,
             "clean_query": clean_query,
-            "results": results,
+            "type": search_type,
+            "results": user_results,
+            "users": user_results,
+            "posts": post_results,
         })
 
     return render(
@@ -313,7 +362,10 @@ def search_view(request):
         {
             "query": raw_query,
             "clean_query": clean_query,
+            "search_type": search_type,
             "is_searching": bool(clean_query),
-            "results": results,
+            "results": user_results,
+            "users": user_results,
+            "posts": post_results,
         },
     )

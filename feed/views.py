@@ -24,7 +24,7 @@ def _feed_page(user, page):
         Post.objects.filter(author_id__in=_allowed_author_ids(user))
         .select_related("author")
         .defer("author__password")  # parol xeshi keshga tushmasin
-        .prefetch_related(Prefetch("comments", queryset=comments))
+        .prefetch_related(Prefetch("comments", queryset=comments), "likes")
         .order_by("-created_at", "-id")
     )
     page_obj = Paginator(posts_qs, POSTS_PER_PAGE).get_page(page)

@@ -1,21 +1,61 @@
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="uz" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Qidiruv — SinfRoom</title>
+  <script>
+    (() => {
+      try {
+        const saved = localStorage.getItem("sr-theme");
+        if (saved === "light" || saved === "dark") {
+          document.documentElement.setAttribute("data-theme", saved);
+        }
+      } catch {}
+    })();
+  </script>
   <style>
-    :root {
-      --sr-bg: #0f172a;
-      --sr-panel: #1e293b;
-      --sr-panel-2: #111827;
-      --sr-sidebar: #0b1220;
-      --sr-border: #334155;
-      --sr-text: #e2e8f0;
-      --sr-muted: #94a3b8;
-      --sr-accent: #0284c7;
-      --sr-active-bg: rgba(56, 189, 248, 0.14);
-      --sr-active-border: #38bdf8;
+    :root,
+    [data-theme="dark"] {
+      --sr-bg: #000000;
+      --sr-sidebar: #000000;
+      --sr-panel: #0a0a0a;
+      --sr-panel-2: #121212;
+      --sr-border: rgba(255, 255, 255, 0.12);
+      --sr-border-strong: rgba(255, 255, 255, 0.22);
+      --sr-text: #fafafa;
+      --sr-muted: #a8a8a8;
+      --sr-accent: #0095f6;
+      --sr-accent-hover: #1877f2;
+      --sr-active-bg: rgba(255, 255, 255, 0.09);
+      --sr-active-border: rgba(255, 255, 255, 0.22);
+      --sr-hover: rgba(255, 255, 255, 0.06);
+      --sr-glass-hero: linear-gradient(135deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.03) 55%, rgba(0, 149, 246, 0.08) 100%);
+      --sr-glass-card: linear-gradient(135deg, rgba(255, 255, 255, 0.07) 0%, rgba(14, 14, 14, 0.85) 100%);
+      --sr-glass-border: rgba(255, 255, 255, 0.16);
+      --sr-glass-highlight: rgba(255, 255, 255, 0.28);
+      --fmt-accent: linear-gradient(135deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+    }
+
+    [data-theme="light"] {
+      --sr-bg: #f6f7f9;
+      --sr-sidebar: #ffffff;
+      --sr-panel: #ffffff;
+      --sr-panel-2: #f1f3f5;
+      --sr-border: rgba(15, 23, 42, 0.09);
+      --sr-border-strong: rgba(15, 23, 42, 0.16);
+      --sr-text: #111827;
+      --sr-muted: #6b7280;
+      --sr-accent: #0095f6;
+      --sr-accent-hover: #0081d6;
+      --sr-active-bg: rgba(0, 149, 246, 0.10);
+      --sr-active-border: rgba(0, 149, 246, 0.35);
+      --sr-hover: rgba(15, 23, 42, 0.045);
+      --sr-glass-hero: linear-gradient(135deg, rgba(255, 255, 255, 0.84) 0%, rgba(255, 255, 255, 0.62) 100%);
+      --sr-glass-card: linear-gradient(135deg, rgba(255, 255, 255, 0.90) 0%, rgba(248, 250, 252, 0.86) 100%);
+      --sr-glass-border: rgba(255, 255, 255, 0.90);
+      --sr-glass-highlight: rgba(255, 255, 255, 0.98);
+      --fmt-accent: linear-gradient(135deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
     }
 
     *, *::before, *::after {
@@ -25,19 +65,17 @@
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, "Segoe UI", sans-serif;
-      background:
-        radial-gradient(620px 360px at 78% 8%, rgba(56, 189, 248, 0.14), transparent 70%),
-        radial-gradient(520px 340px at 22% 24%, rgba(99, 102, 241, 0.14), transparent 70%),
-        var(--sr-bg);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background: var(--sr-bg);
       color: var(--sr-text);
       min-height: 100vh;
       line-height: 1.45;
+      transition: background-color 0.22s ease, color 0.22s ease;
     }
 
     .sr-shell {
       display: grid;
-      grid-template-columns: 248px minmax(0, 1fr);
+      grid-template-columns: 244px minmax(0, 1fr);
       align-items: start;
       min-height: 100vh;
     }
@@ -45,7 +83,7 @@
     .sr-sidebar {
       background: var(--sr-sidebar);
       border-right: 1px solid var(--sr-border);
-      padding: 18px 14px;
+      padding: 20px 14px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -60,40 +98,41 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 4px 8px 14px;
+      padding: 4px 10px 16px;
       border-bottom: 1px solid var(--sr-border);
     }
 
-    .sr-brand-name { font-size: 1.15rem; font-weight: 800; color: #f8fafc; }
+    .sr-brand-name { font-size: 1.24rem; font-weight: 800; letter-spacing: -0.03em; color: var(--sr-text); }
 
     .sr-brand-tag {
-      font-size: 0.72rem;
+      font-size: 0.68rem;
+      font-weight: 700;
       padding: 3px 8px;
       border-radius: 999px;
-      background: var(--sr-active-bg);
-      color: #bae6fd;
-      border: 1px solid var(--sr-accent);
+      background: var(--fmt-accent);
+      color: #ffffff;
     }
 
-    .sr-nav { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+    .sr-nav { display: flex; flex-direction: column; gap: 5px; margin-top: 12px; }
 
     .sr-nav a {
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 10px 12px;
-      border-radius: 12px;
+      gap: 12px;
+      padding: 11px 12px;
+      border-radius: 14px;
       color: var(--sr-text);
       text-decoration: none;
-      font-weight: 600;
-      font-size: 0.93rem;
+      font-weight: 500;
+      font-size: 0.94rem;
       border: 1px solid transparent;
       white-space: nowrap;
       transition: background 0.14s ease, border-color 0.14s ease;
     }
 
-    .sr-nav a:hover { background: var(--sr-panel); border-color: var(--sr-border); }
-    .sr-nav a.is-active { background: var(--sr-active-bg); border-color: var(--sr-active-border); color: #f8fafc; }
+    .sr-nav a:hover { background: var(--sr-hover); }
+    .sr-nav a.is-active { background: var(--sr-active-bg); border-color: var(--sr-active-border); font-weight: 700; }
+    .sr-nav-icon { width: 20px; height: 20px; flex-shrink: 0; }
 
     .sr-sidebar-foot {
       border-top: 1px solid var(--sr-border);
@@ -104,19 +143,19 @@
     }
 
     .sr-user-box {
-      padding: 9px 11px;
-      border-radius: 10px;
-      background: var(--sr-panel);
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--sr-panel-2);
       border: 1px solid var(--sr-border);
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--sr-muted);
     }
 
-    .sr-user-box strong { display: block; color: #f8fafc; }
+    .sr-user-box strong { display: block; color: var(--sr-text); }
 
     .sr-main {
-      padding: 20px 22px 42px;
-      max-width: 1040px;
+      padding: 18px 22px 48px;
+      max-width: 960px;
       width: 100%;
       margin: 0 auto;
       align-self: start;
@@ -129,41 +168,35 @@
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
-      padding: 12px 16px;
-      margin-bottom: 18px;
-      background: rgba(30, 41, 59, 0.72);
-      backdrop-filter: blur(20px) saturate(160%);
-      -webkit-backdrop-filter: blur(20px) saturate(160%);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 18px;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 12px 28px rgba(2, 6, 23, 0.28);
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      background: var(--sr-panel);
+      border: 1px solid var(--sr-border);
+      border-radius: 16px;
     }
 
     .sr-btn-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
     .btn, button {
-      padding: 9px 15px;
+      padding: 8px 14px;
       border-radius: 12px;
-      border: 1px solid rgba(148, 163, 184, 0.35);
-      background: linear-gradient(180deg, #1e293b, #0f172a);
-      color: #f8fafc;
+      border: 1px solid var(--sr-border-strong);
+      background: var(--sr-panel-2);
+      color: var(--sr-text);
       font-weight: 600;
       text-decoration: none;
       cursor: pointer;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
 
-    .btn:hover, button:hover { border-color: #60a5fa; }
-    .btn.primary, button.primary {
-      background: linear-gradient(135deg, #38bdf8, #0284c7);
-      border-color: rgba(186, 230, 253, 0.45);
-      color: #fff;
-    }
+    .btn:hover, button:hover { background: var(--sr-hover); border-color: var(--sr-accent); }
+    .btn.primary, button.primary { background: var(--sr-accent); border-color: transparent; color: #ffffff; }
+    .btn.primary:hover, button.primary:hover { background: var(--sr-accent-hover); }
     .btn-full { width: 100%; }
 
     /* iOS Apple Liquid Glass Search Hero */
@@ -171,36 +204,18 @@
       position: relative;
       padding: 22px;
       margin-bottom: 18px;
-      border-radius: 28px;
-      background: linear-gradient(
-        135deg,
-        rgba(255, 255, 255, 0.12) 0%,
-        rgba(148, 163, 184, 0.06) 48%,
-        rgba(56, 189, 248, 0.10) 100%
-      );
+      border-radius: 26px;
+      background: var(--sr-glass-hero);
       backdrop-filter: blur(30px) saturate(190%);
       -webkit-backdrop-filter: blur(30px) saturate(190%);
-      border: 1px solid rgba(255, 255, 255, 0.20);
+      border: 1px solid var(--sr-glass-border);
       box-shadow:
-        inset 0 1px 1px rgba(255, 255, 255, 0.34),
-        inset 0 -1px 1px rgba(255, 255, 255, 0.06),
-        0 24px 48px rgba(2, 6, 23, 0.42);
+        inset 0 1px 1px var(--sr-glass-highlight),
+        0 20px 44px rgba(0, 0, 0, 0.25);
       overflow: hidden;
     }
 
-    .lg-search-hero::before {
-      content: "";
-      position: absolute;
-      inset: -40% auto auto -10%;
-      width: 260px;
-      height: 180px;
-      background: radial-gradient(circle, rgba(56, 189, 248, 0.22), transparent 70%);
-      pointer-events: none;
-      filter: blur(18px);
-    }
-
     .lg-hero-head {
-      position: relative;
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
@@ -213,65 +228,41 @@
       font-size: 1.32rem;
       font-weight: 800;
       letter-spacing: -0.02em;
-      color: #f8fafc;
+      color: var(--sr-text);
     }
 
-    .lg-hero-sub {
-      font-size: 0.86rem;
-      color: rgba(226, 232, 240, 0.72);
-      margin-top: 2px;
-    }
+    .lg-hero-sub { font-size: 0.86rem; color: var(--sr-muted); margin-top: 2px; }
 
     .lg-count-pill {
       padding: 6px 12px;
       border-radius: 999px;
       font-size: 0.8rem;
       font-weight: 700;
-      color: #e0f2fe;
-      background: rgba(255, 255, 255, 0.09);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      color: var(--sr-text);
+      background: var(--sr-hover);
+      border: 1px solid var(--sr-border-strong);
     }
 
-    /* Liquid Glass Pill Input */
     .lg-search-form {
-      position: relative;
       display: flex;
       align-items: center;
       gap: 10px;
       padding: 7px 8px 7px 16px;
       border-radius: 999px;
-      background: linear-gradient(
-        135deg,
-        rgba(255, 255, 255, 0.14) 0%,
-        rgba(255, 255, 255, 0.05) 100%
-      );
+      background: var(--sr-glass-card);
       backdrop-filter: blur(26px) saturate(200%);
       -webkit-backdrop-filter: blur(26px) saturate(200%);
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      box-shadow:
-        inset 0 1px 1px rgba(255, 255, 255, 0.38),
-        inset 0 -1px 1px rgba(255, 255, 255, 0.07),
-        0 12px 30px rgba(2, 6, 23, 0.36);
-      transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease;
+      border: 1px solid var(--sr-glass-border);
+      box-shadow: inset 0 1px 1px var(--sr-glass-highlight), 0 10px 26px rgba(0, 0, 0, 0.18);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .lg-search-form:focus-within {
-      border-color: rgba(125, 211, 252, 0.65);
-      box-shadow:
-        inset 0 1px 1px rgba(255, 255, 255, 0.45),
-        0 0 0 4px rgba(56, 189, 248, 0.16),
-        0 18px 36px rgba(2, 6, 23, 0.48);
-      transform: translateY(-1px);
+      border-color: var(--sr-accent);
+      box-shadow: inset 0 1px 1px var(--sr-glass-highlight), 0 0 0 4px rgba(0, 149, 246, 0.16);
     }
 
-    .lg-search-icon {
-      width: 20px;
-      height: 20px;
-      color: rgba(226, 232, 240, 0.85);
-      flex-shrink: 0;
-    }
+    .lg-search-icon { width: 20px; height: 20px; color: var(--sr-muted); flex-shrink: 0; }
 
     .lg-search-input {
       flex: 1 1 auto;
@@ -279,168 +270,158 @@
       border: none;
       outline: none;
       background: transparent;
-      color: #f8fafc;
-      font-size: 0.98rem;
+      color: var(--sr-text);
+      font-size: 0.96rem;
       font-weight: 500;
       padding: 8px 2px;
     }
 
-    .lg-search-input::placeholder {
-      color: rgba(203, 213, 225, 0.64);
-    }
+    .lg-search-input::placeholder { color: var(--sr-muted); }
 
     .lg-clear-btn {
       width: 30px;
       height: 30px;
       padding: 0;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      background: rgba(255, 255, 255, 0.11);
-      color: #e2e8f0;
+      border: 1px solid var(--sr-border);
+      background: var(--sr-hover);
+      color: var(--sr-text);
       font-size: 0.82rem;
       display: none;
       flex-shrink: 0;
     }
-
-    .lg-clear-btn.is-visible {
-      display: inline-flex;
-    }
+    .lg-clear-btn.is-visible { display: inline-flex; }
 
     .lg-submit-btn {
       border-radius: 999px;
       padding: 10px 18px;
-      border: 1px solid rgba(186, 230, 253, 0.5);
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.85), rgba(14, 165, 233, 0.92));
+      border: none;
+      background: var(--sr-accent);
       color: #ffffff;
       font-weight: 700;
       font-size: 0.88rem;
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.48),
-        0 8px 20px rgba(14, 165, 233, 0.34);
       flex-shrink: 0;
     }
+    .lg-submit-btn:hover { background: var(--sr-accent-hover); }
 
-    .lg-submit-btn:hover {
-      border-color: rgba(224, 242, 254, 0.8);
-      filter: brightness(1.06);
+    /* Filter Tabs */
+    .lg-tabs {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+      flex-wrap: wrap;
     }
 
-    /* Results Grid */
+    .lg-tab {
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: var(--sr-hover);
+      border: 1px solid var(--sr-border);
+      color: var(--sr-muted);
+    }
+
+    .lg-tab.is-active {
+      background: var(--sr-accent);
+      border-color: transparent;
+      color: #ffffff;
+    }
+
+    .lg-section-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+      margin: 18px 0 10px;
+      color: var(--sr-text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Users Grid */
     .lg-results-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
+      gap: 12px;
     }
 
     .lg-user-card {
-      position: relative;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       padding: 14px 16px;
-      border-radius: 22px;
-      background: linear-gradient(
-        135deg,
-        rgba(255, 255, 255, 0.10) 0%,
-        rgba(30, 41, 59, 0.62) 100%
-      );
+      border-radius: 20px;
+      background: var(--sr-glass-card);
       backdrop-filter: blur(22px) saturate(175%);
       -webkit-backdrop-filter: blur(22px) saturate(175%);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.25),
-        0 12px 26px rgba(2, 6, 23, 0.30);
-      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      border: 1px solid var(--sr-glass-border);
+      box-shadow: inset 0 1px 0 var(--sr-glass-highlight), 0 8px 22px rgba(0, 0, 0, 0.14);
+      transition: transform 0.16s ease, border-color 0.16s ease;
       min-width: 0;
     }
 
     .lg-user-card:hover {
       transform: translateY(-2px);
-      border-color: rgba(125, 211, 252, 0.45);
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.32),
-        0 18px 34px rgba(2, 6, 23, 0.42);
+      border-color: var(--sr-accent);
     }
 
-    .lg-user-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
-      flex: 1 1 auto;
-    }
+    .lg-user-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 auto; }
 
     .lg-avatar {
-      width: 50px;
-      height: 50px;
+      width: 48px;
+      height: 48px;
       border-radius: 999px;
       object-fit: cover;
       flex-shrink: 0;
       display: grid;
       place-items: center;
       font-weight: 800;
-      font-size: 1.05rem;
-      color: #f8fafc;
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.72), rgba(99, 102, 241, 0.78));
-      border: 1.5px solid rgba(255, 255, 255, 0.32);
-      box-shadow: 0 6px 16px rgba(2, 6, 23, 0.35);
+      font-size: 1rem;
+      color: #ffffff;
+      background: var(--fmt-accent);
     }
 
-    .lg-user-meta {
-      min-width: 0;
-      flex: 1 1 auto;
-    }
-
-    .lg-username-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
+    .lg-user-meta { min-width: 0; flex: 1 1 auto; }
+    .lg-username-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
     .lg-username {
-      color: #f8fafc;
+      color: var(--sr-text);
       font-weight: 700;
-      font-size: 0.96rem;
+      font-size: 0.95rem;
       text-decoration: none;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-
-    .lg-username:hover { color: #7dd3fc; }
+    .lg-username:hover { color: var(--sr-accent); }
 
     .lg-badge {
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: 700;
       padding: 2px 8px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.09);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      color: #cbd5e1;
+      background: var(--sr-hover);
+      border: 1px solid var(--sr-border);
+      color: var(--sr-muted);
     }
 
     .lg-badge.following {
-      background: rgba(56, 189, 248, 0.16);
-      border-color: rgba(56, 189, 248, 0.4);
-      color: #bae6fd;
+      background: var(--sr-active-bg);
+      border-color: var(--sr-active-border);
+      color: var(--sr-accent);
     }
 
     .lg-bio {
       font-size: 0.82rem;
-      color: rgba(203, 213, 225, 0.76);
+      color: var(--sr-muted);
       margin-top: 2px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
 
-    .lg-stats {
-      font-size: 0.76rem;
-      color: var(--sr-muted);
-      margin-top: 3px;
-    }
+    .lg-stats { font-size: 0.75rem; color: var(--sr-muted); margin-top: 3px; }
 
     .lg-profile-btn {
       padding: 8px 14px;
@@ -448,37 +429,90 @@
       font-size: 0.82rem;
       font-weight: 700;
       text-decoration: none;
-      color: #f8fafc;
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      color: var(--sr-text);
+      background: var(--sr-hover);
+      border: 1px solid var(--sr-border-strong);
       flex-shrink: 0;
-      transition: background 0.16s ease, border-color 0.16s ease;
+    }
+    .lg-profile-btn:hover { background: var(--sr-accent); color: #ffffff; border-color: transparent; }
+
+    /* Posts Grid */
+    .lg-posts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
     }
 
-    .lg-profile-btn:hover {
-      background: rgba(56, 189, 248, 0.26);
-      border-color: rgba(125, 211, 252, 0.6);
+    .lg-post-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px;
+      border-radius: 20px;
+      background: var(--sr-glass-card);
+      backdrop-filter: blur(22px) saturate(175%);
+      -webkit-backdrop-filter: blur(22px) saturate(175%);
+      border: 1px solid var(--sr-glass-border);
+      box-shadow: inset 0 1px 0 var(--sr-glass-highlight), 0 8px 22px rgba(0, 0, 0, 0.14);
+      text-decoration: none;
+      color: var(--sr-text);
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+
+    .lg-post-card:hover { transform: translateY(-2px); border-color: var(--sr-accent); }
+
+    .lg-post-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .lg-post-author { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.88rem; }
+    .lg-post-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      object-fit: cover;
+      display: grid;
+      place-items: center;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #ffffff;
+      background: var(--fmt-accent);
+    }
+
+    .lg-post-media {
+      width: 100%;
+      height: 170px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: #000000;
+    }
+
+    .lg-post-body {
+      font-size: 0.88rem;
+      color: var(--sr-text);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .lg-post-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--sr-muted);
     }
 
     .lg-empty {
       grid-column: 1 / -1;
       text-align: center;
-      padding: 36px 20px;
-      border-radius: 24px;
-      background: rgba(255, 255, 255, 0.06);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 32px 20px;
+      border-radius: 22px;
+      background: var(--sr-panel);
+      border: 1px solid var(--sr-border);
       color: var(--sr-muted);
     }
 
-    .lg-empty strong {
-      display: block;
-      color: #f8fafc;
-      font-size: 1.02rem;
-      margin-bottom: 6px;
-    }
+    .lg-empty strong { display: block; color: var(--sr-text); font-size: 1rem; margin-bottom: 4px; }
 
     @media (max-width: 900px) {
       .sr-shell { grid-template-columns: 1fr; }
@@ -486,14 +520,13 @@
       .sr-nav { flex-direction: row; flex-wrap: wrap; }
       .sr-nav a { flex: 1 1 auto; justify-content: center; font-size: 0.85rem; padding: 8px 10px; }
       .sr-main { padding: 14px; }
-      .lg-results-grid { grid-template-columns: 1fr; }
+      .lg-results-grid, .lg-posts-grid { grid-template-columns: 1fr; }
     }
 
     @media (max-width: 640px) {
-      .lg-search-hero { padding: 16px; border-radius: 22px; }
+      .lg-search-hero { padding: 16px; border-radius: 20px; }
       .lg-search-form { padding: 6px 6px 6px 12px; gap: 6px; }
       .lg-submit-btn { padding: 8px 13px; font-size: 0.82rem; }
-      .lg-user-card { padding: 12px; border-radius: 18px; }
     }
   </style>
 </head>
@@ -503,23 +536,45 @@
       <div>
         <div class="sr-brand">
           <span class="sr-brand-name">SinfRoom</span>
-          <span class="sr-brand-tag">LIVE</span>
+          <span class="sr-brand-tag">IG</span>
         </div>
         <nav class="sr-nav">
-          <a href="{% url 'feed:home' %}">Lenta</a>
-          <a class="is-active" href="{% url 'accounts:search' %}">Qidiruv</a>
-          <a href="{% url 'chat:room' %}">Chatlar</a>
-          <a href="{% url 'games:lobby' %}">O'yin xonalari</a>
+          <a href="{% url 'feed:home' %}">
+            <svg class="sr-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+            <span>Lenta</span>
+          </a>
+          <a class="is-active" href="{% url 'accounts:search' %}">
+            <svg class="sr-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+            <span>Qidiruv</span>
+          </a>
+          <a href="{% url 'chat:room' %}">
+            <svg class="sr-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+            <span>Chatlar</span>
+          </a>
+          <a href="{% url 'games:lobby' %}">
+            <svg class="sr-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="12" x="2" y="6" rx="2"></rect><path d="M6 12h4"></path><path d="M8 10v4"></path><circle cx="15" cy="13" r="1"></circle><circle cx="18" cy="11" r="1"></circle></svg>
+            <span>O'yin xonalari</span>
+          </a>
           {% if request.user.is_private %}
-          <a href="{% url 'accounts:follow_requests' %}">Obuna so'rovlari</a>
+          <a href="{% url 'accounts:follow_requests' %}">
+            <svg class="sr-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><line x1="19" x2="19" y1="8" y2="14"></line><line x1="22" x2="16" y1="11" y2="11"></line></svg>
+            <span>Obuna so'rovlari</span>
+          </a>
           {% endif %}
           {% if request.user.is_authenticated and request.user.username %}
-            <a href="{% url 'accounts:profile' request.user.username %}">Profilim (@{{ request.user.username }})</a>
+            <a href="{% url 'accounts:profile' request.user.username %}">
+              <svg class="sr-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+              <span>Profilim (@{{ request.user.username }})</span>
+            </a>
           {% endif %}
         </nav>
       </div>
 
       <div class="sr-sidebar-foot">
+        <button type="button" class="btn-full" data-theme-toggle>
+          <span data-theme-icon>☀️</span>
+          <span data-theme-label>Yorug' rejim</span>
+        </button>
         {% if request.user.is_authenticated %}
           <div class="sr-user-box">
             <strong>@{{ request.user.username }}</strong>
@@ -540,6 +595,9 @@
         <div class="sr-btn-group">
           <button type="button" onclick="history.back()">Orqaga</button>
           <button type="button" onclick="history.forward()">Oldinga</button>
+          <button type="button" data-theme-toggle title="Mavzuni almashtirish">
+            <span data-theme-icon>☀️</span>
+          </button>
         </div>
         <div class="sr-btn-group">
           <a class="btn" href="{% url 'feed:home' %}">Lenta</a>
@@ -551,18 +609,14 @@
         </div>
       </div>
 
-      <section class="lg-search-hero" aria-label="Foydalanuvchilarni qidirish">
+      <section class="lg-search-hero" aria-label="Foydalanuvchi va postlarni qidirish">
         <div class="lg-hero-head">
           <div>
-            <h1 class="lg-hero-title">Foydalanuvchilar qidiruvi</h1>
-            <p class="lg-hero-sub">Username, ism yoki bio bo'yicha tezkor qidiring</p>
+            <h1 class="lg-hero-title">Qidiruv</h1>
+            <p class="lg-hero-sub">Foydalanuvchilar (@username, ism, bio) va postlar bo'yicha qidiring</p>
           </div>
           <span class="lg-count-pill" id="search-count-pill">
-            {% if is_searching %}
-              {{ results|length }} ta natija
-            {% else %}
-              Tavsiya etilganlar: {{ results|length }}
-            {% endif %}
+            {{ users|length }} foydalanuvchi • {{ posts|length }} post
           </span>
         </div>
 
@@ -577,9 +631,9 @@
             id="page-search-input"
             class="lg-search-input"
             value="{{ query }}"
-            placeholder="Masalan: @ali yoki ism..."
+            placeholder="@username, ism yoki post matnini yozing..."
             autocomplete="off"
-            aria-label="Foydalanuvchi qidirish"
+            aria-label="Foydalanuvchi yoki post qidirish"
           >
           <button
             type="button"
@@ -589,120 +643,224 @@
           >✕</button>
           <button type="submit" class="lg-submit-btn">Qidirish</button>
         </form>
+
+        <div class="lg-tabs" role="tablist">
+          <button type="button" class="lg-tab {% if search_type == 'all' %}is-active{% endif %}" data-filter-tab="all">Barchasi</button>
+          <button type="button" class="lg-tab {% if search_type == 'users' %}is-active{% endif %}" data-filter-tab="users">Foydalanuvchilar</button>
+          <button type="button" class="lg-tab {% if search_type == 'posts' %}is-active{% endif %}" data-filter-tab="posts">Postlar</button>
+        </div>
       </section>
 
-      <section class="lg-results-grid" id="search-results-grid" aria-live="polite">
-        {% for item in results %}
-          <article class="lg-user-card">
-            <div class="lg-user-left">
-              <a href="{{ item.profile_url }}" style="text-decoration:none;flex-shrink:0;">
-                {% if item.avatar_url %}
-                  <img class="lg-avatar" src="{{ item.avatar_url }}" alt="{{ item.username }}">
-                {% else %}
-                  <span class="lg-avatar">{{ item.username|slice:":1"|upper }}</span>
-                {% endif %}
-              </a>
-              <div class="lg-user-meta">
-                <div class="lg-username-row">
-                  <a class="lg-username" href="{{ item.profile_url }}">@{{ item.username }}</a>
-                  {% if item.is_private %}
-                    <span class="lg-badge">Yopiq</span>
+      <div id="users-section">
+        <div class="lg-section-title">
+          <span>Foydalanuvchilar</span>
+          <span class="muted" id="users-count-label">{{ users|length }} ta</span>
+        </div>
+        <section class="lg-results-grid" id="search-users-grid" aria-live="polite">
+          {% for item in users %}
+            <article class="lg-user-card">
+              <div class="lg-user-left">
+                <a href="{{ item.profile_url }}" style="text-decoration:none;flex-shrink:0;">
+                  {% if item.avatar_url %}
+                    <img class="lg-avatar" src="{{ item.avatar_url }}" alt="{{ item.username }}">
+                  {% else %}
+                    <span class="lg-avatar">{{ item.username|slice:":1"|upper }}</span>
                   {% endif %}
-                  {% if item.follow_state == "following" %}
-                    <span class="lg-badge following">Obunachi</span>
-                  {% elif item.follow_state == "pending" %}
-                    <span class="lg-badge">So'rov yuborilgan</span>
-                  {% endif %}
-                </div>
-                {% if item.full_name or item.bio %}
-                  <div class="lg-bio">
-                    {% if item.full_name %}{{ item.full_name }}{% endif %}{% if item.full_name and item.bio %} • {% endif %}{% if item.bio %}{{ item.bio }}{% endif %}
+                </a>
+                <div class="lg-user-meta">
+                  <div class="lg-username-row">
+                    <a class="lg-username" href="{{ item.profile_url }}">@{{ item.username }}</a>
+                    {% if item.is_private %}<span class="lg-badge">Yopiq</span>{% endif %}
+                    {% if item.follow_state == "following" %}
+                      <span class="lg-badge following">Obunachi</span>
+                    {% elif item.follow_state == "pending" %}
+                      <span class="lg-badge">So'rov yuborilgan</span>
+                    {% endif %}
                   </div>
-                {% endif %}
-                <div class="lg-stats">{{ item.followers_count }} ta obunachi</div>
+                  {% if item.full_name or item.bio %}
+                    <div class="lg-bio">
+                      {% if item.full_name %}{{ item.full_name }}{% endif %}{% if item.full_name and item.bio %} • {% endif %}{% if item.bio %}{{ item.bio }}{% endif %}
+                    </div>
+                  {% endif %}
+                  <div class="lg-stats">{{ item.followers_count }} ta obunachi</div>
+                </div>
               </div>
+              <a class="lg-profile-btn" href="{{ item.profile_url }}">Profil</a>
+            </article>
+          {% empty %}
+            <div class="lg-empty">
+              <strong>Foydalanuvchi topilmadi</strong>
+              <span>Boshqa username yoki kalit so'z bilan urinib ko'ring.</span>
             </div>
-            <a class="lg-profile-btn" href="{{ item.profile_url }}">Profil</a>
-          </article>
-        {% empty %}
-          <div class="lg-empty">
-            <strong>Hech kim topilmadi</strong>
-            <span>Boshqa username yoki kalit so'z bilan urinib ko'ring.</span>
-          </div>
-        {% endfor %}
-      </section>
+          {% endfor %}
+        </section>
+      </div>
+
+      <div id="posts-section">
+        <div class="lg-section-title">
+          <span>Postlar</span>
+          <span class="muted" id="posts-count-label">{{ posts|length }} ta</span>
+        </div>
+        <section class="lg-posts-grid" id="search-posts-grid" aria-live="polite">
+          {% for p in posts %}
+            <a class="lg-post-card" href="{{ p.post_url }}">
+              <div class="lg-post-head">
+                <div class="lg-post-author">
+                  {% if p.author_avatar_url %}
+                    <img class="lg-post-avatar" src="{{ p.author_avatar_url }}" alt="{{ p.author_username }}">
+                  {% else %}
+                    <span class="lg-post-avatar">{{ p.author_username|slice:":1"|upper }}</span>
+                  {% endif %}
+                  <span>@{{ p.author_username }}</span>
+                </div>
+                <span class="muted" style="font-size:0.74rem;">{{ p.created_at }}</span>
+              </div>
+              {% if p.image_url %}
+                <img class="lg-post-media" src="{{ p.image_url }}" alt="Post rasmi" loading="lazy">
+              {% endif %}
+              {% if p.body %}
+                <div class="lg-post-body">{{ p.body }}</div>
+              {% endif %}
+              <div class="lg-post-foot">
+                <span>♥ {{ p.likes_count }} yoqdi • 💬 {{ p.comments_count }} izoh</span>
+                <span style="color:var(--sr-accent);font-weight:700;">Ko'rish →</span>
+              </div>
+            </a>
+          {% empty %}
+            <div class="lg-empty">
+              <strong>Post topilmadi</strong>
+              <span>So'rovga mos postlar hozircha yo'q.</span>
+            </div>
+          {% endfor %}
+        </section>
+      </div>
     </main>
   </div>
 
   <script>
+    // Theme Switcher
+    (() => {
+      const root = document.documentElement;
+      const syncButtons = () => {
+        const isLight = root.getAttribute("data-theme") === "light";
+        document.querySelectorAll("[data-theme-icon]").forEach((el) => { el.textContent = isLight ? "🌙" : "☀️"; });
+        document.querySelectorAll("[data-theme-label]").forEach((el) => { el.textContent = isLight ? "Qora rejim" : "Yorug' rejim"; });
+      };
+      syncButtons();
+      document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+          root.setAttribute("data-theme", next);
+          try { localStorage.setItem("sr-theme", next); } catch {}
+          syncButtons();
+        });
+      });
+    })();
+
+    // Filter Tabs + Live Search (Users + Posts)
     (() => {
       const form = document.getElementById("page-search-form");
       const input = document.getElementById("page-search-input");
       const clearBtn = document.getElementById("page-search-clear");
-      const grid = document.getElementById("search-results-grid");
+      const usersGrid = document.getElementById("search-users-grid");
+      const postsGrid = document.getElementById("search-posts-grid");
+      const usersSection = document.getElementById("users-section");
+      const postsSection = document.getElementById("posts-section");
       const countPill = document.getElementById("search-count-pill");
-      if (!form || !input || !grid) return;
+      const usersCountLabel = document.getElementById("users-count-label");
+      const postsCountLabel = document.getElementById("posts-count-label");
+      const tabs = document.querySelectorAll("[data-filter-tab]");
+      if (!form || !input || !usersGrid || !postsGrid) return;
 
+      let activeTab = "{{ search_type|default:'all'|escapejs }}";
       let timer = null;
       let controller = null;
 
-      function escapeHtml(str) {
+      function esc(str) {
         const div = document.createElement("div");
         div.textContent = str || "";
         return div.innerHTML;
       }
 
-      function renderResults(items, query) {
-        if (countPill) {
-          countPill.textContent = query.trim()
-            ? `${items.length} ta natija`
-            : `Tavsiya etilganlar: ${items.length}`;
-        }
+      function applyTabVisibility() {
+        tabs.forEach((t) => t.classList.toggle("is-active", t.getAttribute("data-filter-tab") === activeTab));
+        if (usersSection) usersSection.style.display = (activeTab === "posts") ? "none" : "";
+        if (postsSection) postsSection.style.display = (activeTab === "users") ? "none" : "";
+      }
+      applyTabVisibility();
 
+      tabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          activeTab = tab.getAttribute("data-filter-tab") || "all";
+          applyTabVisibility();
+        });
+      });
+
+      function renderUsers(items) {
+        if (usersCountLabel) usersCountLabel.textContent = `${items.length} ta`;
         if (!items.length) {
-          grid.innerHTML = `
-            <div class="lg-empty">
-              <strong>Hech kim topilmadi</strong>
-              <span>"${escapeHtml(query)}" bo'yicha foydalanuvchi topilmadi.</span>
-            </div>
-          `;
+          usersGrid.innerHTML = `<div class="lg-empty"><strong>Foydalanuvchi topilmadi</strong><span>Boshqa username yoki kalit so'z bilan urinib ko'ring.</span></div>`;
           return;
         }
-
-        grid.innerHTML = items.map((item) => {
-          const initial = escapeHtml((item.username || "?").slice(0, 1).toUpperCase());
+        usersGrid.innerHTML = items.map((item) => {
+          const initial = esc((item.username || "?").slice(0, 1).toUpperCase());
           const avatarHtml = item.avatar_url
-            ? `<img class="lg-avatar" src="${escapeHtml(item.avatar_url)}" alt="${escapeHtml(item.username)}">`
+            ? `<img class="lg-avatar" src="${esc(item.avatar_url)}" alt="${esc(item.username)}">`
             : `<span class="lg-avatar">${initial}</span>`;
-
           const privateBadge = item.is_private ? `<span class="lg-badge">Yopiq</span>` : "";
           const followBadge = item.follow_state === "following"
             ? `<span class="lg-badge following">Obunachi</span>`
-            : item.follow_state === "pending"
-              ? `<span class="lg-badge">So'rov yuborilgan</span>`
-              : "";
-
-          const bioParts = [item.full_name, item.bio].filter(Boolean).map(escapeHtml).join(" • ");
-          const bioHtml = bioParts ? `<div class="lg-bio">${bioParts}</div>` : "";
-
+            : item.follow_state === "pending" ? `<span class="lg-badge">So'rov yuborilgan</span>` : "";
+          const bioParts = [item.full_name, item.bio].filter(Boolean).map(esc).join(" • ");
           return `
             <article class="lg-user-card">
               <div class="lg-user-left">
-                <a href="${escapeHtml(item.profile_url)}" style="text-decoration:none;flex-shrink:0;">
-                  ${avatarHtml}
-                </a>
+                <a href="${escapeAttr(item.profile_url)}" style="text-decoration:none;flex-shrink:0;">${avatarHtml}</a>
                 <div class="lg-user-meta">
                   <div class="lg-username-row">
-                    <a class="lg-username" href="${escapeHtml(item.profile_url)}">@${escapeHtml(item.username)}</a>
-                    ${privateBadge}
-                    ${followBadge}
+                    <a class="lg-username" href="${escapeAttr(item.profile_url)}">@${esc(item.username)}</a>
+                    ${privateBadge}${followBadge}
                   </div>
-                  ${bioHtml}
+                  ${bioParts ? `<div class="lg-bio">${bioParts}</div>` : ""}
                   <div class="lg-stats">${Number(item.followers_count || 0)} ta obunachi</div>
                 </div>
               </div>
-              <a class="lg-profile-btn" href="${escapeHtml(item.profile_url)}">Profil</a>
+              <a class="lg-profile-btn" href="${escapeAttr(item.profile_url)}">Profil</a>
             </article>
+          `;
+        }).join("");
+      }
+
+      function escapeAttr(str) {
+        return esc(str);
+      }
+
+      function renderPosts(items) {
+        if (postsCountLabel) postsCountLabel.textContent = `${items.length} ta`;
+        if (!items.length) {
+          postsGrid.innerHTML = `<div class="lg-empty"><strong>Post topilmadi</strong><span>So'rovga mos postlar hozircha yo'q.</span></div>`;
+          return;
+        }
+        postsGrid.innerHTML = items.map((p) => {
+          const initial = esc((p.author_username || "?").slice(0, 1).toUpperCase());
+          const avatarHtml = p.author_avatar_url
+            ? `<img class="lg-post-avatar" src="${esc(p.author_avatar_url)}" alt="${esc(p.author_username)}">`
+            : `<span class="lg-post-avatar">${initial}</span>`;
+          const mediaHtml = p.image_url ? `<img class="lg-post-media" src="${esc(p.image_url)}" alt="Post rasmi" loading="lazy">` : "";
+          const bodyHtml = p.body ? `<div class="lg-post-body">${esc(p.body)}</div>` : "";
+          return `
+            <a class="lg-post-card" href="${esc(p.post_url)}">
+              <div class="lg-post-head">
+                <div class="lg-post-author">${avatarHtml}<span>@${esc(p.author_username)}</span></div>
+                <span class="muted" style="font-size:0.74rem;">${esc(p.created_at)}</span>
+              </div>
+              ${mediaHtml}
+              ${bodyHtml}
+              <div class="lg-post-foot">
+                <span>♥ ${Number(p.likes_count || 0)} yoqdi • 💬 ${Number(p.comments_count || 0)} izoh</span>
+                <span style="color:var(--sr-accent);font-weight:700;">Ko'rish →</span>
+              </div>
+            </a>
           `;
         }).join("");
       }
@@ -719,17 +877,18 @@
 
         try {
           const resp = await fetch(url.toString(), {
-            headers: {
-              "X-Requested-With": "XMLHttpRequest",
-              "Accept": "application/json",
-            },
+            headers: { "X-Requested-With": "XMLHttpRequest", "Accept": "application/json" },
             credentials: "same-origin",
             signal: controller.signal,
           });
           if (!resp.ok) return;
           const data = await resp.json();
           if (data && data.ok) {
-            renderResults(data.results || [], query);
+            const users = data.users || data.results || [];
+            const posts = data.posts || [];
+            if (countPill) countPill.textContent = `${users.length} foydalanuvchi • ${posts.length} post`;
+            renderUsers(users);
+            renderPosts(posts);
           }
         } catch (err) {
           if (err.name !== "AbortError") console.error(err);
