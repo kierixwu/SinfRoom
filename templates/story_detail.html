@@ -409,7 +409,7 @@
           id: {{ story.id }},
           video_url: "{% if story.video %}{{ story.video.url|escapejs }}{% endif %}",
           image_url: "{% if story.image %}{{ story.image.url|escapejs }}{% elif story.media %}{{ story.media.url|escapejs }}{% endif %}",
-          caption: "{{ story.caption|default:story.text|default:''|escapejs }}",
+          caption: "{{ story.caption|default:''|escapejs }}",
           time_label: "{{ story.created_at|timesince|escapejs }} oldin"
         }];
       }
