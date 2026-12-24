@@ -2,6 +2,8 @@ from datetime import timedelta
 import json
 
 from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator
+from django.db.models import Prefetch
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -9,8 +11,28 @@ from django.utils.timesince import timesince
 from django.views.decorators.http import require_POST
 
 from accounts.models import Follow, UserModel
+from feed.cache import get_or_build
 from feed.forms import CommentForm, PostForm, StoryForm
 from .models import Comment, Post, Story
+
+POSTS_PER_PAGE = 20
+
+
+def _feed_page(user, page):
+    comments = Comment.objects.select_related("author").defer("author__password")
+    posts_qs = (
+        Post.objects.filter(author_id__in=_allowed_author_ids(user))
+        .select_related("author")
+        .defer("author__password")  # parol xeshi keshga tushmasin
+        .prefetch_related(Prefetch("comments", queryset=comments))
+        .order_by("-created_at", "-id")
+    )
+    page_obj = Paginator(posts_qs, POSTS_PER_PAGE).get_page(page)
+    return {
+        "posts": list(page_obj.object_list),
+        "prev_page": page_obj.previous_page_number() if page_obj.has_previous() else None,
+        "next_page": page_obj.next_page_number() if page_obj.has_next() else None,
+    }
 
 
 def _is_ajax(request):
@@ -128,13 +150,6 @@ def feed_home_view(request):
         .prefetch_related("viewers")
         .order_by("author_id", "created_at", "id")
     )
-    posts_qs = (
-        Post.objects.filter(author_id__in=allowed_ids)
-        .select_related("author")
-        .prefetch_related("comments__author")
-    )
-    if hasattr(Post, "likes"):
-        posts_qs = posts_qs.prefetch_related("likes")
 
     if hasattr(Follow, "status"):
         following_ids = list(
@@ -151,12 +166,18 @@ def feed_home_view(request):
         .order_by("-date_joined")[:5]
     )
 
+    try:
+        page = max(1, int(request.GET.get("page", 1)))
+    except ValueError:
+        page = 1
+    feed = get_or_build(request.user.id, page, lambda: _feed_page(request.user, page))
+
     return render(
         request,
         "home.html",
         {
             "stories": stories,
-            "posts": posts_qs,
+            **feed,
             "post_form": post_form,
             "story_form": story_form,
             "comment_form": comment_form,

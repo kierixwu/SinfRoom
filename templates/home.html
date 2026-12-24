@@ -818,6 +818,13 @@
       {% empty %}
         <div class="card"><p class="muted">Hozircha ko'rinadigan postlar yo'q.</p></div>
       {% endfor %}
+
+      {% if prev_page or next_page %}
+        <nav class="actions" aria-label="Sahifalar">
+          {% if prev_page %}<a class="btn" href="?page={{ prev_page }}">← Yangiroq</a>{% endif %}
+          {% if next_page %}<a class="btn primary" href="?page={{ next_page }}">Eskiroq postlar →</a>{% endif %}
+        </nav>
+      {% endif %}
     </main>
   </div>
 
