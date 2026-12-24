@@ -137,7 +137,7 @@
     .sr-btn-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
     .btn, button {
-      padding: 9px 15px;
+      padding: 10px 16px;
       border-radius: 12px;
       border: 1px solid rgba(148, 163, 184, 0.35);
       background: linear-gradient(180deg, #1e293b, #0f172a);
@@ -149,7 +149,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
+      gap: 8px;
       flex-shrink: 0;
       transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
     }
@@ -335,19 +335,37 @@
     .file-pill {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 9px 13px;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
       border-radius: 12px;
-      border: 1px dashed rgba(56, 189, 248, 0.55);
-      background: rgba(15, 23, 42, 0.72);
-      color: #e2e8f0;
-      font-size: 0.86rem;
+      border: 1px dashed rgba(56, 189, 248, 0.65);
+      background: rgba(15, 23, 42, 0.78);
+      color: #f8fafc;
+      font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
       max-width: 100%;
+      transition: border-color 0.14s ease, background 0.14s ease;
     }
 
-    .file-name { color: var(--sr-muted); font-weight: 500; max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .file-pill:hover {
+      border-color: #38bdf8;
+      background: rgba(2, 132, 199, 0.14);
+    }
+
+    .file-pill--single {
+      width: 100%;
+    }
+
+    .file-name {
+      color: var(--sr-muted);
+      font-weight: 500;
+      max-width: 210px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
 
     .form-error {
       display: none;
@@ -389,13 +407,13 @@
       margin-bottom: 10px;
     }
 
-    /* Rasm va media: borderga moslashgan, cho'zilmaydigan */
     .post-media-frame {
       width: 100%;
       max-height: 440px;
       border-radius: 14px;
       margin: 10px 0;
       background: radial-gradient(circle at top, rgba(56, 189, 248, 0.08), transparent 65%), #090d16;
+      border: 1px solid rgba(51, 65, 85, 0.85);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -408,6 +426,19 @@
       max-height: 440px;
       height: auto;
       display: block;
+      object-fit: contain;
+    }
+
+    .post-media-frame.is-landscape { max-height: 430px; }
+    .post-media-frame.is-landscape .post-media { width: 100%; height: 100%; max-height: 430px; object-fit: cover; }
+
+    .post-media-frame.is-portrait { max-height: 78vh; padding: 6px; background: #090d16; }
+    .post-media-frame.is-portrait .post-media {
+      width: auto;
+      max-width: 100%;
+      max-height: calc(78vh - 12px);
+      height: auto;
+      border-radius: 10px;
       object-fit: contain;
     }
 
@@ -425,7 +456,6 @@
       margin-bottom: 6px;
     }
 
-    /* Player: borderlarsiz, ichki foni moslashgan */
     .sr-player {
       --fmt-accent: #38bdf8;
       --fmt-glow: rgba(56, 189, 248, 0.14);
@@ -544,12 +574,18 @@
       .suggest-item { flex: 0 0 132px; scroll-snap-align: start; }
       .sr-topbar { padding: 10px 12px; }
       .sr-btn-group { width: 100%; }
-      .sr-btn-group .btn, .sr-btn-group button { flex: 1 1 auto; font-size: 0.82rem; padding: 7px 10px; }
+      .sr-btn-group .btn, .sr-btn-group button { flex: 1 1 auto; font-size: 0.82rem; padding: 8px 10px; }
       .card { padding: 14px; }
+      .post-actions-row { flex-direction: column; align-items: stretch; }
+      .post-actions-row .primary { width: 100%; }
       .comment-form { flex-direction: column; }
       .comment-form button { width: 100%; }
       .post-head { flex-wrap: wrap; }
-      .post-media-frame, .post-media, .sr-video { max-height: 310px; }
+      .post-media-frame.is-landscape,
+      .post-media-frame.is-landscape .post-media,
+      .sr-video { max-height: 310px; }
+      .post-media-frame.is-portrait { max-height: 76vh; }
+      .post-media-frame.is-portrait .post-media { max-height: calc(76vh - 12px); }
     }
   </style>
 </head>
@@ -615,21 +651,23 @@
           {% regroup stories by author as grouped_stories %}
           {% for grp in grouped_stories %}
             {% with author=grp.grouper first_story=grp.list.0 count=grp.list|length %}
-              <a class="story-item" href="{% url 'feed:story_detail' first_story.id %}?author={{ author.username }}">
-                <div class="story-ring {% if request.user in first_story.viewers.all and count == 1 %}seen{% endif %}">
-                  <div class="story-inner">
-                    {% if author.avatar %}
-                      <img src="{{ author.avatar.url }}" alt="{{ author.username }}">
-                    {% else %}
-                      {{ author.username|slice:":1"|upper }}
+              {% if author.id == request.user.id or author.id in following_ids or author.username in following_usernames %}
+                <a class="story-item" href="{% url 'feed:story_detail' first_story.id %}?author={{ author.username }}">
+                  <div class="story-ring {% if request.user in first_story.viewers.all and count == 1 %}seen{% endif %}">
+                    <div class="story-inner">
+                      {% if author.avatar %}
+                        <img src="{{ author.avatar.url }}" alt="{{ author.username }}">
+                      {% else %}
+                        {{ author.username|slice:":1"|upper }}
+                      {% endif %}
+                    </div>
+                    {% if count > 1 %}
+                      <span class="story-count-badge">{{ count }}</span>
                     {% endif %}
                   </div>
-                  {% if count > 1 %}
-                    <span class="story-count-badge">{{ count }}</span>
-                  {% endif %}
-                </div>
-                <div>@{{ author.username }}</div>
-              </a>
+                  <div>{% if author.id == request.user.id %}Sizniki{% else %}@{{ author.username }}{% endif %}</div>
+                </a>
+              {% endif %}
             {% endwith %}
           {% empty %}
             <p class="muted">Hozircha faol storylar yo'q.</p>
@@ -654,7 +692,7 @@
                   {% endif %}
                 </a>
                 <a class="suggest-name" href="{% url 'accounts:profile' u.username %}">@{{ u.username }}</a>
-                <a class="btn primary btn-full" href="{% url 'accounts:profile' u.username %}" style="padding: 6px 10px; font-size: 0.8rem;">Profil</a>
+                <a class="btn primary btn-full" href="{% url 'accounts:profile' u.username %}" style="padding: 7px 10px; font-size: 0.8rem;">Profil</a>
               </div>
             {% endfor %}
           </div>
@@ -672,12 +710,12 @@
               <label class="file-pill">
                 <span>🖼 Rasm</span>
                 <span class="file-name" data-for="id_post_image">Tanlanmagan</span>
-                <input type="file" name="image" id="id_post_image" accept="image/*">
+                <input type="file" name="image" id="id_post_image" accept="image/*" style="display:none;">
               </label>
               <label class="file-pill">
                 <span>🎬 Video</span>
                 <span class="file-name" data-for="id_post_video">Tanlanmagan</span>
-                <input type="file" name="video" id="id_post_video" accept="video/mp4,video/webm,video/ogg,video/*">
+                <input type="file" name="video" id="id_post_video" accept="video/mp4,video/webm,video/ogg,video/*" style="display:none;">
               </label>
             </div>
             <div class="post-actions-row">
@@ -693,26 +731,23 @@
             {% csrf_token %}
             <input type="hidden" name="action" value="create_story">
 
-            <label class="story-upload-banner" for="id_story_image">
+            <label class="story-upload-banner" for="id_story_media">
               <div class="story-upload-thumb" id="story-upload-thumb">🎞️</div>
               <div style="min-width: 0; flex: 1;">
                 <div style="font-weight: 700; color: #f8fafc; font-size: 0.92rem;">Story joylash</div>
-                <div class="muted" id="story-media-label">Rasm yoki video tanlang (bo'sh qabul qilinmaydi)</div>
+                <div class="muted" id="story-media-label">Bitta rasm yoki video tanlang</div>
               </div>
-              <span class="btn" style="padding: 6px 10px; font-size: 0.78rem;">Tanlash</span>
+              <span class="btn" style="padding: 7px 12px; font-size: 0.8rem;">Tanlash</span>
             </label>
 
+            <input type="file" name="story_media" id="id_story_media" accept="image/*,video/mp4,video/webm,video/ogg,video/*" style="display:none;">
             <input type="file" name="image" id="id_story_image" accept="image/*" style="display:none;">
             <input type="file" name="video" id="id_story_video" accept="video/mp4,video/webm,video/ogg,video/*" style="display:none;">
 
             <div class="media-pickers">
-              <label class="file-pill" for="id_story_image">
-                <span>📸 Rasm</span>
-                <span class="file-name" data-for="id_story_image">Tanlanmagan</span>
-              </label>
-              <label class="file-pill" for="id_story_video">
-                <span>🎬 Video</span>
-                <span class="file-name" data-for="id_story_video">Tanlanmagan</span>
+              <label class="file-pill file-pill--single" for="id_story_media">
+                <span>🎞️ Story media (rasm yoki video)</span>
+                <span class="file-name" data-for="id_story_media">Tanlanmagan</span>
               </label>
             </div>
 
@@ -720,7 +755,7 @@
             <div class="form-error" id="story-form-error"></div>
 
             <div class="post-actions-row">
-              <span class="muted">24 soat faol turadi</span>
+              <span class="muted">Faqat 1 ta media · 24 soat</span>
               <button type="submit" class="primary">➕ Story qo'shish</button>
             </div>
           </form>
@@ -746,12 +781,12 @@
           {% if post.body %}<p class="post-body">{{ post.body }}</p>{% endif %}
 
           {% if post.image %}
-            <div class="post-media-frame">
-              <img class="post-media" src="{{ post.image.url }}" alt="Post rasmi" loading="lazy">
+            <div class="post-media-frame" data-media-frame>
+              <img class="post-media" src="{{ post.image.url }}" alt="Post rasmi">
             </div>
             <div class="post-meta-strip">
               <span>Rasm</span>
-              <span>Ramkaga moslashtirilgan</span>
+              <span data-media-ratio-label>Ramkaga moslashtirilgan</span>
             </div>
           {% endif %}
 
@@ -830,6 +865,7 @@
 
   <script>
     document.querySelectorAll('input[type="file"]').forEach((input) => {
+      if (input.id === "id_story_media") return;
       input.addEventListener("change", () => {
         const label = document.querySelector(`.file-name[data-for="${input.id}"]`);
         if (label) label.textContent = input.files && input.files.length ? input.files[0].name : "Tanlanmagan";
@@ -837,11 +873,27 @@
     });
 
     const storyForm = document.getElementById("create-story-form");
+    const storyMediaInput = document.getElementById("id_story_media");
     const storyImgInput = document.getElementById("id_story_image");
     const storyVidInput = document.getElementById("id_story_video");
     const storyThumb = document.getElementById("story-upload-thumb");
     const storyLabel = document.getElementById("story-media-label");
+    const storyMediaName = document.querySelector('.file-name[data-for="id_story_media"]');
     const storyErr = document.getElementById("story-form-error");
+    const storySubmitBtn = storyForm?.querySelector('button[type="submit"]');
+
+    function setStoryError(msg) {
+      if (!storyErr) return;
+      storyErr.textContent = msg;
+      storyErr.style.display = msg ? "block" : "none";
+    }
+
+    function syncFileInput(targetInput, file) {
+      if (!targetInput || typeof DataTransfer === "undefined") return;
+      const dt = new DataTransfer();
+      if (file) dt.items.add(file);
+      targetInput.files = dt.files;
+    }
 
     function renderStoryPreview(file, isVideo) {
       if (!storyThumb || !file) return;
@@ -849,51 +901,56 @@
       storyThumb.innerHTML = isVideo
         ? `<video src="${url}" muted playsinline></video>`
         : `<img src="${url}" alt="Preview">`;
-      if (storyLabel) storyLabel.textContent = file.name;
-      if (storyErr) { storyErr.style.display = "none"; storyErr.textContent = ""; }
+      if (storyLabel) storyLabel.textContent = `${isVideo ? "Video" : "Rasm"}: ${file.name}`;
+      if (storyMediaName) storyMediaName.textContent = file.name;
+      setStoryError("");
     }
 
-    storyImgInput?.addEventListener("change", () => {
-      const f = storyImgInput.files?.[0];
-      if (!f) return;
-      if (!f.type.startsWith("image/")) {
-        storyImgInput.value = "";
-        if (storyErr) { storyErr.textContent = "Faqat rasm fayl tanlang."; storyErr.style.display = "block"; }
-        return;
-      }
-      if (storyVidInput) {
-        storyVidInput.value = "";
-        const vl = document.querySelector('.file-name[data-for="id_story_video"]');
-        if (vl) vl.textContent = "Tanlanmagan";
-      }
-      renderStoryPreview(f, false);
-    });
+    storyMediaInput?.addEventListener("change", () => {
+      const files = storyMediaInput.files;
+      if (!files || !files.length) return;
 
-    storyVidInput?.addEventListener("change", () => {
-      const f = storyVidInput.files?.[0];
-      if (!f) return;
-      if (!f.type.startsWith("video/")) {
-        storyVidInput.value = "";
-        if (storyErr) { storyErr.textContent = "Faqat video fayl tanlang."; storyErr.style.display = "block"; }
+      if (files.length > 1) {
+        storyMediaInput.value = "";
+        syncFileInput(storyImgInput, null);
+        syncFileInput(storyVidInput, null);
+        setStoryError("Bir paytda faqat bitta story (rasm yoki video) tanlash mumkin.");
         return;
       }
-      if (storyImgInput) {
-        storyImgInput.value = "";
-        const il = document.querySelector('.file-name[data-for="id_story_image"]');
-        if (il) il.textContent = "Tanlanmagan";
+
+      const f = files[0];
+      const isImg = f.type.startsWith("image/");
+      const isVid = f.type.startsWith("video/");
+
+      if (!isImg && !isVid) {
+        storyMediaInput.value = "";
+        syncFileInput(storyImgInput, null);
+        syncFileInput(storyVidInput, null);
+        setStoryError("Faqat rasm yoki video fayl tanlang.");
+        return;
       }
-      renderStoryPreview(f, true);
+
+      if (isImg) {
+        syncFileInput(storyImgInput, f);
+        syncFileInput(storyVidInput, null);
+      } else {
+        syncFileInput(storyVidInput, f);
+        syncFileInput(storyImgInput, null);
+      }
+
+      renderStoryPreview(f, isVid);
     });
 
     storyForm?.addEventListener("submit", (e) => {
-      const hasImg = Boolean(storyImgInput?.files?.length);
-      const hasVid = Boolean(storyVidInput?.files?.length);
-      if (!hasImg && !hasVid) {
+      const hasMedia = Boolean(storyMediaInput?.files?.length);
+      if (!hasMedia) {
         e.preventDefault();
-        if (storyErr) {
-          storyErr.textContent = "Bo'sh story joylab bo'lmaydi: rasm yoki video tanlang.";
-          storyErr.style.display = "block";
-        }
+        setStoryError("Bo'sh story joylab bo'lmaydi: bitta rasm yoki video tanlang.");
+        return;
+      }
+      if (storySubmitBtn) {
+        storySubmitBtn.disabled = true;
+        storySubmitBtn.textContent = "⏳ Joylanmoqda...";
       }
     });
 
@@ -945,6 +1002,31 @@
         if (document.fullscreenElement) document.exitFullscreen?.();
         else player.requestFullscreen?.() || video.webkitEnterFullscreen?.();
       });
+    });
+
+    function applyMediaOrientation(img) {
+      const frame = img.closest("[data-media-frame]");
+      if (!frame || !img.naturalWidth || !img.naturalHeight) return;
+
+      const ratio = img.naturalHeight / img.naturalWidth;
+      const label = frame.parentElement?.querySelector("[data-media-ratio-label]");
+
+      frame.classList.remove("is-portrait", "is-landscape");
+      if (ratio >= 1.18) {
+        frame.classList.add("is-portrait");
+        if (label) label.textContent = "Vertikal format";
+      } else {
+        frame.classList.add("is-landscape");
+        if (label) label.textContent = "Gorizontal format";
+      }
+    }
+
+    document.querySelectorAll("img.post-media").forEach((img) => {
+      if (img.complete) {
+        applyMediaOrientation(img);
+      } else {
+        img.addEventListener("load", () => applyMediaOrientation(img), { once: true });
+      }
     });
 
     const currentUserHandle = "@{{ request.user.username|escapejs }}";
