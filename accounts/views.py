@@ -7,15 +7,17 @@ from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import NoReverseMatch, reverse
 from django.utils import timezone
+from django.contrib.auth import get_user_model
+from django.db.models import Q
 
-from feed.models import Story
 from .forms import RegisterForm
 from .models import Follow, UserModel
 
 try:
-    from feed.models import Post
+    from feed.models import Post, Story
 except Exception:
     Post = None
+    Story = None
 
 
 def register_view(request):
@@ -229,3 +231,74 @@ def follow_requests_view(request):
         .order_by("-id")
     )
     return render(request, "follow_requests.html", {"requests": requests_qs})
+
+
+User = get_user_model()
+
+try:
+    from posts.models import Post
+except ImportError:
+    Post = None
+
+
+@login_required
+def search_view(request):
+    query = (request.GET.get("q") or "").strip()
+    active_tab = request.GET.get("tab", "profiles")  # profiles | posts
+    if active_tab not in ("profiles", "posts"):
+        active_tab = "profiles"
+
+    profiles_data = []
+    posts_data = []
+
+    if query:
+        users_qs = UserModel.objects.filter(username__icontains=query).order_by("username")[:50]
+        for u in users_qs:
+            avatar_url = _media_url(u, "avatar")
+            if not avatar_url:
+                profile = getattr(u, "profile", None)
+                avatar_url = _media_url(profile, "avatar") if profile else ""
+
+            full_name = f"{getattr(u, 'first_name', '')} {getattr(u, 'last_name', '')}".strip()
+            profiles_data.append({
+                "id": u.id,
+                "username": u.username,
+                "full_name": full_name,
+                "is_private": bool(getattr(u, "is_private", False)),
+                "avatar_url": avatar_url,
+            })
+
+        if Post is not None:
+            field_names = {f.name for f in Post._meta.fields}
+            text_field = "body" if "body" in field_names else ("caption" if "caption" in field_names else None)
+
+            if text_field:
+                posts_qs = (
+                    Post.objects.filter(**{f"{text_field}__icontains": query})
+                    .order_by("-created_at")[:50]
+                )
+                for p in posts_qs:
+                    author = getattr(p, "author", None) or getattr(p, "user", None)
+                    author_username = getattr(author, "username", "user")
+
+                    posts_data.append({
+                        "id": p.id,
+                        "author_username": author_username,
+                        "body": getattr(p, text_field, "") or "",
+                        "image_url": _media_url(p, "image"),
+                        "video_url": _media_url(p, "video"),
+                        "created_at": getattr(p, "created_at", None),
+                    })
+
+    return render(
+        request,
+        "search.html",
+        {
+            "query": query,
+            "active_tab": active_tab,
+            "profiles": profiles_data,
+            "posts": posts_data,
+            "profiles_count": len(profiles_data),
+            "posts_count": len(posts_data),
+        },
+    )

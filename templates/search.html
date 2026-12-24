@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Qidiruv — SinfRoom</title>
+  <style>
+    :root {
+      --sr-bg: #0f172a;
+      --sr-panel: #1e293b;
+      --sr-panel-2: #111827;
+      --sr-sidebar: #0b1220;
+      --sr-border: #334155;
+      --sr-text: #e2e8f0;
+      --sr-muted: #94a3b8;
+      --sr-accent: #0284c7;
+      --sr-active-bg: rgba(56, 189, 248, 0.14);
+      --sr-active-border: #38bdf8;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--sr-bg);
+      color: var(--sr-text);
+      min-height: 100vh;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    .sr-shell {
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .sr-sidebar {
+      background: var(--sr-sidebar);
+      border-right: 1px solid var(--sr-border);
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 60;
+    }
+
+    .sr-brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 8px 14px;
+      border-bottom: 1px solid var(--sr-border);
+    }
+    .sr-brand-name { font-size: 1.15rem; font-weight: 800; color: #f8fafc; }
+    .sr-brand-tag {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--sr-active-bg);
+      color: #bae6fd;
+      border: 1px solid var(--sr-accent);
+    }
+
+    .sr-nav { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+    .sr-nav a {
+      padding: 10px 12px;
+      border-radius: 12px;
+      color: var(--sr-text);
+      font-weight: 600;
+      font-size: 0.93rem;
+      border: 1px solid transparent;
+    }
+    .sr-nav a:hover { background: var(--sr-panel); border-color: var(--sr-border); }
+    .sr-nav a.is-active {
+      background: var(--sr-active-bg);
+      border-color: var(--sr-active-border);
+      color: #f8fafc;
+    }
+
+    .sr-sidebar-foot {
+      border-top: 1px solid var(--sr-border);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sr-user-box {
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--sr-panel);
+      border: 1px solid var(--sr-border);
+      font-size: 0.85rem;
+      color: var(--sr-muted);
+    }
+    .sr-user-box strong { display: block; color: #f8fafc; }
+
+    .btn, button {
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: linear-gradient(180deg, #1e293b, #0f172a);
+      color: #f8fafc;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .btn.primary, button.primary {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      border-color: transparent;
+      color: #fff;
+    }
+    .btn-full { width: 100%; }
+
+    .sr-main {
+      padding: 20px 22px 64px;
+      max-width: 1060px;
+      width: 100%;
+      margin: 0 auto;
+      min-width: 0;
+    }
+
+    .search-box {
+      background: var(--sr-panel);
+      border: 1px solid var(--sr-border);
+      border-radius: 16px;
+      padding: 14px;
+      position: sticky;
+      top: 12px;
+      z-index: 20;
+      margin-bottom: 16px;
+    }
+    .search-form { display: flex; gap: 10px; align-items: center; }
+    .drawer-btn {
+      display: none;
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+    }
+    .drawer-close { display: none; }
+    .sr-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.65);
+      z-index: 50;
+    }
+    .sr-backdrop.is-open { display: block; }
+
+    .search-input {
+      flex: 1;
+      min-width: 0;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid #475569;
+      background: var(--sr-bg);
+      color: #f8fafc;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--sr-active-border); }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .tab-btn {
+      background: var(--sr-panel-2);
+      border-color: var(--sr-border);
+      color: var(--sr-muted);
+    }
+    .tab-btn.active {
+      background: var(--sr-active-bg);
+      border-color: var(--sr-active-border);
+      color: #f8fafc;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .desktop-only { display: block; }
+    .mobile-only { display: none; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .card {
+      background: var(--sr-panel);
+      border: 1px solid var(--sr-border);
+      border-radius: 16px;
+      padding: 14px;
+      overflow: hidden;
+    }
+    .profile-card { display: flex; align-items: center; gap: 12px; }
+    .avatar {
+      width: 48px; height: 48px; border-radius: 50%; object-fit: cover;
+      display: grid; place-items: center; font-weight: 800; color: #fff;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1); flex-shrink: 0;
+    }
+    .muted { color: var(--sr-muted); font-size: 0.84rem; }
+    .post-media {
+      width: 100%; max-height: 220px; object-fit: cover;
+      border-radius: 10px; margin-bottom: 10px; background: #090d16;
+    }
+    .empty {
+      background: var(--sr-panel); border: 1px dashed var(--sr-border);
+      border-radius: 16px; padding: 36px 16px; text-align: center; color: var(--sr-muted);
+    }
+
+    @media (max-width: 900px) {
+      .sr-shell { grid-template-columns: 1fr; }
+      .sr-sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 268px;
+        transform: translateX(-100%);
+        transition: transform 0.2s ease;
+      }
+      .sr-sidebar.is-open { transform: translateX(0); }
+      .drawer-btn { display: inline-flex; align-items: center; justify-content: center; }
+      .drawer-close { display: inline-flex; align-items: center; justify-content: center; padding: 4px 10px; }
+      .desktop-only { display: none; }
+      .mobile-only { display: flex; flex-direction: column; gap: 10px; }
+      .sr-main { padding: 12px 14px 72px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sr-backdrop" id="srBackdrop" onclick="toggleDrawer(false)"></div>
+
+  <div class="sr-shell">
+    <aside class="sr-sidebar" id="srSidebar">
+      <div>
+        <div class="sr-brand">
+          <span class="sr-brand-name">SinfRoom</span>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <span class="sr-brand-tag">LIVE</span>
+            <button type="button" class="drawer-close" onclick="toggleDrawer(false)">✕</button>
+          </div>
+        </div>
+        <nav class="sr-nav">
+          <a href="{% url 'feed:home' %}">Lenta</a>
+          <a class="is-active" href="{% url 'accounts:search' %}">Qidiruv</a>
+          <a href="{% url 'chat:room' %}">Chatlar</a>
+          <a href="{% url 'games:lobby' %}">O'yin xonalari</a>
+          {% if request.user.is_private %}
+            <a href="{% url 'accounts:follow_requests' %}">Obuna so'rovlari</a>
+          {% endif %}
+          {% if request.user.is_authenticated and request.user.username %}
+            <a href="{% url 'accounts:profile' request.user.username %}">Profilim (@{{ request.user.username }})</a>
+          {% endif %}
+        </nav>
+      </div>
+
+      <div class="sr-sidebar-foot">
+        {% if request.user.is_authenticated %}
+          <div class="sr-user-box">
+            <strong>@{{ request.user.username }}</strong>
+            <span>Faol sessiya</span>
+          </div>
+          <form method="post" action="{% url 'accounts:logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn-full">Chiqish</button>
+          </form>
+        {% else %}
+          <a class="btn primary btn-full" href="{% url 'accounts:login' %}">Kirish</a>
+        {% endif %}
+      </div>
+    </aside>
+
+    <main class="sr-main">
+      <div class="search-box">
+        <form class="search-form" method="get" action="{% url 'accounts:search' %}">
+          <button type="button" class="drawer-btn" aria-label="Menyu" onclick="toggleDrawer(true)">☰</button>
+          <input
+            type="text"
+            name="q"
+            class="search-input"
+            value="{{ query }}"
+            placeholder="Username (Profiles) yoki post matni (Posts)..."
+            autocomplete="off"
+          >
+          <input type="hidden" name="tab" id="tabInput" value="{{ active_tab }}">
+          <button type="submit" class="primary">Qidirish</button>
+        </form>
+
+        <div class="tabs">
+          <button type="button" id="btn-profiles" class="tab-btn {% if active_tab == 'profiles' %}active{% endif %}" onclick="switchTab('profiles')">
+            Profiles ({{ profiles_count }})
+          </button>
+          <button type="button" id="btn-posts" class="tab-btn {% if active_tab == 'posts' %}active{% endif %}" onclick="switchTab('posts')">
+            Posts ({{ posts_count }})
+          </button>
+        </div>
+      </div>
+
+      <section id="panel-profiles" class="tab-panel {% if active_tab == 'profiles' %}active{% endif %}">
+        {% if not query %}
+          <div class="empty">Qidirish uchun yuqoriga username yozing.</div>
+        {% elif not profiles %}
+          <div class="empty">“{{ query }}” bo‘yicha profil topilmadi.</div>
+        {% else %}
+          <div class="desktop-only">
+            <div class="grid-3">
+              {% for u in profiles %}
+                <a class="card profile-card" href="{% url 'accounts:profile' u.username %}">
+                  {% if u.avatar_url %}
+                    <img class="avatar" src="{{ u.avatar_url }}" alt="{{ u.username }}">
+                  {% else %}
+                    <div class="avatar">{{ u.username|slice:":1"|upper }}</div>
+                  {% endif %}
+                  <div>
+                    <div style="font-weight:700;">@{{ u.username }}</div>
+                    <div class="muted">{{ u.full_name|default:"SinfRoom foydalanuvchisi" }}</div>
+                  </div>
+                </a>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="mobile-only">
+            {% for u in profiles %}
+              <a class="card profile-card" style="justify-content:space-between;" href="{% url 'accounts:profile' u.username %}">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  {% if u.avatar_url %}
+                    <img class="avatar" style="width:40px;height:40px;" src="{{ u.avatar_url }}" alt="{{ u.username }}">
+                  {% else %}
+                    <div class="avatar" style="width:40px;height:40px;">{{ u.username|slice:":1"|upper }}</div>
+                  {% endif %}
+                  <div>
+                    <div style="font-weight:700;">@{{ u.username }}</div>
+                    <div class="muted">{% if u.is_private %}Private{% else %}Public{% endif %}</div>
+                  </div>
+                </div>
+                <span style="color:#38bdf8;font-weight:700;">&rarr;</span>
+              </a>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </section>
+
+      <section id="panel-posts" class="tab-panel {% if active_tab == 'posts' %}active{% endif %}">
+        {% if not query %}
+          <div class="empty">Qidirish uchun yuqoriga post matnini yozing.</div>
+        {% elif not posts %}
+          <div class="empty">“{{ query }}” bo‘yicha post topilmadi.</div>
+        {% else %}
+          <div class="desktop-only">
+            <div class="grid-3">
+              {% for p in posts %}
+                <article class="card">
+                  {% if p.image_url %}
+                    <img class="post-media" src="{{ p.image_url }}" alt="Post">
+                  {% elif p.video_url %}
+                    <video class="post-media" src="{{ p.video_url }}" controls></video>
+                  {% endif %}
+                  <a href="{% url 'accounts:profile' p.author_username %}" style="color:#38bdf8;font-weight:700;">@{{ p.author_username }}</a>
+                  <p style="margin:8px 0;">{{ p.body }}</p>
+                  {% if p.created_at %}<div class="muted">{{ p.created_at|date:"d.m.Y H:i" }}</div>{% endif %}
+                </article>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="mobile-only">
+            {% for p in posts %}
+              <article class="card">
+                <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+                  <a href="{% url 'accounts:profile' p.author_username %}" style="color:#38bdf8;font-weight:700;">@{{ p.author_username }}</a>
+                  {% if p.created_at %}<span class="muted">{{ p.created_at|date:"d.m.Y" }}</span>{% endif %}
+                </div>
+                {% if p.image_url %}
+                  <img class="post-media" src="{{ p.image_url }}" alt="Post">
+                {% elif p.video_url %}
+                  <video class="post-media" src="{{ p.video_url }}" controls></video>
+                {% endif %}
+                <p>{{ p.body }}</p>
+              </article>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </section>
+    </main>
+  </div>
+
+  {% include "partials/mobile.html" %}
+
+  <script>
+    function toggleDrawer(open) {
+      document.getElementById("srSidebar").classList.toggle("is-open", open);
+      document.getElementById("srBackdrop").classList.toggle("is-open", open);
+    }
+
+    function switchTab(tab) {
+      document.getElementById("tabInput").value = tab;
+      document.getElementById("btn-profiles").classList.toggle("active", tab === "profiles");
+      document.getElementById("btn-posts").classList.toggle("active", tab === "posts");
+      document.getElementById("panel-profiles").classList.toggle("active", tab === "profiles");
+      document.getElementById("panel-posts").classList.toggle("active", tab === "posts");
+      const url = new URL(window.location.href);
+      url.searchParams.set("tab", tab);
+      window.history.replaceState({}, "", url);
+    }
+  </script>
+</body>
+</html>

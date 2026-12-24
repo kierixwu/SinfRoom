@@ -643,8 +643,9 @@
           <span class="sr-brand-tag">LIVE</span>
         </div>
         <nav class="sr-nav">
-          <a href="{% url 'feed:home' %}">Lenta</a>
-          <a class="is-active" href="{% url 'chat:room' %}">Chatlar</a>
+          <a class="is-active" href="{% url 'feed:home' %}">Lenta</a>
+          <a href="{% url 'chat:room' %}">Chatlar</a>
+          <a href="{% url 'accounts:search' %}">Qidiruv</a>
           <a href="{% url 'games:lobby' %}">O'yin xonalari</a>
           {% if request.user.is_private %}
           <a href="{% url 'accounts:follow_requests' %}">Obuna so'rovlari</a>
