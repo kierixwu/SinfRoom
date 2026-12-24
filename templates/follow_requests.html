@@ -264,6 +264,22 @@
       .actions form, .btn-accept, .btn-reject { flex: 1 1 auto; width: 100%; }
     }
   </style>
+  {% include "partials/theme_init.html" %}
+  <style>
+    :root, [data-theme="dark"], [data-theme="light"] {
+      --bg: var(--sr-bg);
+      --panel: var(--sr-panel);
+      --panel-2: var(--sr-panel-2);
+      --border: var(--sr-border);
+      --text: var(--sr-text);
+      --muted: var(--sr-muted);
+      --accent: var(--sr-accent);
+      --accent-hover: var(--sr-accent-hover);
+    }
+    .sidebar, .backdrop { display: none !important; }
+    .app-layout { display: block !important; }
+    main, .main, .content { padding-bottom: 108px !important; }
+  </style>
 </head>
 <body>
   <div class="app-layout">
@@ -379,5 +395,6 @@
       backdrop?.addEventListener("click", () => setSidebar(false));
     })();
   </script>
+  {% include "partials/dock.html" %}
 </body>
 </html>

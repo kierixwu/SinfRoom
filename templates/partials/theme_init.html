@@ -1,0 +1,95 @@
+<script>
+  (() => {
+    try {
+      const saved = localStorage.getItem("sr-theme");
+      const theme = (saved === "light" || saved === "dark") ? saved : "dark";
+      document.documentElement.setAttribute("data-theme", theme);
+    } catch {
+      document.documentElement.setAttribute("data-theme", "dark");
+    }
+  })();
+</script>
+<style>
+  :root,
+  [data-theme="dark"] {
+    --sr-bg: #000000;
+    --sr-sidebar: #000000;
+    --sr-panel: #0a0a0a;
+    --sr-panel-2: #121212;
+    --sr-elevated: #161616;
+    --sr-border: rgba(255, 255, 255, 0.12);
+    --sr-border-strong: rgba(255, 255, 255, 0.22);
+    --sr-text: #fafafa;
+    --sr-muted: #a8a8a8;
+    --sr-accent: #0095f6;
+    --sr-accent-hover: #1877f2;
+    --sr-active-bg: rgba(255, 255, 255, 0.09);
+    --sr-active-border: rgba(255, 255, 255, 0.24);
+    --sr-hover: rgba(255, 255, 255, 0.06);
+    --sr-input-bg: #121212;
+    --sr-glass-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.03) 100%);
+    --sr-glass-hero: linear-gradient(135deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.03) 55%, rgba(0, 149, 246, 0.08) 100%);
+    --sr-glass-card: linear-gradient(135deg, rgba(255, 255, 255, 0.07) 0%, rgba(14, 14, 14, 0.85) 100%);
+    --sr-glass-drop: linear-gradient(145deg, rgba(18, 18, 18, 0.90) 0%, rgba(6, 6, 6, 0.94) 100%);
+    --sr-glass-border: rgba(255, 255, 255, 0.17);
+    --sr-glass-highlight: rgba(255, 255, 255, 0.28);
+    --sr-shadow: 0 18px 44px rgba(0, 0, 0, 0.72);
+    --sr-story-inner: #000000;
+    --sr-like: #ff3040;
+    --fmt-accent: linear-gradient(135deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+    color-scheme: dark;
+  }
+
+  [data-theme="light"] {
+    --sr-bg: #f6f7f9;
+    --sr-sidebar: #ffffff;
+    --sr-panel: #ffffff;
+    --sr-panel-2: #f1f3f5;
+    --sr-elevated: #ffffff;
+    --sr-border: rgba(15, 23, 42, 0.09);
+    --sr-border-strong: rgba(15, 23, 42, 0.16);
+    --sr-text: #111827;
+    --sr-muted: #6b7280;
+    --sr-accent: #0095f6;
+    --sr-accent-hover: #0081d6;
+    --sr-active-bg: rgba(0, 149, 246, 0.10);
+    --sr-active-border: rgba(0, 149, 246, 0.35);
+    --sr-hover: rgba(15, 23, 42, 0.045);
+    --sr-input-bg: #f3f4f6;
+    --sr-glass-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.80) 0%, rgba(255, 255, 255, 0.58) 100%);
+    --sr-glass-hero: linear-gradient(135deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.64) 100%);
+    --sr-glass-card: linear-gradient(135deg, rgba(255, 255, 255, 0.92) 0%, rgba(248, 250, 252, 0.88) 100%);
+    --sr-glass-drop: linear-gradient(145deg, rgba(255, 255, 255, 0.92) 0%, rgba(248, 250, 252, 0.96) 100%);
+    --sr-glass-border: rgba(255, 255, 255, 0.90);
+    --sr-glass-highlight: rgba(255, 255, 255, 0.98);
+    --sr-shadow: 0 14px 36px rgba(15, 23, 42, 0.09);
+    --sr-story-inner: #ffffff;
+    --sr-like: #ff3040;
+    --fmt-accent: linear-gradient(135deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+    color-scheme: light;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* Clean custom scrollbars */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--sr-border-strong) transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+  }
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  *::-webkit-scrollbar-thumb {
+    background: var(--sr-border-strong);
+    border-radius: 999px;
+  }
+  *::-webkit-scrollbar-thumb:hover {
+    background: var(--sr-muted);
+  }
+</style>

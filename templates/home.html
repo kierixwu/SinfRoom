@@ -4,16 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Lenta — SinfRoom</title>
-  <script>
-    (() => {
-      try {
-        const saved = localStorage.getItem("sr-theme");
-        if (saved === "light" || saved === "dark") {
-          document.documentElement.setAttribute("data-theme", saved);
-        }
-      } catch {}
-    })();
-  </script>
+  {% include "partials/theme_init.html" %}
   <style>
     :root,
     [data-theme="dark"] {
@@ -1016,6 +1007,101 @@
       .comment-form button { width: 100%; }
       .post-media-frame, .post-media, .sr-video { max-height: 360px; }
     }
+
+    /* Segmented Composer Tabs */
+    .ig-composer-card { padding: 14px 16px; }
+    .ig-composer-tabs {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--sr-panel-2);
+      border: 1px solid var(--sr-border);
+      margin-bottom: 12px;
+    }
+    .ig-composer-tab {
+      padding: 6px 16px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--sr-muted);
+      font-size: 0.84rem;
+      font-weight: 700;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+    .ig-composer-tab.is-active {
+      background: var(--sr-accent);
+      color: #ffffff;
+    }
+    .ig-composer-pane { display: none; }
+    .ig-composer-pane.is-active { display: block; animation: igFadeUp 0.22s ease both; }
+
+    /* Double-tap heart burst + clickable lightbox media */
+    .post-media-frame { position: relative; cursor: zoom-in; user-select: none; }
+    .ig-heart-burst {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .ig-heart-burst svg {
+      width: 92px;
+      height: 92px;
+      fill: #ffffff;
+      filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.5));
+      animation: igHeartPop 0.72s cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
+    }
+    @keyframes igHeartPop {
+      0% { opacity: 0; transform: scale(0.35); }
+      35% { opacity: 1; transform: scale(1.16); }
+      65% { opacity: 1; transform: scale(0.96); }
+      100% { opacity: 0; transform: scale(1.25); }
+    }
+
+    @keyframes igFadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .ig-post-card { animation: igFadeUp 0.32s ease both; }
+
+    /* Image Lightbox Modal */
+    .sr-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 110;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(0, 0, 0, 0.86);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+    }
+    .sr-lightbox.is-open { display: flex; }
+    .sr-lightbox img {
+      max-width: min(94vw, 1100px);
+      max-height: 88vh;
+      border-radius: 16px;
+      object-fit: contain;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    }
+    .sr-lightbox-close {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+      font-size: 1.05rem;
+    }
+
+    .story-upload-thumb img { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; display: block; }
   </style>
 </head>
 <body>
@@ -1125,9 +1211,13 @@
         </section>
       {% endif %}
 
-      <div class="grid-2">
-        <div class="card">
-          <h3 style="margin-bottom: 8px;">Yangi Post</h3>
+      <section class="card ig-composer-card" aria-label="Yangi post yoki story yaratish">
+        <div class="ig-composer-tabs" role="tablist">
+          <button type="button" class="ig-composer-tab is-active" data-composer-tab="post">✍️ Yangi Post</button>
+          <button type="button" class="ig-composer-tab" data-composer-tab="story">🎞 Yangi Story</button>
+        </div>
+
+        <div class="ig-composer-pane is-active" data-composer-pane="post">
           <form method="post" enctype="multipart/form-data">
             {% csrf_token %}
             <input type="hidden" name="action" value="create_post">
@@ -1151,8 +1241,7 @@
           </form>
         </div>
 
-        <div class="card">
-          <h3 style="margin-bottom: 8px;">Yangi Story</h3>
+        <div class="ig-composer-pane" data-composer-pane="story">
           <form method="post" enctype="multipart/form-data" id="create-story-form" novalidate>
             {% csrf_token %}
             <input type="hidden" name="action" value="create_story">
@@ -1189,7 +1278,7 @@
             </div>
           </form>
         </div>
-      </div>
+      </section>
 
       <div class="ig-feed-stream">
         {% for post in posts %}
@@ -1502,8 +1591,11 @@
         try {
           await navigator.clipboard.writeText(url);
           btn.style.color = "var(--sr-accent)";
+          window.srToast?.("Havola nusxalandi!", "success");
           setTimeout(() => { btn.style.color = ""; }, 1200);
-        } catch {}
+        } catch {
+          window.srToast?.("Havolani nusxalab bo'lmadi.", "error");
+        }
       });
     });
 
@@ -1552,6 +1644,7 @@
               bodyEl.style.display = "none";
             }
             box?.classList.remove("is-open");
+            window.srToast?.("Post yangilandi!", "success");
           }
         } catch (err) {
           console.error(err);
@@ -1731,81 +1824,81 @@
       });
 
       document.addEventListener("click", (e) => { if (!wrap.contains(e.target)) closeDropdown(); });
-      document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeDropdown(); });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeDropdown();
+        if (e.key === "/" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) {
+          e.preventDefault();
+          input.focus();
+        }
+      });
     })();
 
-    // Floating Liquid Glass Dock Pill Animation
-    (() => {
-      const dock = document.getElementById("lg-dock");
-      const pill = document.getElementById("lg-dock-pill");
-      if (!dock || !pill) return;
-
-      const items = Array.from(dock.querySelectorAll(".lg-dock-item"));
-      const activeItem = dock.querySelector(".lg-dock-item.is-active") || items[0];
-
-      function movePill(target, animate = true) {
-        if (!target) return;
-        const dockRect = dock.getBoundingClientRect();
-        const itemRect = target.getBoundingClientRect();
-        const offsetX = itemRect.left - dockRect.left;
-        if (!animate) pill.style.transition = "none";
-        pill.style.width = `${itemRect.width}px`;
-        pill.style.transform = `translateX(${offsetX}px)`;
-        if (!animate) {
-          pill.offsetHeight;
-          pill.style.transition = "";
-        }
-      }
-
-      movePill(activeItem, false);
-      window.addEventListener("resize", () => movePill(dock.querySelector(".lg-dock-item.is-active") || activeItem, false));
-
-      items.forEach((item) => {
-        item.addEventListener("mouseenter", () => movePill(item, true));
-        item.addEventListener("focus", () => movePill(item, true));
-        item.addEventListener("click", () => {
-          items.forEach((el) => el.classList.remove("is-active"));
-          item.classList.add("is-active");
-          movePill(item, true);
+    // Segmented Composer Tabs (Post / Story)
+    document.querySelectorAll("[data-composer-tab]").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const name = tab.getAttribute("data-composer-tab");
+        document.querySelectorAll("[data-composer-tab]").forEach((t) => t.classList.toggle("is-active", t === tab));
+        document.querySelectorAll("[data-composer-pane]").forEach((p) => {
+          p.classList.toggle("is-active", p.getAttribute("data-composer-pane") === name);
         });
       });
+    });
 
-      dock.addEventListener("mouseleave", () => {
-        movePill(dock.querySelector(".lg-dock-item.is-active") || activeItem, true);
+    // Real Story Image Thumbnail Preview
+    storyImgInput?.addEventListener("change", () => {
+      const f = storyImgInput.files?.[0];
+      if (f && storyThumb) {
+        const url = URL.createObjectURL(f);
+        storyThumb.innerHTML = `<img src="${url}" alt="Preview">`;
+      }
+    });
+
+    // Double-tap Image to Like with Floating Heart Burst + Click Lightbox
+    const lightbox = document.getElementById("sr-lightbox");
+    const lightboxImg = document.getElementById("sr-lightbox-img");
+    const lightboxClose = document.getElementById("sr-lightbox-close");
+    function closeLightbox() { lightbox?.classList.remove("is-open"); }
+    lightboxClose?.addEventListener("click", closeLightbox);
+    lightbox?.addEventListener("click", (e) => { if (e.target === lightbox) closeLightbox(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeLightbox(); });
+
+    document.querySelectorAll(".post-media-frame").forEach((frame) => {
+      const img = frame.querySelector(".post-media");
+      const card = frame.closest("article.ig-post-card");
+      const likeBtn = card?.querySelector("[data-like-btn]");
+      let lastTap = 0;
+
+      frame.addEventListener("click", (e) => {
+        const now = Date.now();
+        if (now - lastTap < 280) {
+          // Double tap -> heart burst + like if not liked yet
+          const burst = document.createElement("div");
+          burst.className = "ig-heart-burst";
+          burst.innerHTML = `<svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>`;
+          frame.appendChild(burst);
+          setTimeout(() => burst.remove(), 750);
+          if (likeBtn && !likeBtn.classList.contains("is-liked")) likeBtn.click();
+          lastTap = 0;
+          return;
+        }
+        lastTap = now;
+        setTimeout(() => {
+          if (lastTap !== 0 && img && lightbox && lightboxImg) {
+            lightboxImg.src = img.src;
+            lightbox.classList.add("is-open");
+            lastTap = 0;
+          }
+        }, 290);
       });
-    })();
+    });
   </script>
 
-  <nav class="lg-dock-wrap" aria-label="Asosiy navigatsiya">
-    <div class="lg-dock" id="lg-dock">
-      <div class="lg-dock-pill" id="lg-dock-pill" aria-hidden="true"></div>
-      <a class="lg-dock-item is-active" href="{% url 'feed:home' %}" title="Lenta" aria-label="Lenta">
-        <svg class="lg-dock-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12.71 2.29a1 1 0 0 0-1.42 0l-9 9a1 1 0 0 0 0 1.42A1 1 0 0 0 3 13h1v7a2 2 0 0 0 2 2h4a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h0a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h4a2 2 0 0 0 2-2v-7h1a1 1 0 0 0 .71-1.71Z"></path></svg>
-      </a>
-      <a class="lg-dock-item" href="{% url 'games:lobby' %}" title="O'yin xonalari" aria-label="O'yin xonalari">
-        <svg class="lg-dock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="5"></rect><polygon points="10 8 16 12 10 16 10 8"></polygon></svg>
-      </a>
-      <a class="lg-dock-item" href="{% url 'chat:room' %}" title="Chatlar" aria-label="Chatlar">
-        <svg class="lg-dock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
-      </a>
-      <a class="lg-dock-item" href="{% url 'accounts:search' %}" title="Qidiruv" aria-label="Qidiruv">
-        <svg class="lg-dock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
-      </a>
-      {% if request.user.is_authenticated and request.user.username %}
-        <a class="lg-dock-item" href="{% url 'accounts:profile' request.user.username %}" title="Profil (@{{ request.user.username }})" aria-label="Profil">
-          {% if request.user.avatar %}
-            <img class="lg-dock-avatar" src="{{ request.user.avatar.url }}" alt="{{ request.user.username }}">
-          {% else %}
-            <span class="lg-dock-avatar">{{ request.user.username|slice:":1"|upper }}</span>
-          {% endif %}
-        </a>
-      {% else %}
-        <a class="lg-dock-item" href="{% url 'accounts:login' %}" title="Kirish" aria-label="Kirish">
-          <svg class="lg-dock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-        </a>
-      {% endif %}
-    </div>
-  </nav>
+  <div class="sr-lightbox" id="sr-lightbox" role="dialog" aria-modal="true" aria-label="Rasm ko'rish">
+    <button type="button" class="sr-lightbox-close" id="sr-lightbox-close" aria-label="Yopish">✕</button>
+    <img id="sr-lightbox-img" src="" alt="Post rasmi">
+  </div>
+
+  {% include "partials/dock.html" %}
   {% include "partials/mobile.html" %}
 </body>
 </html>

@@ -1,94 +1,148 @@
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="uz" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ro'yxatdan o'tish — SinfRoom</title>
+  {% include "partials/theme_init.html" %}
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #0f172a;
-      color: #e2e8f0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(520px 320px at 80% 15%, rgba(0, 149, 246, 0.14), transparent 70%),
+        radial-gradient(480px 300px at 20% 85%, rgba(220, 39, 67, 0.12), transparent 70%),
+        var(--sr-bg);
+      color: var(--sr-text);
       min-height: 100vh;
       min-height: 100dvh;
       display: grid;
       place-items: center;
       padding: 20px;
+      transition: background-color 0.22s ease, color 0.22s ease;
+    }
+    .theme-corner {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--sr-glass-border);
+      background: var(--sr-glass-bg);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      color: var(--sr-text);
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
     }
     .card {
       width: 100%;
       max-width: 440px;
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 16px;
-      padding: 28px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+      background: var(--sr-glass-card);
+      backdrop-filter: blur(30px) saturate(190%);
+      -webkit-backdrop-filter: blur(30px) saturate(190%);
+      border: 1px solid var(--sr-glass-border);
+      border-radius: 26px;
+      padding: 30px 26px;
+      box-shadow: inset 0 1px 1px var(--sr-glass-highlight), var(--sr-shadow);
+      animation: cardEnter 0.42s cubic-bezier(0.22, 1.25, 0.36, 1) both;
     }
-    h1 { font-size: 1.5rem; margin-bottom: 6px; }
-    .subtitle { color: #94a3b8; font-size: 0.9rem; margin-bottom: 20px; }
-    .field { margin-bottom: 14px; }
-    label { display: block; font-size: 0.88rem; color: #cbd5e1; margin-bottom: 6px; }
+    @keyframes cardEnter {
+      from { opacity: 0; transform: translateY(16px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .brand-top {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .brand-name { font-size: 1.55rem; font-weight: 800; letter-spacing: -0.04em; color: var(--sr-text); }
+    .brand-tag {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--fmt-accent);
+      color: #ffffff;
+    }
+    h1 { font-size: 1.28rem; text-align: center; margin-bottom: 4px; }
+    .subtitle { color: var(--sr-muted); font-size: 0.88rem; text-align: center; margin-bottom: 20px; }
+    .field { margin-bottom: 13px; }
+    label { display: block; font-size: 0.84rem; font-weight: 600; color: var(--sr-muted); margin-bottom: 6px; }
     input[type="text"],
     input[type="email"],
     input[type="password"] {
       width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid #475569;
-      background: #0f172a;
-      color: #f8fafc;
-      font-size: 0.95rem;
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--sr-border-strong);
+      background: var(--sr-input-bg);
+      color: var(--sr-text);
+      font-size: 0.94rem;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
     }
     input:focus {
       outline: none;
-      border-color: #38bdf8;
+      border-color: var(--sr-accent);
+      box-shadow: 0 0 0 3px rgba(0, 149, 246, 0.16);
     }
     .checkbox-row {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
       margin: 14px 0 18px;
-      font-size: 0.9rem;
-      color: #cbd5e1;
+      font-size: 0.88rem;
+      color: var(--sr-text);
     }
     .helptext, .errorlist {
       list-style: none;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       margin-top: 5px;
       overflow-wrap: anywhere;
     }
-    .helptext { color: #94a3b8; }
-    .errorlist { color: #f87171; }
-    button {
+    .helptext { color: var(--sr-muted); }
+    .errorlist { color: #ff6b78; }
+    button[type="submit"] {
       width: 100%;
-      padding: 11px;
+      padding: 12px;
       border: none;
-      border-radius: 10px;
-      background: #0284c7;
-      color: #fff;
-      font-size: 1rem;
-      font-weight: 600;
+      border-radius: 999px;
+      background: var(--sr-accent);
+      color: #ffffff;
+      font-size: 0.96rem;
+      font-weight: 700;
       cursor: pointer;
+      transition: background 0.15s ease, transform 0.12s ease;
     }
-    button:hover { background: #0369a1; }
+    button[type="submit"]:hover { background: var(--sr-accent-hover); }
+    button[type="submit"]:active { transform: scale(0.98); }
     .footer-link {
-      margin-top: 16px;
+      margin-top: 18px;
       text-align: center;
-      font-size: 0.9rem;
-      color: #94a3b8;
+      font-size: 0.88rem;
+      color: var(--sr-muted);
     }
-    a { color: #38bdf8; text-decoration: none; }
+    a { color: var(--sr-accent); font-weight: 700; text-decoration: none; }
     a:hover { text-decoration: underline; }
     @media (max-width: 480px) {
       body { padding: 14px; }
-      .card { padding: 20px 16px; }
-      h1 { font-size: 1.3rem; }
+      .card { padding: 24px 18px; border-radius: 22px; }
     }
   </style>
 </head>
 <body>
+  <button type="button" class="theme-corner" data-theme-toggle title="Mavzuni almashtirish">
+    <span data-theme-icon>☀️</span>
+  </button>
+
   <div class="card">
+    <div class="brand-top">
+      <span class="brand-name">SinfRoom</span>
+      <span class="brand-tag">IG</span>
+    </div>
     <h1>Ro'yxatdan o'tish</h1>
     <p class="subtitle">SinfRoom uchun yangi akkaunt yarating</p>
 
@@ -130,7 +184,7 @@
 
       <div class="checkbox-row">
         {{ form.is_private }}
-        <label for="{{ form.is_private.id_for_label }}" style="margin: 0;">Yopiq akkaunt (Private)</label>
+        <label for="{{ form.is_private.id_for_label }}" style="margin: 0; color: var(--sr-text);">Yopiq akkaunt (Private)</label>
       </div>
 
       <button type="submit">Akkaunt yaratish</button>
@@ -140,5 +194,24 @@
       Akkauntingiz bormi? <a href="{% url 'accounts:login' %}">Kirish</a>
     </p>
   </div>
+
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const sync = () => {
+        const isLight = root.getAttribute("data-theme") === "light";
+        document.querySelectorAll("[data-theme-icon]").forEach((el) => { el.textContent = isLight ? "🌙" : "☀️"; });
+      };
+      sync();
+      document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+          root.setAttribute("data-theme", next);
+          try { localStorage.setItem("sr-theme", next); } catch {}
+          sync();
+        });
+      });
+    })();
+  </script>
 </body>
 </html>

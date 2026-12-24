@@ -628,6 +628,12 @@
       .mini-icon-btn { min-width: 30px; padding: 4px; }
     }
   </style>
+  {% include "partials/theme_init.html" %}
+  <style>
+    .sr-sidebar { display: none !important; }
+    .sr-shell { display: block !important; }
+    .sr-main, .chat-shell, .chat-wrap { padding-bottom: 92px !important; }
+  </style>
 </head>
 <body
   class="{% if request.GET.room %}in-chat{% endif %}"
@@ -1788,6 +1794,7 @@
     connectChatWS(false);
   })();
 </script>
+  {% include "partials/dock.html" %}
   {% include "partials/mobile.html" %}
 </body>
 </html>

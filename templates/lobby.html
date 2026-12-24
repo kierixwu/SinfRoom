@@ -284,6 +284,12 @@
       .sr-nav a { flex: 1 1 calc(50% - 6px); justify-content: center; font-size: 0.85rem; padding: 8px 10px; }
     }
   </style>
+  {% include "partials/theme_init.html" %}
+  <style>
+    .sr-main { padding-bottom: 108px !important; }
+    .sr-sidebar { display: none !important; }
+    .sr-shell { display: block !important; }
+  </style>
 </head>
 <body>
   <div class="sr-shell">
@@ -361,6 +367,7 @@
       </div>
     </main>
   </div>
+  {% include "partials/dock.html" %}
   {% include "partials/mobile.html" %}
 </body>
 </html>

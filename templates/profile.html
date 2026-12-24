@@ -536,6 +536,12 @@
       .detail-top { flex-wrap: wrap; }
     }
   </style>
+  {% include "partials/theme_init.html" %}
+  <style>
+    .sr-main { padding-bottom: 108px !important; }
+    .sr-sidebar { display: none !important; }
+    .sr-shell { display: block !important; }
+  </style>
 </head>
 <body>
   <div class="sr-shell">
@@ -1178,6 +1184,7 @@
       setDetailError("Izoh manzili topilmadi. feed/urls.py ni tekshiring.");
     });
   </script>
+  {% include "partials/dock.html" %}
   {% include "partials/mobile.html" %}
 </body>
 </html>
