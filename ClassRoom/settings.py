@@ -125,6 +125,8 @@ MAILERS = {
 
 AUTH_USER_MODEL = "accounts.UserModel"
 
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
 REDIS_URL = os.getenv("REDIS_URL", "redis://127.0.0.1:6379/0").strip()
 
 

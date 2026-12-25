@@ -2,46 +2,87 @@
 <html lang="uz">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
   <title>{% block title %}SinfRoom{% endblock %}</title>
+  {% include "partials/theme_init.html" %}
+  {% block extra_style %}{% endblock %}
   <style>
-    :root {
-      --sr-bg: #0f172a;
-      --sr-panel: #1e293b;
-      --sr-sidebar: #0b1220;
-      --sr-border: #334155;
-      --sr-text: #e2e8f0;
+    /* ===== Unified SinfRoom Design System ===== */
+    :root,
+    [data-theme="dark"] {
+      --sr-bg: #0b1120;
+      --sr-panel: #111827;
+      --sr-panel-2: #1f2937;
+      --sr-sidebar: #0b1120;
+      --sr-border: rgba(148, 163, 184, 0.20);
+      --sr-border-strong: rgba(148, 163, 184, 0.35);
+      --sr-text: #f8fafc;
       --sr-muted: #94a3b8;
-      --sr-accent: #0284c7;
-      --sr-accent-hover: #0369a1;
-      --sr-active-bg: rgba(56, 189, 248, 0.14);
+      --sr-accent: #0ea5e9;
+      --sr-accent-hover: #2563eb;
+      --sr-active-bg: rgba(14, 165, 233, 0.14);
       --sr-active-border: #38bdf8;
+      --sr-hover: rgba(255, 255, 255, 0.04);
+      --sr-input-bg: #0b1120;
       --sr-ok: #16a34a;
       --sr-danger: #dc2626;
       --sr-role-bg: rgba(168, 85, 247, 0.16);
       --sr-role-border: #a855f7;
       --sr-phase-bg: rgba(234, 179, 8, 0.15);
       --sr-phase-border: #eab308;
+      --sr-shadow: 0 20px 46px rgba(2, 6, 23, 0.55);
+      --sr-glass: rgba(30, 41, 59, 0.70);
+      color-scheme: dark;
+    }
+    [data-theme="light"] {
+      --sr-bg: #f6f7f9;
+      --sr-panel: #ffffff;
+      --sr-panel-2: #f1f3f5;
+      --sr-sidebar: #ffffff;
+      --sr-border: rgba(15, 23, 42, 0.08);
+      --sr-border-strong: rgba(15, 23, 42, 0.14);
+      --sr-text: #111827;
+      --sr-muted: #6b7280;
+      --sr-accent: #0ea5e9;
+      --sr-accent-hover: #0284c7;
+      --sr-active-bg: rgba(14, 165, 233, 0.10);
+      --sr-active-border: rgba(14, 165, 233, 0.40);
+      --sr-hover: rgba(15, 23, 42, 0.03);
+      --sr-input-bg: #f3f4f6;
+      --sr-ok: #15803d;
+      --sr-danger: #b91c1c;
+      --sr-role-bg: rgba(168, 85, 247, 0.12);
+      --sr-role-border: #a855f7;
+      --sr-phase-bg: rgba(234, 179, 8, 0.12);
+      --sr-phase-border: #eab308;
+      --sr-shadow: 0 14px 34px rgba(15, 23, 42, 0.08);
+      --sr-glass: rgba(255, 255, 255, 0.82);
+      color-scheme: light;
     }
 
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
     body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--sr-bg);
       color: var(--sr-text);
       min-height: 100vh;
-      line-height: 1.45;
+      line-height: 1.5;
+      transition: background-color 0.22s ease, color 0.22s ease;
     }
+    a { color: inherit; text-decoration: none; }
 
-    /* Постоянный левый сайдбар + контент строго сверху */
+    /* Custom scrollbars */
+    * { scrollbar-width: thin; scrollbar-color: var(--sr-border-strong) transparent; }
+    *::-webkit-scrollbar { width: 7px; height: 7px; }
+    *::-webkit-scrollbar-track { background: transparent; }
+    *::-webkit-scrollbar-thumb { background: var(--sr-border-strong); border-radius: 999px; }
+    *::-webkit-scrollbar-thumb:hover { background: var(--sr-muted); }
+
+    /* ===== Shell ===== */
     .sr-shell {
       display: grid;
-      grid-template-columns: 248px minmax(0, 1fr);
+      grid-template-columns: 250px minmax(0, 1fr);
       align-items: start;
       min-height: 100vh;
     }
@@ -58,6 +99,7 @@
       top: 0;
       min-height: 100vh;
       overflow-y: auto;
+      z-index: 20;
     }
 
     .sr-brand {
@@ -67,250 +109,167 @@
       padding: 4px 8px 14px;
       border-bottom: 1px solid var(--sr-border);
     }
-
-    .sr-brand-name {
-      font-size: 1.15rem;
-      font-weight: 800;
-      color: #f8fafc;
-    }
-
+    .sr-brand-name { font-size: 1.18rem; font-weight: 800; color: var(--sr-text); letter-spacing: -0.02em; }
     .sr-brand-tag {
-      font-size: 0.72rem;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: var(--sr-active-bg);
-      color: #bae6fd;
-      border: 1px solid var(--sr-accent);
+      font-size: 0.68rem; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+      background: var(--sr-active-bg); color: #bae6fd; border: 1px solid var(--sr-accent);
     }
 
-    .sr-nav {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-top: 12px;
-      overflow: visible;
-    }
-
+    .sr-nav { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
     .sr-nav a {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      color: var(--sr-text);
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 0.93rem;
-      border: 1px solid transparent;
-      white-space: nowrap;
+      display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px;
+      color: var(--sr-text); font-weight: 600; font-size: 0.93rem; border: 1px solid transparent;
+      white-space: nowrap; transition: background 0.15s ease, border-color 0.15s ease;
     }
-
-    .sr-nav a:hover {
-      background: var(--sr-panel);
-      border-color: var(--sr-border);
-    }
-
-    .sr-nav a.is-active {
-      background: var(--sr-active-bg);
-      border-color: var(--sr-active-border);
-      color: #f8fafc;
-    }
+    .sr-nav a:hover { background: var(--sr-panel); border-color: var(--sr-border); }
+    .sr-nav a.is-active { background: var(--sr-active-bg); border-color: var(--sr-active-border); color: #fff; }
 
     .sr-sidebar-foot {
-      border-top: 1px solid var(--sr-border);
-      padding-top: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+      border-top: 1px solid var(--sr-border); padding-top: 12px;
+      display: flex; flex-direction: column; gap: 8px;
     }
-
     .sr-user-box {
-      padding: 9px 11px;
-      border-radius: 10px;
-      background: var(--sr-panel);
-      border: 1px solid var(--sr-border);
-      font-size: 0.85rem;
-      color: var(--sr-muted);
+      padding: 9px 11px; border-radius: 10px; background: var(--sr-panel);
+      border: 1px solid var(--sr-border); font-size: 0.85rem; color: var(--sr-muted);
     }
+    .sr-user-box strong { display: block; color: var(--sr-text); }
 
-    .sr-user-box strong {
-      display: block;
-      color: #f8fafc;
-    }
-
+    /* ===== Main ===== */
     .sr-main {
-      padding: 20px 22px;
-      max-width: 1040px;
-      width: 100%;
-      margin: 0 auto;
-      align-self: start;
+      padding: 20px 22px; max-width: 1100px; width: 100%; margin: 0 auto;
+      align-self: start; min-width: 0;
     }
 
     .sr-topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      padding: 12px 16px;
-      margin-bottom: 16px;
-      background: var(--sr-panel);
-      border: 1px solid var(--sr-border);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      flex-wrap: wrap; padding: 12px 16px; margin-bottom: 16px;
+      background: var(--sr-panel); border: 1px solid var(--sr-border);
       border-radius: 16px;
     }
+    .sr-btn-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
-    .sr-btn-group {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
+    /* ===== Buttons & Inputs ===== */
+    button, .btn, a.btn {
+      padding: 9px 14px; border-radius: 10px; border: 1px solid var(--sr-border-strong);
+      background: var(--sr-input-bg); color: var(--sr-text); font-size: 0.9rem;
+      font-weight: 600; cursor: pointer; display: inline-flex; align-items: center;
+      justify-content: center; gap: 6px; text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
     }
+    button:hover, .btn:hover, a.btn:hover { border-color: var(--sr-accent); background: var(--sr-hover); }
+    button.primary, .btn.primary, a.btn.primary {
+      background: var(--sr-accent); border-color: var(--sr-accent); color: #fff;
+    }
+    button.primary:hover, .btn.primary:hover, a.btn.primary:hover { background: var(--sr-accent-hover); }
+    button.accept, .btn.accept { background: var(--sr-ok); border-color: var(--sr-ok); color: #fff; }
+    button.reject, .btn.reject, .btn-danger { background: var(--sr-danger); border-color: var(--sr-danger); color: #fff; }
+    button:disabled, .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-full { width: 100%; }
 
+    input, select, textarea {
+      width: 100%; padding: 9px 13px; border-radius: 10px; border: 1px solid var(--sr-border-strong);
+      background: var(--sr-input-bg); color: var(--sr-text); font-size: 0.92rem;
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--sr-active-border); }
+    textarea { min-height: 90px; resize: vertical; }
+
+    /* ===== Cards ===== */
     .card {
-      background: var(--sr-panel);
-      border: 1px solid var(--sr-border);
-      border-radius: 16px;
-      padding: 18px;
-      margin-bottom: 14px;
-      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.22);
+      background: var(--sr-panel); border: 1px solid var(--sr-border);
+      border-radius: 16px; padding: 18px; margin-bottom: 14px; box-shadow: var(--sr-shadow);
     }
-
-    .header-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .row {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-
-    h1 { font-size: 1.25rem; margin-bottom: 4px; }
-    h2 { font-size: 1.05rem; margin-bottom: 10px; }
+    .header-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    h1 { font-size: 1.3rem; margin-bottom: 4px; }
+    h2 { font-size: 1.1rem; margin-bottom: 10px; }
+    h3 { font-size: 1rem; margin-bottom: 8px; }
     .muted { color: var(--sr-muted); font-size: 0.9rem; }
 
-    code {
-      background: var(--sr-bg);
-      border: 1px solid var(--sr-border);
-      padding: 2px 7px;
-      border-radius: 6px;
-      color: #38bdf8;
-    }
-
-    input, select, textarea, button, a.btn {
-      padding: 9px 13px;
-      border-radius: 10px;
-      border: 1px solid #475569;
-      background: var(--sr-bg);
-      color: #f8fafc;
-      text-decoration: none;
-      font-size: 0.92rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--sr-active-border);
-    }
-
-    button:hover, a.btn:hover {
-      border-color: var(--sr-active-border);
-    }
-
-    button.primary, a.btn.primary {
-      background: var(--sr-accent);
-      border-color: var(--sr-accent);
-      color: #fff;
-    }
-
-    button.primary:hover, a.btn.primary:hover {
-      background: var(--sr-accent-hover);
-    }
-
-    button.accept {
-      background: var(--sr-ok);
-      border-color: var(--sr-ok);
-      color: #fff;
-    }
-
-    button.reject {
-      background: var(--sr-danger);
-      border-color: var(--sr-danger);
-      color: #fff;
-    }
-
-    .btn-full {
-      width: 100%;
-      display: inline-flex;
-      justify-content: center;
-    }
-
+    /* ===== Pills ===== */
     .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.82rem;
-      padding: 5px 11px;
-      border-radius: 999px;
-      background: var(--sr-active-bg);
-      color: #bae6fd;
-      border: 1px solid var(--sr-accent);
+      display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem;
+      padding: 5px 11px; border-radius: 999px; background: var(--sr-active-bg);
+      color: #bae6fd; border: 1px solid var(--sr-accent);
     }
+    .role-pill { background: var(--sr-role-bg); border-color: var(--sr-role-border); color: #e9d5ff; }
+    .phase-pill { background: var(--sr-phase-bg); border-color: var(--sr-phase-border); color: #fef08a; }
 
-    .role-pill {
-      background: var(--sr-role-bg);
-      border-color: var(--sr-role-border);
-      color: #e9d5ff;
-    }
-
-    .phase-pill {
-      background: var(--sr-phase-bg);
-      border-color: var(--sr-phase-border);
-      color: #fef08a;
-    }
-
+    /* ===== Lists ===== */
     .list-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 0;
-      border-bottom: 1px solid var(--sr-border);
-      gap: 12px;
-      flex-wrap: wrap;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 0; border-bottom: 1px solid var(--sr-border); gap: 12px; flex-wrap: wrap;
     }
-
     .list-row:last-child { border-bottom: none; }
 
-    .log-box {
-      max-height: 340px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
+    /* ===== Log box ===== */
+    .log-box { max-height: 340px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
     .log-item {
-      background: var(--sr-bg);
-      border: 1px solid var(--sr-border);
-      border-radius: 10px;
-      padding: 9px 12px;
-      font-size: 0.9rem;
+      background: var(--sr-bg); border: 1px solid var(--sr-border);
+      border-radius: 10px; padding: 9px 12px; font-size: 0.9rem;
     }
-
-    .log-item.private {
-      border-color: var(--sr-role-border);
-      background: var(--sr-role-bg);
-    }
-
+    .log-item.private { border-color: var(--sr-role-border); background: var(--sr-role-bg); }
     .log-item strong { color: #38bdf8; }
+
+    /* ===== Toast ===== */
+    .sr-toast-stack {
+      position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
+      z-index: 120; display: flex; flex-direction: column; align-items: center;
+      gap: 8px; pointer-events: none; width: min(92vw, 420px);
+    }
+    .sr-toast {
+      pointer-events: auto; padding: 10px 16px; border-radius: 999px; font-size: 0.86rem;
+      font-weight: 600; color: #fafafa; background: rgba(20, 20, 22, 0.86);
+      backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 14px 32px rgba(0, 0, 0, 0.45);
+      animation: srToastIn 0.32s cubic-bezier(0.22, 1.25, 0.36, 1) both; text-align: center;
+    }
+    [data-theme="light"] .sr-toast { color: #111827; background: rgba(255, 255, 255, 0.90); border-color: rgba(15, 23, 42, 0.10); }
+    .sr-toast.is-error { border-color: rgba(255, 48, 64, 0.55); color: #ff6b78; }
+    .sr-toast.is-success { border-color: rgba(34, 197, 94, 0.50); }
+    .sr-toast.is-leaving { opacity: 0; transform: translateY(-10px) scale(0.95); transition: opacity 0.2s ease, transform 0.2s ease; }
+    @keyframes srToastIn { from { opacity: 0; transform: translateY(-14px) scale(0.94); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+    /* ===== Modals ===== */
+    .sr-modal {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.55); backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .sr-modal.is-open { display: flex; }
+    .sr-modal-card {
+      width: 100%; max-width: 480px; background: var(--sr-panel); border: 1px solid var(--sr-border);
+      border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 12px;
+      max-height: 86vh; overflow-y: auto; box-shadow: var(--sr-shadow);
+    }
+    .confirm-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+
+    /* ===== Mobile ===== */
+    @media (max-width: 980px) {
+      .sr-shell { display: block; }
+      .sr-shell > .sr-sidebar {
+        position: fixed; top: 0; bottom: 0; left: 0;
+        width: min(270px, 82vw); min-height: 0; padding: 18px 14px;
+        overflow-y: auto; z-index: 45; transform: translateX(-100%);
+        visibility: hidden; transition: transform 0.2s ease, visibility 0.2s;
+      }
+      .sr-shell > .sr-sidebar.is-open { transform: translateX(0); visibility: visible; }
+      .sr-sidebar .sr-nav { flex-direction: column; flex-wrap: nowrap; }
+      .sr-sidebar .sr-nav a { flex: 0 0 auto; justify-content: flex-start; font-size: 0.93rem; padding: 11px 12px; }
+      .sr-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); z-index: 40; }
+      .sr-backdrop.is-open { display: block; }
+      .sr-shell > .sr-main { padding: 12px; max-width: 100%; }
+      .sr-main > .sr-topbar { flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 10px; padding: 8px 10px; }
+      .sr-shell input:not([type="file"]), .sr-shell select, .sr-shell textarea { font-size: 16px !important; }
+      .sr-main { min-width: 0; overflow-wrap: anywhere; }
+    }
+
+    .sr-menu-btn { display: none; }
+    @media (max-width: 980px) {
+      .sr-menu-btn { display: inline-flex; flex: 0 0 auto; width: 42px; height: 40px;
+        padding: 0; align-items: center; justify-content: center; font-size: 1.1rem; }
+    }
   </style>
-  {% block extra_style %}{% endblock %}
 </head>
 <body>
   <div class="sr-shell">
@@ -321,7 +280,6 @@
           <span class="sr-brand-name">SinfRoom</span>
           <span class="sr-brand-tag">LIVE</span>
         </div>
-
         <nav class="sr-nav">
           <a class="{% if active_page == 'feed' %}is-active{% endif %}" href="{% url 'feed:home' %}">
             <span>Lenta</span>
@@ -337,9 +295,13 @@
             <span>Obuna so'rovlari</span>
           </a>
           {% endif %}
+          {% if request.user.is_authenticated %}
+          <a class="{% if active_page == 'profile' %}is-active{% endif %}" href="{% url 'accounts:profile' request.user.username %}">
+            <span>Profilim</span>
+          </a>
+          {% endif %}
         </nav>
       </div>
-
       <div class="sr-sidebar-foot">
         {% if request.user.is_authenticated %}
           <div class="sr-user-box">
@@ -348,7 +310,7 @@
           </div>
           <form method="post" action="{% url 'accounts:logout' %}">
             {% csrf_token %}
-            <button type="submit" class="btn-full">Chiqish</button>
+            <button type="submit" class="btn-full btn-danger">Chiqish</button>
           </form>
         {% else %}
           <a class="btn primary btn-full" href="{% url 'accounts:login' %}">Kirish</a>
@@ -361,10 +323,11 @@
       {% block topbar %}
       <div class="sr-topbar">
         <div class="sr-btn-group">
-          <button type="button" onclick="history.back()">Orqaga</button>
-          <button type="button" onclick="history.forward()">Oldinga</button>
+          <button type="button" class="sr-menu-btn" aria-label="Menyu">☰</button>
+          <a class="sr-brand" href="{% url 'feed:home' %}">
+            <span class="sr-brand-name">SinfRoom</span>
+          </a>
         </div>
-
         <div class="sr-btn-group">
           <a class="btn" href="{% url 'feed:home' %}">Lenta</a>
           <a class="btn" href="{% url 'chat:room' %}">Chat</a>
@@ -374,6 +337,17 @@
           {% endif %}
           {% block top_actions %}{% endblock %}
         </div>
+        <div class="sr-btn-group">
+          {% if request.user.is_authenticated and request.user.username %}
+            <a class="btn primary" href="{% url 'accounts:profile' request.user.username %}">@{{ request.user.username }}</a>
+            <form method="post" action="{% url 'accounts:logout' %}" style="display:inline;">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-danger">Chiqish</button>
+            </form>
+          {% else %}
+            <a class="btn primary" href="{% url 'accounts:login' %}">Kirish</a>
+          {% endif %}
+        </div>
       </div>
       {% endblock %}
 
@@ -381,7 +355,45 @@
     </main>
   </div>
 
-  {% block extra_script %}{% endblock %}
-  {% include "partials/mobile.html" %}
+  <div id="sr-backdrop" class="sr-backdrop"></div>
+  <div class="sr-toast-stack" id="sr-toast-stack" aria-live="polite"></div>
+
+  {% block extra_script %}
+  <script>
+    window.srToast = function (message, type = "info") {
+      const stack = document.getElementById("sr-toast-stack");
+      if (!stack || !message) return;
+      const toast = document.createElement("div");
+      toast.className = `sr-toast ${type === "error" ? "is-error" : type === "success" ? "is-success" : ""}`;
+      toast.textContent = message;
+      stack.appendChild(toast);
+      setTimeout(() => {
+        toast.classList.add("is-leaving");
+        setTimeout(() => toast.remove(), 220);
+      }, 2400);
+    };
+    (() => {
+      const sidebar = document.querySelector(".sr-shell > .sr-sidebar");
+      const topbar = document.querySelector(".sr-main > .sr-topbar");
+      const backdrop = document.getElementById("sr-backdrop");
+      const menuBtn = document.querySelector(".sr-menu-btn");
+      if (!sidebar || !topbar) return;
+      const btn = document.createElement("button");
+      btn.type = "button"; btn.className = "sr-menu-btn";
+      btn.setAttribute("aria-label", "Menyu"); btn.setAttribute("aria-expanded", "false"); btn.textContent = "☰";
+      topbar.prepend(btn);
+      function setSidebar(open) {
+        sidebar.classList.toggle("is-open", open);
+        backdrop.classList.toggle("is-open", open);
+        btn.setAttribute("aria-expanded", String(open));
+      }
+      btn.addEventListener("click", () => setSidebar(!sidebar.classList.contains("is-open")));
+      backdrop.addEventListener("click", () => setSidebar(false));
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") setSidebar(false); });
+    })();
+  </script>
+  {% endblock %}
+
+  {% include "partials/dock.html" %}
 </body>
 </html>
