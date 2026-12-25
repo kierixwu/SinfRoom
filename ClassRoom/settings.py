@@ -11,7 +11,7 @@ from django.conf.global_settings import SECURE_PROXY_SSL_HEADER
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-load_dotenv(BASE_DIR / ".env")
+load_dotenv()
 
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")
 
