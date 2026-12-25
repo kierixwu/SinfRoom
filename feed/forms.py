@@ -1,5 +1,29 @@
+import os
+
 from django import forms
+from django.core.exceptions import ValidationError
 from .models import Comment, Post, Story
+
+ALLOWED_IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".gif", ".webp"}
+ALLOWED_VIDEO_EXTENSIONS = {".mp4", ".webm", ".ogg"}
+MAX_IMAGE_SIZE = 5 * 1024 * 1024  # 5 MB
+MAX_VIDEO_SIZE = 50 * 1024 * 1024  # 50 MB
+
+
+def validate_media_file(file, is_video=False):
+    if not file:
+        return
+    ext = os.path.splitext(file.name)[1].lower()
+    if is_video:
+        if ext not in ALLOWED_VIDEO_EXTENSIONS:
+            raise ValidationError("Video formati noto'g'ri.")
+        if file.size > MAX_VIDEO_SIZE:
+            raise ValidationError("Video hajmi 50 MB dan oshmasligi kerak.")
+    else:
+        if ext not in ALLOWED_IMAGE_EXTENSIONS:
+            raise ValidationError("Rasm formati noto'g'ri.")
+        if file.size > MAX_IMAGE_SIZE:
+            raise ValidationError("Rasm hajmi 5 MB dan oshmasligi kerak.")
 
 
 class PostForm(forms.ModelForm):
@@ -27,6 +51,9 @@ class PostForm(forms.ModelForm):
 
         cleaned_data["body"] = body
 
+        validate_media_file(image, is_video=False)
+        validate_media_file(video, is_video=True)
+
         if not body and not image and not video:
             raise forms.ValidationError(
                 "Bo'sh post yaratib bo'lmaydi: matn, rasm yoki video kiriting."
@@ -52,6 +79,9 @@ class StoryForm(forms.ModelForm):
         caption = (cleaned_data.get("caption") or "").strip()
 
         cleaned_data["caption"] = caption
+
+        validate_media_file(image, is_video=False)
+        validate_media_file(video, is_video=True)
 
         if not image and not video:
             raise forms.ValidationError(

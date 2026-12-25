@@ -13,16 +13,19 @@ from dotenv import load_dotenv
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 
-SECRET_KEY = os.getenv(
-    "DJANGO_SECRET_KEY",
-    "django-insecure-lx0^d(e38e(*&fkv8_*_b(t2vzd(+3lqjs&5$(jl1ud-kl*dfz",
-)
+SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")
 
 DEBUG = os.getenv("DJANGO_DEBUG", "False").lower() == "true"
 
 ALLOWED_HOSTS = ["sinfroom.devguard.uz", "141.148.232.151", "127.0.0.1", "localhost"]
 
 CSRF_TRUSTED_ORIGINS = ["https://sinfroom.devguard.uz"]
+
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
+SECURE_SSL_REDIRECT = not DEBUG
+SESSION_COOKIE_HTTPONLY = True
+CSRF_COOKIE_HTTPONLY = True
 
 INSTALLED_APPS = [
     "daphne",

@@ -396,11 +396,7 @@
     </aside>
   </main>
 
-  {% if safe_state_json %}
-    <script id="initial-state" type="application/json">{{ safe_state_json|safe }}</script>
-  {% else %}
-    {{ safe_state|json_script:"initial-state" }}
-  {% endif %}
+  {{ safe_state|json_script:"initial-state" }}
 
 <script>
     (() => {

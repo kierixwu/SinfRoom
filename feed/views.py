@@ -11,6 +11,7 @@ from django.utils.timesince import timesince
 from django.views.decorators.http import require_POST
 
 from accounts.models import Follow, UserModel
+from accounts.views import can_view_profile
 from feed.cache import get_or_build
 from feed.forms import CommentForm, PostForm, StoryForm
 from .models import Comment, Post, Story
@@ -233,6 +234,8 @@ def edit_post_ajax(request, post_id):
 @login_required
 def story_detail_view(request, story_id):
     story = get_object_or_404(Story.objects.select_related("author"), id=story_id)
+    if not can_view_profile(story.author, request.user):
+        return JsonResponse({"ok": False, "error": "Ruxsat yo'q."}, status=403)
     is_owner = story.author_id == request.user.id
 
     cutoff = timezone.now() - timedelta(hours=24)

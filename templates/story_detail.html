@@ -395,7 +395,7 @@
     </div>
   {% endif %}
 
-  <script id="authorStoriesData" type="application/json">{{ author_stories_json|safe }}</script>
+  {{ author_stories_json|json_script:"author-stories-data" }}
   <script>
     (() => {
       const DURATION_MS = 7000;
