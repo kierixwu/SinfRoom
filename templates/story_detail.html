@@ -16,6 +16,15 @@
       --border: rgba(255, 255, 255, 0.14);
       --accent: #38bdf8;
     }
+    [data-theme="light"] {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --surface-2: #f1f3f5;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: rgba(0,0,0,0.08);
+      --accent: #0ea5e9;
+    }
 
     * { box-sizing: border-box; }
 
@@ -34,6 +43,7 @@
       justify-content: center;
       padding: 16px;
       overflow: hidden;
+      transition: background-color 0.3s ease, color 0.3s ease;
     }
 
     .story-shell {

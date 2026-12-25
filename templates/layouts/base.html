@@ -6,78 +6,111 @@
   <title>{% block title %}SinfRoom{% endblock %}</title>
   {% include "partials/theme_init.html" %}
   {% block extra_style %}{% endblock %}
+
   <style>
-    /* ===== Unified SinfRoom Design System ===== */
-    :root,
-    [data-theme="dark"] {
-      --sr-bg: #0b1120;
-      --sr-panel: #111827;
-      --sr-panel-2: #1f2937;
-      --sr-sidebar: #0b1120;
-      --sr-border: rgba(148, 163, 184, 0.20);
-      --sr-border-strong: rgba(148, 163, 184, 0.35);
-      --sr-text: #f8fafc;
-      --sr-muted: #94a3b8;
-      --sr-accent: #0ea5e9;
-      --sr-accent-hover: #2563eb;
-      --sr-active-bg: rgba(14, 165, 233, 0.14);
-      --sr-active-border: #38bdf8;
-      --sr-hover: rgba(255, 255, 255, 0.04);
-      --sr-input-bg: #0b1120;
-      --sr-ok: #16a34a;
-      --sr-danger: #dc2626;
-      --sr-role-bg: rgba(168, 85, 247, 0.16);
-      --sr-role-border: #a855f7;
-      --sr-phase-bg: rgba(234, 179, 8, 0.15);
-      --sr-phase-border: #eab308;
-      --sr-shadow: 0 20px 46px rgba(2, 6, 23, 0.55);
-      --sr-glass: rgba(30, 41, 59, 0.70);
+    /* ===== Unified SinfRoom — Instagram-style Liquid Glass ===== */
+    :root {
+      --sr-font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+      --sr-font-size: 1rem;
+      --sr-radius: 18px;
+      --sr-radius-sm: 10px;
+      --sr-shadow: 0 25px 55px -12px rgba(0,0,0,0.5);
+      --sr-glass-bg: rgba(255,255,255,0.04);
+      --sr-glass-border: rgba(255,255,255,0.10);
+      --sr-glass-highlight: rgba(255,255,255,0.20);
+      --sr-gradient-border: linear-gradient(135deg, rgba(255,255,255,0.2), rgba(255,255,255,0.05));
       color-scheme: dark;
     }
+
+    /* --- Font size steps --- */
+    [data-font-size="small"] { --sr-font-size: 0.85rem; }
+    [data-font-size="medium"] { --sr-font-size: 1rem; }
+    [data-font-size="large"] { --sr-font-size: 1.15rem; }
+
+    /* --- Theme variants --- */
+    [data-theme="dark"] {
+      --sr-bg: #000000;
+      --sr-panel: rgba(10,10,10,0.55);
+      --sr-panel-2: rgba(20,20,20,0.45);
+      --sr-sidebar: #000000;
+      --sr-border: rgba(255,255,255,0.08);
+      --sr-border-strong: rgba(255,255,255,0.16);
+      --sr-text: #fafafa;
+      --sr-muted: #a8a8a8;
+      --sr-accent: #0095f6;
+      --sr-accent-hover: #0078d4;
+      --sr-active-bg: rgba(255,255,255,0.08);
+      --sr-active-border: rgba(255,255,255,0.24);
+      --sr-hover: rgba(255,255,255,0.04);
+      --sr-input-bg: rgba(0,0,0,0.55);
+      --sr-ok: #16a34a;
+      --sr-danger: #dc2626;
+      --sr-glass-bg: rgba(20,20,20,0.6);
+      --sr-glass-border: rgba(255,255,255,0.10);
+      --sr-glass-highlight: rgba(255,255,255,0.18);
+      color-scheme: dark;
+    }
+
     [data-theme="light"] {
-      --sr-bg: #f6f7f9;
-      --sr-panel: #ffffff;
-      --sr-panel-2: #f1f3f5;
+      --sr-bg: #fafafa;
+      --sr-panel: rgba(255,255,255,0.85);
+      --sr-panel-2: rgba(245,245,245,0.7);
       --sr-sidebar: #ffffff;
-      --sr-border: rgba(15, 23, 42, 0.08);
-      --sr-border-strong: rgba(15, 23, 42, 0.14);
+      --sr-border: rgba(0,0,0,0.06);
+      --sr-border-strong: rgba(0,0,0,0.10);
       --sr-text: #111827;
       --sr-muted: #6b7280;
-      --sr-accent: #0ea5e9;
-      --sr-accent-hover: #0284c7;
-      --sr-active-bg: rgba(14, 165, 233, 0.10);
-      --sr-active-border: rgba(14, 165, 233, 0.40);
-      --sr-hover: rgba(15, 23, 42, 0.03);
-      --sr-input-bg: #f3f4f6;
-      --sr-ok: #15803d;
-      --sr-danger: #b91c1c;
-      --sr-role-bg: rgba(168, 85, 247, 0.12);
-      --sr-role-border: #a855f7;
-      --sr-phase-bg: rgba(234, 179, 8, 0.12);
-      --sr-phase-border: #eab308;
-      --sr-shadow: 0 14px 34px rgba(15, 23, 42, 0.08);
-      --sr-glass: rgba(255, 255, 255, 0.82);
+      --sr-accent: #0095f6;
+      --sr-accent-hover: #0078d4;
+      --sr-active-bg: rgba(0,149,246,0.10);
+      --sr-active-border: rgba(0,149,246,0.35);
+      --sr-hover: rgba(0,0,0,0.03);
+      --sr-input-bg: rgba(255,255,255,0.9);
+      --sr-ok: #16a34a;
+      --sr-danger: #dc2626;
+      --sr-glass-bg: rgba(255,255,255,0.85);
+      --sr-glass-border: rgba(0,0,0,0.08);
+      --sr-glass-highlight: rgba(255,255,255,0.95);
       color-scheme: light;
     }
 
+    /* --- Variant themes --- */
+    [data-variant="ocean"] {
+      --sr-accent: #0ea5e9;
+      --sr-accent-hover: #0284c7;
+      --sr-active-border: #38bdf8;
+    }
+    [data-variant="sunset"] {
+      --sr-accent: #f472b6;
+      --sr-accent-hover: #db2777;
+      --sr-active-border: #fbcfe8;
+    }
+    [data-variant="forest"] {
+      --sr-accent: #4ade80;
+      --sr-accent-hover: #22c55e;
+      --sr-active-border: #86efac;
+    }
+
+    /* --- Reset --- */
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
     body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: var(--sr-font-family);
+      font-size: var(--sr-font-size);
       background: var(--sr-bg);
       color: var(--sr-text);
       min-height: 100vh;
       line-height: 1.5;
-      transition: background-color 0.22s ease, color 0.22s ease;
+      transition: background-color 0.35s ease, color 0.35s ease;
+      overflow-x: hidden;
     }
     a { color: inherit; text-decoration: none; }
 
-    /* Custom scrollbars */
+    /* Custom scrollbar */
     * { scrollbar-width: thin; scrollbar-color: var(--sr-border-strong) transparent; }
     *::-webkit-scrollbar { width: 7px; height: 7px; }
     *::-webkit-scrollbar-track { background: transparent; }
     *::-webkit-scrollbar-thumb { background: var(--sr-border-strong); border-radius: 999px; }
-    *::-webkit-scrollbar-thumb:hover { background: var(--sr-muted); }
 
     /* ===== Shell ===== */
     .sr-shell {
@@ -109,7 +142,7 @@
       padding: 4px 8px 14px;
       border-bottom: 1px solid var(--sr-border);
     }
-    .sr-brand-name { font-size: 1.18rem; font-weight: 800; color: var(--sr-text); letter-spacing: -0.02em; }
+    .sr-brand-name { font-size: 1.2rem; font-weight: 800; color: var(--sr-text); letter-spacing: -0.02em; }
     .sr-brand-tag {
       font-size: 0.68rem; font-weight: 700; padding: 3px 8px; border-radius: 999px;
       background: var(--sr-active-bg); color: #bae6fd; border: 1px solid var(--sr-accent);
@@ -140,20 +173,40 @@
       align-self: start; min-width: 0;
     }
 
+    /* ===== Top bar ===== */
     .sr-topbar {
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      flex-wrap: wrap; padding: 12px 16px; margin-bottom: 16px;
-      background: var(--sr-panel); border: 1px solid var(--sr-border);
-      border-radius: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 16px;
+      margin-bottom: 16px;
+      background: var(--sr-panel);
+      border: 1px solid var(--sr-border);
+      border-radius: var(--sr-radius);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid var(--sr-glass-border);
+      box-shadow: var(--sr-shadow);
     }
     .sr-btn-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
     /* ===== Buttons & Inputs ===== */
     button, .btn, a.btn {
-      padding: 9px 14px; border-radius: 10px; border: 1px solid var(--sr-border-strong);
-      background: var(--sr-input-bg); color: var(--sr-text); font-size: 0.9rem;
-      font-weight: 600; cursor: pointer; display: inline-flex; align-items: center;
-      justify-content: center; gap: 6px; text-decoration: none;
+      padding: 9px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--sr-border-strong);
+      background: var(--sr-input-bg);
+      color: var(--sr-text);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
       transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
     }
     button:hover, .btn:hover, a.btn:hover { border-color: var(--sr-accent); background: var(--sr-hover); }
@@ -167,7 +220,8 @@
     .btn-full { width: 100%; }
 
     input, select, textarea {
-      width: 100%; padding: 9px 13px; border-radius: 10px; border: 1px solid var(--sr-border-strong);
+      width: 100%; padding: 9px 13px; border-radius: var(--sr-radius-sm);
+      border: 1px solid var(--sr-border-strong);
       background: var(--sr-input-bg); color: var(--sr-text); font-size: 0.92rem;
       font-family: inherit;
     }
@@ -176,9 +230,16 @@
 
     /* ===== Cards ===== */
     .card {
-      background: var(--sr-panel); border: 1px solid var(--sr-border);
-      border-radius: 16px; padding: 18px; margin-bottom: 14px; box-shadow: var(--sr-shadow);
+      background: var(--sr-panel);
+      border: 1px solid var(--sr-border);
+      border-radius: var(--sr-radius);
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--sr-shadow);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
     }
+
     .header-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
     .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
     h1 { font-size: 1.3rem; margin-bottom: 4px; }
@@ -192,8 +253,8 @@
       padding: 5px 11px; border-radius: 999px; background: var(--sr-active-bg);
       color: #bae6fd; border: 1px solid var(--sr-accent);
     }
-    .role-pill { background: var(--sr-role-bg); border-color: var(--sr-role-border); color: #e9d5ff; }
-    .phase-pill { background: var(--sr-phase-bg); border-color: var(--sr-phase-border); color: #fef08a; }
+    .role-pill { background: rgba(168, 85, 247, 0.16); border-color: #a855f7; color: #e9d5ff; }
+    .phase-pill { background: rgba(234, 179, 8, 0.15); border-color: #eab308; color: #fef08a; }
 
     /* ===== Lists ===== */
     .list-row {
@@ -201,15 +262,6 @@
       padding: 12px 0; border-bottom: 1px solid var(--sr-border); gap: 12px; flex-wrap: wrap;
     }
     .list-row:last-child { border-bottom: none; }
-
-    /* ===== Log box ===== */
-    .log-box { max-height: 340px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
-    .log-item {
-      background: var(--sr-bg); border: 1px solid var(--sr-border);
-      border-radius: 10px; padding: 9px 12px; font-size: 0.9rem;
-    }
-    .log-item.private { border-color: var(--sr-role-border); background: var(--sr-role-bg); }
-    .log-item strong { color: #38bdf8; }
 
     /* ===== Toast ===== */
     .sr-toast-stack {
@@ -222,10 +274,10 @@
       font-weight: 600; color: #fafafa; background: rgba(20, 20, 22, 0.86);
       backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%);
       border: 1px solid rgba(255, 255, 255, 0.18);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 14px 32px rgba(0, 0, 0, 0.45);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 14px 32px rgba(0,0,0,0.45);
       animation: srToastIn 0.32s cubic-bezier(0.22, 1.25, 0.36, 1) both; text-align: center;
     }
-    [data-theme="light"] .sr-toast { color: #111827; background: rgba(255, 255, 255, 0.90); border-color: rgba(15, 23, 42, 0.10); }
+    [data-theme="light"] .sr-toast { color: #111827; background: rgba(255,255,255,0.90); border-color: rgba(0,0,0,0.08); }
     .sr-toast.is-error { border-color: rgba(255, 48, 64, 0.55); color: #ff6b78; }
     .sr-toast.is-success { border-color: rgba(34, 197, 94, 0.50); }
     .sr-toast.is-leaving { opacity: 0; transform: translateY(-10px) scale(0.95); transition: opacity 0.2s ease, transform 0.2s ease; }
@@ -233,18 +285,29 @@
 
     /* ===== Modals ===== */
     .sr-modal {
-      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.55); backdrop-filter: blur(4px);
-      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.45); backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60;
     }
     .sr-modal.is-open { display: flex; }
     .sr-modal-card {
       width: 100%; max-width: 480px; background: var(--sr-panel); border: 1px solid var(--sr-border);
-      border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 12px;
+      border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 16px;
       max-height: 86vh; overflow-y: auto; box-shadow: var(--sr-shadow);
+      backdrop-filter: blur(28px) saturate(200%);
+      -webkit-backdrop-filter: blur(28px) saturate(200%);
     }
+    .sr-modal-card h3 { margin: 0; font-size: 1.25rem; }
     .confirm-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
 
+    /* Settings modal rows */
+    .setting-row { display: flex; flex-direction: column; gap: 6px; }
+    .setting-row label { font-size: 0.85rem; font-weight: 600; color: var(--sr-muted); }
+
     /* ===== Mobile ===== */
+    .sr-menu-btn { display: none; }
+    .sr-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 40; display: none; }
+    .sr-backdrop.is-open { display: block; }
+
     @media (max-width: 980px) {
       .sr-shell { display: block; }
       .sr-shell > .sr-sidebar {
@@ -256,18 +319,17 @@
       .sr-shell > .sr-sidebar.is-open { transform: translateX(0); visibility: visible; }
       .sr-sidebar .sr-nav { flex-direction: column; flex-wrap: nowrap; }
       .sr-sidebar .sr-nav a { flex: 0 0 auto; justify-content: flex-start; font-size: 0.93rem; padding: 11px 12px; }
-      .sr-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); z-index: 40; }
-      .sr-backdrop.is-open { display: block; }
       .sr-shell > .sr-main { padding: 12px; max-width: 100%; }
       .sr-main > .sr-topbar { flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 10px; padding: 8px 10px; }
+      .sr-menu-btn { display: inline-flex; flex: 0 0 auto; width: 42px; height: 40px;
+        padding: 0; align-items: center; justify-content: center; font-size: 1.1rem; }
       .sr-shell input:not([type="file"]), .sr-shell select, .sr-shell textarea { font-size: 16px !important; }
       .sr-main { min-width: 0; overflow-wrap: anywhere; }
     }
 
-    .sr-menu-btn { display: none; }
-    @media (max-width: 980px) {
-      .sr-menu-btn { display: inline-flex; flex: 0 0 auto; width: 42px; height: 40px;
-        padding: 0; align-items: center; justify-content: center; font-size: 1.1rem; }
+    .sr-main > .sr-topbar > .sr-btn-group:first-of-type,
+    .sr-main > .sr-topbar > .sr-btn-group:nth-child(2) {
+      /* hide legacy left/right groups on mobile if needed */
     }
   </style>
 </head>
@@ -328,7 +390,7 @@
             <span class="sr-brand-name">SinfRoom</span>
           </a>
         </div>
-        <div class="sr-btn-group">
+        <div class="sr-btn-group" style="flex:1; justify-content:center; gap:8px;">
           <a class="btn" href="{% url 'feed:home' %}">Lenta</a>
           <a class="btn" href="{% url 'chat:room' %}">Chat</a>
           <a class="btn" href="{% url 'games:lobby' %}">Xonalar</a>
@@ -338,6 +400,7 @@
           {% block top_actions %}{% endblock %}
         </div>
         <div class="sr-btn-group">
+          <button type="button" class="sr-settings-btn" id="openSettings" title="Sozlamalar" aria-label="Sozlamalar">⚙️</button>
           {% if request.user.is_authenticated and request.user.username %}
             <a class="btn primary" href="{% url 'accounts:profile' request.user.username %}">@{{ request.user.username }}</a>
             <form method="post" action="{% url 'accounts:logout' %}" style="display:inline;">
@@ -358,8 +421,52 @@
   <div id="sr-backdrop" class="sr-backdrop"></div>
   <div class="sr-toast-stack" id="sr-toast-stack" aria-live="polite"></div>
 
+  <!-- Settings Modal -->
+  <div class="sr-modal" id="settingsModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="sr-modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 id="settingsTitle">Sozlamalar</h3>
+        <button type="button" class="btn" id="closeSettings">✕</button>
+      </div>
+
+      <div class="setting-row">
+        <label>Korinish rejimi</label>
+        <select id="themeSelect">
+          <option value="dark">Qora (Dark)</option>
+          <option value="light">Yorug' (Light)</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <label>Variant rang</label>
+        <select id="variantSelect">
+          <option value="">Standart</option>
+          <option value="ocean">Okean</option>
+          <option value="sunset">Quyosh botirlanishi</option>
+          <option value="forest">Qora yashil</option>
+        </select>
+        <p class="muted" style="font-size:0.78rem; margin-top:2px;">Asosiy akcent rangini o'zgartiradi</p>
+      </div>
+
+      <div class="setting-row">
+        <label>Shrift o'lchami</label>
+        <select id="fontSizeSelect">
+          <option value="small">Kichik</option>
+          <option value="medium">O'rta</option>
+          <option value="large">Katta</option>
+        </select>
+      </div>
+
+      <div style="margin-top:8px; display:flex; gap:8px;">
+        <button type="button" class="btn" id="resetSettings">Standartga qaytarish</button>
+        <button type="button" class="btn primary" id="saveSettings">Saqlash</button>
+      </div>
+    </div>
+  </div>
+
   {% block extra_script %}
   <script>
+    /* Global Toast */
     window.srToast = function (message, type = "info") {
       const stack = document.getElementById("sr-toast-stack");
       if (!stack || !message) return;
@@ -372,24 +479,78 @@
         setTimeout(() => toast.remove(), 220);
       }, 2400);
     };
-    (() => {
+
+    /* Theme & Font Settings */
+    (function(){
+      const root = document.documentElement;
+      const modal = document.getElementById("settingsModal");
+      const openBtn = document.getElementById("openSettings");
+      const closeBtn = document.getElementById("closeSettings");
+      const backdrop = document.getElementById("sr-backdrop");
+      const themeSelect = document.getElementById("themeSelect");
+      const variantSelect = document.getElementById("variantSelect");
+      const fontSelect = document.getElementById("fontSizeSelect");
+      const saveBtn = document.getElementById("saveSettings");
+      const resetBtn = document.getElementById("resetSettings");
+
+      function apply() {
+        root.setAttribute("data-theme", themeSelect.value);
+        root.setAttribute("data-variant", variantSelect.value || "");
+        root.setAttribute("data-font-size", fontSelect.value);
+        try {
+          localStorage.setItem("sr-theme", themeSelect.value);
+          localStorage.setItem("sr-variant", variantSelect.value || "");
+          localStorage.setItem("sr-font-size", fontSelect.value);
+        } catch {}
+        window.srToast?.("Sozlamalar saqlandi", "success");
+      }
+
+      function load() {
+        try {
+          const t = localStorage.getItem("sr-theme") || "dark";
+          const v = localStorage.getItem("sr-variant") || "";
+          const f = localStorage.getItem("sr-font-size") || "medium";
+          themeSelect.value = t;
+          variantSelect.value = v;
+          fontSelect.value = f;
+          root.setAttribute("data-theme", t);
+          root.setAttribute("data-variant", v || "");
+          root.setAttribute("data-font-size", f);
+        } catch {}
+      }
+
+      openBtn?.addEventListener("click", () => { modal.classList.add("is-open"); modal.setAttribute("aria-hidden","false"); backdrop?.classList.add("is-open"); });
+      closeBtn?.addEventListener("click", () => { modal.classList.remove("is-open"); modal.setAttribute("aria-hidden","true"); backdrop?.classList.remove("is-open"); });
+      backdrop?.addEventListener("click", () => { modal.classList.remove("is-open"); modal.setAttribute("aria-hidden","true"); backdrop?.classList.remove("is-open"); });
+      saveBtn?.addEventListener("click", apply);
+      resetBtn?.addEventListener("click", () => {
+        themeSelect.value = "dark"; variantSelect.value = ""; fontSelect.value = "medium";
+        apply();
+      });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") { modal.classList.remove("is-open"); modal.setAttribute("aria-hidden","true"); backdrop?.classList.remove("is-open"); } });
+
+      load();
+    })();
+
+    /* Mobile sidebar toggle */
+    (function(){
       const sidebar = document.querySelector(".sr-shell > .sr-sidebar");
       const topbar = document.querySelector(".sr-main > .sr-topbar");
       const backdrop = document.getElementById("sr-backdrop");
-      const menuBtn = document.querySelector(".sr-menu-btn");
-      if (!sidebar || !topbar) return;
       const btn = document.createElement("button");
       btn.type = "button"; btn.className = "sr-menu-btn";
       btn.setAttribute("aria-label", "Menyu"); btn.setAttribute("aria-expanded", "false"); btn.textContent = "☰";
-      topbar.prepend(btn);
-      function setSidebar(open) {
-        sidebar.classList.toggle("is-open", open);
-        backdrop.classList.toggle("is-open", open);
-        btn.setAttribute("aria-expanded", String(open));
+      if (sidebar && topbar) {
+        topbar.prepend(btn);
+        function setSidebar(open) {
+          sidebar.classList.toggle("is-open", open);
+          backdrop.classList.toggle("is-open", open);
+          btn.setAttribute("aria-expanded", String(open));
+        }
+        btn.addEventListener("click", () => setSidebar(!sidebar.classList.contains("is-open")));
+        backdrop.addEventListener("click", () => setSidebar(false));
+        document.addEventListener("keydown", (e) => { if (e.key === "Escape") setSidebar(false); });
       }
-      btn.addEventListener("click", () => setSidebar(!sidebar.classList.contains("is-open")));
-      backdrop.addEventListener("click", () => setSidebar(false));
-      document.addEventListener("keydown", (e) => { if (e.key === "Escape") setSidebar(false); });
     })();
   </script>
   {% endblock %}

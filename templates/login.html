@@ -7,8 +7,8 @@
   body {
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
     background:
-      radial-gradient(520px 320px at 80% 15%, rgba(0, 149, 246, 0.14), transparent 70%),
-      radial-gradient(480px 300px at 20% 85%, rgba(220, 39, 67, 0.12), transparent 70%),
+      radial-gradient(600px 360px at 70% 10%, rgba(0, 149, 246, 0.16), transparent 60%),
+      radial-gradient(560px 340px at 30% 90%, rgba(220, 38, 127, 0.14), transparent 60%),
       var(--sr-bg);
     color: var(--sr-text);
     min-height: 100vh;
@@ -46,7 +46,7 @@
     -webkit-backdrop-filter: blur(30px) saturate(190%);
     border: 1px solid var(--sr-glass-border);
     border-radius: 26px;
-    padding: 30px 26px;
+    padding: 32px 28px;
     box-shadow: inset 0 1px 1px var(--sr-glass-highlight), var(--sr-shadow);
     animation: cardEnter 0.42s cubic-bezier(0.22, 1.25, 0.36, 1) both;
   }
@@ -61,7 +61,7 @@
     gap: 8px;
     margin-bottom: 18px;
   }
-  .brand-name { font-size: 1.55rem; font-weight: 800; letter-spacing: -0.04em; color: var(--sr-text); }
+  .brand-name { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.04em; color: var(--sr-text); }
   .brand-tag {
     font-size: 0.68rem;
     font-weight: 800;
@@ -70,7 +70,7 @@
     background: var(--fmt-accent);
     color: #ffffff;
   }
-  h1 { font-size: 1.28rem; text-align: center; margin-bottom: 4px; }
+  h1 { font-size: 1.3rem; text-align: center; margin-bottom: 4px; }
   .subtitle { color: var(--sr-muted); font-size: 0.88rem; text-align: center; margin-bottom: 20px; }
   .alert {
     background: rgba(255, 48, 64, 0.14);
@@ -144,7 +144,6 @@
 {% endblock %}
 
 {% block sidebar %}{% endblock %}
-
 {% block topbar %}{% endblock %}
 
 {% block content %}

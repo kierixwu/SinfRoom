@@ -6,9 +6,9 @@
 <style>
   :root {
     --bg: #0b1220;
-    --panel: #111b2e;
-    --panel-2: #0e1726;
-    --border: #22324d;
+    --panel: rgba(17, 24, 39, 0.6);
+    --panel-2: rgba(31, 41, 55, 0.5);
+    --border: rgba(148, 163, 184, 0.16);
     --text: #e6edf7;
     --muted: #8ea0bd;
     --accent: #1d6fe8;
@@ -35,6 +35,9 @@
     border: 1px solid var(--sr-border);
     border-radius: 16px;
     padding: 20px;
+    box-shadow: var(--sr-shadow);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
   }
 
   h1 { margin: 0 0 14px; font-size: 18px; color: #ffffff; }
@@ -68,8 +71,8 @@
     cursor: pointer;
   }
 
-  .btn-accept { background: var(--success); }
-  .btn-reject { background: var(--danger); }
+  .btn-accept { background: var(--sr-ok); }
+  .btn-reject { background: var(--sr-danger); }
 
   .empty { margin: 0; color: var(--muted); font-size: 14px; }
 

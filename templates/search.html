@@ -6,44 +6,26 @@
 <style>
   :root,
   [data-theme="dark"] {
-    --sr-bg: #000000;
-    --sr-sidebar: #000000;
-    --sr-panel: #0a0a0a;
-    --sr-panel-2: #121212;
-    --sr-border: rgba(255, 255, 255, 0.12);
-    --sr-border-strong: rgba(255, 255, 255, 0.22);
-    --sr-text: #fafafa;
-    --sr-muted: #a8a8a8;
-    --sr-accent: #0095f6;
-    --sr-accent-hover: #1877f2;
-    --sr-active-bg: rgba(255, 255, 255, 0.09);
-    --sr-active-border: rgba(255, 255, 255, 0.22);
-    --sr-hover: rgba(255, 255, 255, 0.06);
-    --sr-glass-hero: linear-gradient(135deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.03) 55%, rgba(0, 149, 246, 0.08) 100%);
-    --sr-glass-card: linear-gradient(135deg, rgba(255, 255, 255, 0.07) 0%, rgba(14, 14, 14, 0.85) 100%);
-    --sr-glass-border: rgba(255, 255, 255, 0.16);
-    --sr-glass-highlight: rgba(255, 255, 255, 0.28);
-    --fmt-accent: linear-gradient(135deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+    --ig-bg: #000000;
+    --ig-panel: rgba(10,10,10,0.55);
+    --ig-panel-2: rgba(20,20,20,0.45);
+    --ig-border: rgba(255,255,255,0.08);
+    --ig-border-strong: rgba(255,255,255,0.14);
+    --ig-text: #fafafa;
+    --ig-muted: #a8a8a8;
+    --ig-accent: #0095f6;
+    --ig-fmt-accent: linear-gradient(135deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
   }
   [data-theme="light"] {
-    --sr-bg: #f6f7f9;
-    --sr-sidebar: #ffffff;
-    --sr-panel: #ffffff;
-    --sr-panel-2: #f1f3f5;
-    --sr-border: rgba(15, 23, 42, 0.09);
-    --sr-border-strong: rgba(15, 23, 42, 0.16);
-    --sr-text: #111827;
-    --sr-muted: #6b7280;
-    --sr-accent: #0095f6;
-    --sr-accent-hover: #0081d6;
-    --sr-active-bg: rgba(0, 149, 246, 0.10);
-    --sr-active-border: rgba(0, 149, 246, 0.35);
-    --sr-hover: rgba(15, 23, 42, 0.045);
-    --sr-glass-hero: linear-gradient(135deg, rgba(255, 255, 255, 0.84) 0%, rgba(255, 255, 255, 0.62) 100%);
-    --sr-glass-card: linear-gradient(135deg, rgba(255, 255, 255, 0.90) 0%, rgba(248, 250, 252, 0.86) 100%);
-    --sr-glass-border: rgba(255, 255, 255, 0.90);
-    --sr-glass-highlight: rgba(255, 255, 255, 0.98);
-    --fmt-accent: linear-gradient(135deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+    --ig-bg: #fafafa;
+    --ig-panel: rgba(255,255,255,0.85);
+    --ig-panel-2: rgba(245,245,245,0.7);
+    --ig-border: rgba(0,0,0,0.06);
+    --ig-border-strong: rgba(0,0,0,0.10);
+    --ig-text: #111827;
+    --ig-muted: #6b7280;
+    --ig-accent: #0095f6;
+    --ig-fmt-accent: linear-gradient(135deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
   }
 
   *, *::before, *::after {
@@ -80,7 +62,10 @@
     margin-bottom: 16px;
     background: var(--sr-panel);
     border: 1px solid var(--sr-border);
-    border-radius: 16px;
+    border-radius: 20px;
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.35);
   }
   .sr-btn-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
@@ -88,7 +73,7 @@
     padding: 8px 14px;
     border-radius: 12px;
     border: 1px solid var(--sr-border-strong);
-    background: var(--sr-panel-2);
+    background: var(--sr-input-bg);
     color: var(--sr-text);
     font-weight: 600;
     text-decoration: none;
@@ -107,7 +92,7 @@
 
   .theme-toggle-btn { gap: 7px; font-size: 0.84rem; }
 
-  /* Search hero */
+  /* Search hero liquid glass */
   .lg-search-hero {
     position: relative;
     padding: 22px;
