@@ -328,6 +328,25 @@ class ClassChatConsumer(AsyncWebsocketConsumer):
             )
         )
 
+    async def room_event(self, event):
+        payload = event.get("payload")
+        if not isinstance(payload, dict):
+            return
+        out = dict(payload)
+        event_type = out.get("type")
+        if event_type == "chat_message" and isinstance(out.get("message"), dict):
+            msg = dict(out["message"])
+            current_user = self.scope.get("user")
+            is_mine = bool(
+                current_user
+                and getattr(current_user, "is_authenticated", False)
+                and current_user.username == msg.get("sender")
+            )
+            msg["is_mine"] = is_mine
+            out["type"] = "message"
+            out["message"] = msg
+        await self.send(text_data=json.dumps(out))
+
     @database_sync_to_async
     def _can_join_room(self, user, room_slug):
         if room_slug == "sinf":
