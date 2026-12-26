@@ -420,3 +420,15 @@ def search_view(request):
             "posts": post_results,
         },
     )
+
+
+def can_view_profile(target_user, viewer):
+    if target_user is None:
+        return False
+    if viewer is not None and viewer.is_authenticated:
+        if target_user == viewer or viewer.is_superuser:
+            return True
+        if not getattr(target_user, "is_private", False):
+            return True
+        return Follow.objects.filter(follower=viewer, following=target_user).exists()
+    return not getattr(target_user, "is_private", False)
