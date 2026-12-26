@@ -246,7 +246,7 @@ def feed_home_view(request):
     suggested_users = (
         UserModel.objects.exclude(id=request.user.id)
         .exclude(id__in=following_ids)
-        .order_by("-date_joined")[:5]
+        .order_by("?")[:5]
     )
 
     try:

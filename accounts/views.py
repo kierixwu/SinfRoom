@@ -191,6 +191,13 @@ def profile_view(request, username):
                 "video_url": _media_url(st, "video"),
             })
 
+    if request.GET.get("from_search") == "1" and target != request.user:
+        key = "search_recent_usernames"
+        recent = [u for u in (request.session.get(key) or []) if u != target.username]
+        recent.insert(0, target.username)
+        request.session[key] = recent[:20]
+        request.session.modified = True
+
     return render(
         request,
         "profile.html",
@@ -241,64 +248,175 @@ except ImportError:
     Post = None
 
 
+RECENT_SEARCH_SESSION_KEY = "search_recent_usernames"
+
+
 @login_required
 def search_view(request):
-    query = (request.GET.get("q") or "").strip()
-    active_tab = request.GET.get("tab", "profiles")  # profiles | posts
-    if active_tab not in ("profiles", "posts"):
-        active_tab = "profiles"
+    """Search users and posts; returns JSON for AJAX or renders search.html."""
+    raw_query = (request.GET.get("q") or "").strip()
+    clean_query = raw_query.lstrip("@").strip()
+    search_type = (request.GET.get("type") or "all").strip().lower()
+    if search_type not in {"all", "users", "posts"}:
+        search_type = "all"
 
-    profiles_data = []
-    posts_data = []
+    # Sessiyada saqlangan "qidiruv orqali kirilgan profillar"
+    recent_usernames = list(request.session.get(RECENT_SEARCH_SESSION_KEY) or [])
+    recent_usernames = [u for u in recent_usernames if u and u != request.user.username]
 
-    if query:
-        users_qs = UserModel.objects.filter(username__icontains=query).order_by("username")[:50]
-        for u in users_qs:
-            avatar_url = _media_url(u, "avatar")
-            if not avatar_url:
-                profile = getattr(u, "profile", None)
-                avatar_url = _media_url(profile, "avatar") if profile else ""
+    user_results = []
+    post_results = []
+
+    if clean_query:
+        users_qs = (
+            UserModel.objects.exclude(pk=request.user.pk)
+            .filter(
+                Q(username__icontains=clean_query)
+                | Q(first_name__icontains=clean_query)
+                | Q(last_name__icontains=clean_query)
+                | Q(bio__icontains=clean_query)
+            )
+            .order_by("username")
+        )
+        users_list = list(users_qs[:40])
+        lower_q = clean_query.lower()
+        users_list.sort(
+            key=lambda u: (
+                0 if u.username.lower() == lower_q else 1,
+                0 if u.username.lower().startswith(lower_q) else 1,
+                u.username.lower(),
+            )
+        )
+        users_list = users_list[:24]
+
+        user_ids = [u.id for u in users_list]
+        follow_map = {
+            f.following_id: f.is_accepted
+            for f in Follow.objects.filter(follower=request.user, following_id__in=user_ids)
+        }
+        followers_counts = {
+            row["following_id"]: row["total"]
+            for row in Follow.objects.filter(following_id__in=user_ids, is_accepted=True)
+            .values("following_id")
+            .annotate(total=Count("id"))
+        }
+
+        for u in users_list:
+            if u.id in follow_map:
+                follow_state = "following" if follow_map[u.id] else "pending"
+            else:
+                follow_state = "none"
 
             full_name = f"{getattr(u, 'first_name', '')} {getattr(u, 'last_name', '')}".strip()
-            profiles_data.append({
+            user_results.append({
                 "id": u.id,
                 "username": u.username,
                 "full_name": full_name,
+                "bio": getattr(u, "bio", "") or "",
+                "avatar_url": _media_url(u, "avatar"),
                 "is_private": bool(getattr(u, "is_private", False)),
-                "avatar_url": avatar_url,
+                "followers_count": followers_counts.get(u.id, 0),
+                "follow_state": follow_state,
+                "profile_url": f"{reverse('accounts:profile', kwargs={'username': u.username})}?from_search=1",
             })
 
         if Post is not None:
-            field_names = {f.name for f in Post._meta.fields}
-            text_field = "body" if "body" in field_names else ("caption" if "caption" in field_names else None)
+            accepted_following_ids = list(
+                Follow.objects.filter(follower=request.user, is_accepted=True).values_list("following_id", flat=True)
+            )
+            public_user_ids = list(UserModel.objects.filter(is_private=False).values_list("id", flat=True))
+            allowed_author_ids = set(accepted_following_ids + public_user_ids + [request.user.id])
 
-            if text_field:
-                posts_qs = (
-                    Post.objects.filter(**{f"{text_field}__icontains": query})
-                    .order_by("-created_at")[:50]
-                )
-                for p in posts_qs:
-                    author = getattr(p, "author", None) or getattr(p, "user", None)
-                    author_username = getattr(author, "username", "user")
+            posts_qs = (
+                Post.objects.filter(author_id__in=allowed_author_ids)
+                .select_related("author")
+                .prefetch_related("likes", "comments")
+                .filter(Q(body__icontains=clean_query) | Q(author__username__icontains=clean_query))
+                .order_by("-created_at", "-id")
+            )
+            home_url = reverse("feed:home")
+            for p in posts_qs[:24]:
+                likes_qs = p.likes.all() if hasattr(p, "likes") else []
+                likes_count = p.likes.count() if hasattr(p, "likes") else 0
+                is_liked = any(u.id == request.user.id for u in likes_qs)
+                comments_count = p.comments.count() if hasattr(p, "comments") else 0
+                post_results.append({
+                    "id": p.id,
+                    "body": getattr(p, "body", "") or "",
+                    "image_url": _media_url(p, "image"),
+                    "video_url": _media_url(p, "video"),
+                    "created_at": p.created_at.strftime("%d.%m.%Y %H:%M") if getattr(p, "created_at", None) else "",
+                    "author_username": p.author.username,
+                    "author_avatar_url": _media_url(p.author, "avatar"),
+                    "author_profile_url": f"{reverse('accounts:profile', kwargs={'username': p.author.username})}?from_search=1",
+                    "likes_count": likes_count,
+                    "comments_count": comments_count,
+                    "is_liked": is_liked,
+                    "post_url": f"{home_url}#post-{p.id}",
+                })
 
-                    posts_data.append({
-                        "id": p.id,
-                        "author_username": author_username,
-                        "body": getattr(p, text_field, "") or "",
-                        "image_url": _media_url(p, "image"),
-                        "video_url": _media_url(p, "video"),
-                        "created_at": getattr(p, "created_at", None),
-                    })
+    # Faqat qidiruv orqali kirilgan profillar (so'rov bo'sh bo'lganda ko'rsatiladi)
+    recent_users = []
+    if recent_usernames:
+        found_map = {
+            u.username: u
+            for u in UserModel.objects.exclude(pk=request.user.pk).filter(username__in=recent_usernames[:20])
+        }
+        ordered_users = [found_map[uname] for uname in recent_usernames if uname in found_map]
+        r_ids = [u.id for u in ordered_users]
+        r_follow = {
+            f.following_id: f.is_accepted
+            for f in Follow.objects.filter(follower=request.user, following_id__in=r_ids)
+        }
+        r_counts = {
+            row["following_id"]: row["total"]
+            for row in Follow.objects.filter(following_id__in=r_ids, is_accepted=True)
+            .values("following_id")
+            .annotate(total=Count("id"))
+        }
+        for u in ordered_users:
+            full_name = f"{getattr(u, 'first_name', '')} {getattr(u, 'last_name', '')}".strip()
+            recent_users.append({
+                "id": u.id,
+                "username": u.username,
+                "full_name": full_name,
+                "bio": getattr(u, "bio", "") or "",
+                "avatar_url": _media_url(u, "avatar"),
+                "is_private": bool(getattr(u, "is_private", False)),
+                "followers_count": r_counts.get(u.id, 0),
+                "follow_state": ("following" if r_follow.get(u.id) else "pending") if u.id in r_follow else "none",
+                "profile_url": f"{reverse('accounts:profile', kwargs={'username': u.username})}?from_search=1",
+            })
+
+    wants_json = (
+        request.headers.get("x-requested-with") == "XMLHttpRequest"
+        or "application/json" in (request.headers.get("accept") or "")
+        or request.GET.get("format") == "json"
+    )
+    if wants_json:
+        return JsonResponse({
+            "ok": True,
+            "query": raw_query,
+            "clean_query": clean_query,
+            "is_searching": bool(clean_query),
+            "type": search_type,
+            "results": user_results,
+            "users": user_results,
+            "recent_users": recent_users,
+            "posts": post_results,
+        })
 
     return render(
         request,
         "search.html",
         {
-            "query": query,
-            "active_tab": active_tab,
-            "profiles": profiles_data,
-            "posts": posts_data,
-            "profiles_count": len(profiles_data),
-            "posts_count": len(posts_data),
+            "query": raw_query,
+            "clean_query": clean_query,
+            "search_type": search_type,
+            "is_searching": bool(clean_query),
+            "results": user_results,
+            "users": user_results,
+            "recent_users": recent_users,
+            "posts": post_results,
         },
     )
