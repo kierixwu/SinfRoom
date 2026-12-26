@@ -1,383 +1,113 @@
-<!DOCTYPE html>
-<html lang="uz">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Obuna so‘rovlari — SinfRoom</title>
-  <style>
-    :root {
-      --bg: #0b1220;
-      --panel: #111b2e;
-      --panel-2: #0e1726;
-      --border: #22324d;
-      --text: #e6edf7;
-      --muted: #8ea0bd;
-      --accent: #1d6fe8;
-      --accent-hover: #257bf7;
-      --success: #16a34a;
-      --danger: #dc2626;
-      --sidebar-w: 230px;
-    }
+{% extends "layouts/base.html" %}
+{% block title %}Obuna so'rovlari — SinfRoom{% endblock %}
+{% block active_page %}requests{% endblock %}
 
-    * { box-sizing: border-box; }
+{% block extra_style %}
+<style>
+  .wrap {
+    width: 100%;
+    max-width: 680px;
+    background: var(--sr-panel);
+    border: 1px solid var(--sr-border);
+    border-radius: var(--sr-radius);
+    padding: 20px;
+    box-shadow: var(--sr-shadow);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+  }
 
-    html, body {
-      margin: 0;
-      padding: 0;
-      min-height: 100%;
-      background: var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
+  .wrap h1 { margin: 0 0 14px; font-size: 1.15rem; color: var(--sr-text); }
 
-    .app-layout { display: flex; min-height: 100vh; }
+  .req-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    border-radius: 12px;
+    background: var(--sr-panel-2);
+    border: 1px solid var(--sr-border);
+    flex-wrap: wrap;
+  }
 
-    .sidebar {
-      width: var(--sidebar-w);
-      flex-shrink: 0;
-      background: var(--panel-2);
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 18px 14px;
-      z-index: 30;
-    }
+  .req-row:last-child { margin-bottom: 0; }
+  .user-link { color: var(--sr-accent); text-decoration: none; font-weight: 700; }
+  .user-link:hover { text-decoration: underline; }
+  .actions { display: flex; gap: 8px; }
+  .actions form { margin: 0; }
 
-    .brand-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 4px 8px 16px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 14px;
-    }
+  .btn-accept, .btn-reject {
+    padding: 8px 13px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #ffffff;
+    cursor: pointer;
+  }
 
-    .brand-name { font-size: 18px; font-weight: 800; color: #ffffff; text-decoration: none; }
+  .btn-accept { background: var(--sr-ok); }
+  .btn-accept:hover { filter: brightness(1.08); }
+  .btn-reject { background: var(--sr-danger); }
+  .btn-reject:hover { filter: brightness(1.08); }
 
-    .live-pill {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      padding: 3px 7px;
-      border-radius: 999px;
-      background: rgba(34, 197, 94, 0.16);
-      color: #4ade80;
-      border: 1px solid rgba(34, 197, 94, 0.35);
-    }
+  .empty { margin: 0; color: var(--sr-muted); font-size: 0.9rem; }
 
-    .nav-list { display: flex; flex-direction: column; gap: 6px; }
+  .alert-list { display: flex; flex-direction: column; gap: 8px; max-width: 680px; margin-bottom: 12px; }
 
-    .nav-link {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 12px;
-      border-radius: 10px;
-      color: var(--text);
-      text-decoration: none;
-      font-size: 14px;
-      font-weight: 500;
-      border: 1px solid transparent;
-    }
+  .alert-item {
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: var(--sr-info-bg);
+    border: 1px solid var(--sr-info-border);
+    color: var(--sr-info-text);
+    font-size: 0.85rem;
+  }
 
-    .nav-link:hover { background: rgba(255, 255, 255, 0.05); border-color: var(--border); }
-    .nav-link.active {
-      background: rgba(29, 111, 232, 0.22);
-      border-color: rgba(59, 130, 246, 0.55);
-      color: #ffffff;
-      font-weight: 600;
-    }
+  @media (max-width: 560px) {
+    .wrap { padding: 14px; }
+    .req-row { flex-direction: column; align-items: flex-start; }
+    .actions { width: 100%; }
+    .actions form, .btn-accept, .btn-reject { flex: 1 1 auto; width: 100%; }
+  }
+</style>
+{% endblock %}
 
-    .nav-badge {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: rgba(29, 111, 232, 0.3);
-      color: #93c5fd;
-    }
+{% block content %}
+{% if messages %}
+  <div class="alert-list">
+    {% for message in messages %}
+      <div class="alert-item">{{ message }}</div>
+    {% endfor %}
+  </div>
+{% endif %}
 
-    .sidebar-footer {
-      border-top: 1px solid var(--border);
-      padding-top: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+<div class="wrap">
+  <h1>Obuna so'rovlari</h1>
 
-    .user-box {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-    }
-
-    .user-handle { font-size: 13px; font-weight: 700; color: #ffffff; }
-    .user-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
-    .logout-form { margin: 0; }
-
-    .logout-btn {
-      width: 100%;
-      padding: 8px 10px;
-      border-radius: 9px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .logout-btn:hover { background: rgba(255, 255, 255, 0.05); }
-
-    .main-area {
-      flex: 1 1 auto;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      padding: 18px;
-      gap: 14px;
-    }
-
-    .topbar-card {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 16px;
-    }
-
-    .topbar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-
-    .menu-toggle {
-      display: none;
-      padding: 7px 11px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--text);
-      cursor: pointer;
-    }
-
-    .chip-btn {
-      padding: 7px 12px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--text);
-      text-decoration: none;
-      font-size: 13px;
-      font-weight: 600;
-    }
-
-    .chip-btn.primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
-
-    .alert-list { display: flex; flex-direction: column; gap: 8px; max-width: 680px; }
-
-    .alert-item {
-      padding: 10px 14px;
-      border-radius: 10px;
-      background: rgba(29, 111, 232, 0.16);
-      border: 1px solid rgba(59, 130, 246, 0.45);
-      font-size: 13px;
-    }
-
-    .wrap {
-      width: 100%;
-      max-width: 680px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-    }
-
-    h1 { margin: 0 0 14px; font-size: 18px; color: #ffffff; }
-
-    .req-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 12px 14px;
-      margin-bottom: 8px;
-      border-radius: 10px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      flex-wrap: wrap;
-    }
-
-    .req-row:last-child { margin-bottom: 0; }
-    .user-link { color: #93c5fd; text-decoration: none; font-weight: 600; }
-    .user-link:hover { text-decoration: underline; }
-    .actions { display: flex; gap: 8px; }
-    .actions form { margin: 0; }
-
-    .btn-accept, .btn-reject {
-      padding: 7px 12px;
-      border-radius: 9px;
-      border: none;
-      font-size: 13px;
-      font-weight: 700;
-      color: #ffffff;
-      cursor: pointer;
-    }
-
-    .btn-accept { background: var(--success); }
-    .btn-reject { background: var(--danger); }
-    .empty { margin: 0; color: var(--muted); font-size: 14px; }
-
-    .backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.55);
-      z-index: 25;
-    }
-
-    @media (max-width: 860px) {
-      .menu-toggle { display: inline-flex; }
-      .sidebar {
-        position: fixed;
-        top: 0;
-        bottom: 0;
-        left: 0;
-        transform: translateX(-100%);
-        transition: transform 0.2s ease;
-      }
-      .sidebar.open { transform: translateX(0); }
-      .backdrop.open { display: block; }
-      .main-area { padding: 12px; }
-    }
-
-    @media (max-width: 560px) {
-      .topbar-card { flex-wrap: wrap; padding: 10px 12px; }
-      .topbar-card { flex-wrap: nowrap; }
-      .topbar-left { flex: 1; }
-      .topbar-left .chip-btn { display: none; }
-      .wrap { padding: 14px; }
-      .req-row { flex-direction: column; align-items: flex-start; }
-      .actions { width: 100%; }
-      .actions form, .btn-accept, .btn-reject { flex: 1 1 auto; width: 100%; }
-    }
-  </style>
-</head>
-<body>
-  <div class="app-layout">
-    <aside id="sidebar" class="sidebar">
-      <div>
-        <div class="brand-row">
-          <a class="brand-name" href="{% url 'feed:home' %}">SinfRoom</a>
-          <span class="live-pill">LIVE</span>
-        </div>
-
-        <nav class="nav-list">
-          <a class="nav-link" href="{% url 'feed:home' %}">Lenta</a>
-          <a class="nav-link" href="{% url 'chat:room' %}">Chatlar</a>
-          <a class="nav-link" href="{% url 'games:lobby' %}">O‘yin xonalari</a>
-          {% if request.user.is_private %}
-          <a class="nav-link active" href="{% url 'accounts:follow_requests' %}">
-            <span>Obuna so‘rovlari</span>
-            {% if requests %}
-              <span class="nav-badge">{{ requests|length }}</span>
-            {% endif %}
-          </a>
-          {% endif %}
-          {% if request.user.is_authenticated and request.user.username %}
-            <a class="nav-link" href="{% url 'accounts:profile' request.user.username %}">
-              Profilim (@{{ request.user.username }})
-            </a>
-          {% endif %}
-        </nav>
-      </div>
-
-      <div class="sidebar-footer">
-        <div class="user-box">
-          <div class="user-handle">@{{ request.user.username|default:"mehmon" }}</div>
-          <div class="user-sub">Faol sessiya</div>
-        </div>
-        <form class="logout-form" method="post" action="{% url 'accounts:logout' %}">
+  {% for req in requests %}
+    <div class="req-row">
+      <a class="user-link" href="{% url 'accounts:profile' req.follower.username %}">
+        @{{ req.follower.username }}
+      </a>
+      <div class="actions">
+        <form method="post" action="{% url 'accounts:follow_requests' %}">
           {% csrf_token %}
-          <button type="submit" class="logout-btn">Chiqish</button>
+          <input type="hidden" name="follow_id" value="{{ req.id }}" />
+          <input type="hidden" name="action" value="accept" />
+          <button type="submit" class="btn-accept">Qabul qilish</button>
+        </form>
+        <form method="post" action="{% url 'accounts:follow_requests' %}">
+          {% csrf_token %}
+          <input type="hidden" name="follow_id" value="{{ req.id }}" />
+          <input type="hidden" name="action" value="reject" />
+          <button type="submit" class="btn-reject">Rad etish</button>
         </form>
       </div>
-    </aside>
-
-    <div id="backdrop" class="backdrop"></div>
-
-    <main class="main-area">
-      <div class="topbar-card">
-        <div class="topbar-left">
-          <button id="menuToggle" class="menu-toggle" type="button" aria-label="Menyu">☰</button>
-          <a class="chip-btn" href="{% url 'feed:home' %}">Lenta</a>
-          <a class="chip-btn" href="{% url 'chat:room' %}">Chat</a>
-          <a class="chip-btn" href="{% url 'games:lobby' %}">Xonalar</a>
-          {% if request.user.is_private %}
-          <a class="chip-btn primary" href="{% url 'accounts:follow_requests' %}">So‘rovlar</a>
-          {% endif %}
-        </div>
-        {% if request.user.is_authenticated and request.user.username %}
-          <a class="chip-btn primary" href="{% url 'accounts:profile' request.user.username %}">
-            @{{ request.user.username }}
-          </a>
-        {% endif %}
-      </div>
-
-      {% if messages %}
-        <div class="alert-list">
-          {% for message in messages %}
-            <div class="alert-item">{{ message }}</div>
-          {% endfor %}
-        </div>
-      {% endif %}
-
-      <div class="wrap">
-        <h1>Obuna so‘rovlari</h1>
-
-        {% for req in requests %}
-          <div class="req-row">
-            <a class="user-link" href="{% url 'accounts:profile' req.follower.username %}">
-              @{{ req.follower.username }}
-            </a>
-            <div class="actions">
-              <form method="post" action="{% url 'accounts:follow_requests' %}">
-                {% csrf_token %}
-                <input type="hidden" name="follow_id" value="{{ req.id }}" />
-                <input type="hidden" name="action" value="accept" />
-                <button type="submit" class="btn-accept">Accept</button>
-              </form>
-              <form method="post" action="{% url 'accounts:follow_requests' %}">
-                {% csrf_token %}
-                <input type="hidden" name="follow_id" value="{{ req.id }}" />
-                <input type="hidden" name="action" value="reject" />
-                <button type="submit" class="btn-reject">Reject</button>
-              </form>
-            </div>
-          </div>
-        {% empty %}
-          <p class="empty">Kutilayotgan so‘rovlar yo‘q.</p>
-        {% endfor %}
-      </div>
-    </main>
-  </div>
-
-  <script>
-    (() => {
-      const sidebar = document.getElementById("sidebar");
-      const backdrop = document.getElementById("backdrop");
-      const menuToggle = document.getElementById("menuToggle");
-
-      function setSidebar(open) {
-        sidebar?.classList.toggle("open", open);
-        backdrop?.classList.toggle("open", open);
-      }
-
-      menuToggle?.addEventListener("click", () => setSidebar(!sidebar?.classList.contains("open")));
-      backdrop?.addEventListener("click", () => setSidebar(false));
-    })();
-  </script>
-</body>
-</html>
+    </div>
+  {% empty %}
+    <p class="empty">Kutilayotgan so'rovlar yo'q.</p>
+  {% endfor %}
+</div>
+{% endblock %}
