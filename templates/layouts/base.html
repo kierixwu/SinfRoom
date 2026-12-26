@@ -5,74 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
   <title>{% block title %}SinfRoom{% endblock %}</title>
   {% include "partials/theme_init.html" %}
-  {% block extra_style %}{% endblock %}
 
   <style>
-    /* ===== Unified SinfRoom — Instagram-style Liquid Glass ===== */
+    /* ===== Unified SinfRoom — layout & shared components (tokens live in theme_init) ===== */
     :root {
       --sr-font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
       --sr-font-size: 1rem;
       --sr-radius: 18px;
       --sr-radius-sm: 10px;
-      --sr-shadow: 0 25px 55px -12px rgba(0,0,0,0.5);
-      --sr-glass-bg: rgba(255,255,255,0.04);
-      --sr-glass-border: rgba(255,255,255,0.10);
-      --sr-glass-highlight: rgba(255,255,255,0.20);
-      --sr-gradient-border: linear-gradient(135deg, rgba(255,255,255,0.2), rgba(255,255,255,0.05));
-      color-scheme: dark;
     }
 
     /* --- Font size steps --- */
     [data-font-size="small"] { --sr-font-size: 0.85rem; }
     [data-font-size="medium"] { --sr-font-size: 1rem; }
     [data-font-size="large"] { --sr-font-size: 1.15rem; }
-
-    /* --- Theme variants --- */
-    [data-theme="dark"] {
-      --sr-bg: #000000;
-      --sr-panel: rgba(10,10,10,0.55);
-      --sr-panel-2: rgba(20,20,20,0.45);
-      --sr-sidebar: #000000;
-      --sr-border: rgba(255,255,255,0.08);
-      --sr-border-strong: rgba(255,255,255,0.16);
-      --sr-text: #fafafa;
-      --sr-muted: #a8a8a8;
-      --sr-accent: #0095f6;
-      --sr-accent-hover: #0078d4;
-      --sr-active-bg: rgba(255,255,255,0.08);
-      --sr-active-border: rgba(255,255,255,0.24);
-      --sr-hover: rgba(255,255,255,0.04);
-      --sr-input-bg: rgba(0,0,0,0.55);
-      --sr-ok: #16a34a;
-      --sr-danger: #dc2626;
-      --sr-glass-bg: rgba(20,20,20,0.6);
-      --sr-glass-border: rgba(255,255,255,0.10);
-      --sr-glass-highlight: rgba(255,255,255,0.18);
-      color-scheme: dark;
-    }
-
-    [data-theme="light"] {
-      --sr-bg: #fafafa;
-      --sr-panel: rgba(255,255,255,0.85);
-      --sr-panel-2: rgba(245,245,245,0.7);
-      --sr-sidebar: #ffffff;
-      --sr-border: rgba(0,0,0,0.06);
-      --sr-border-strong: rgba(0,0,0,0.10);
-      --sr-text: #111827;
-      --sr-muted: #6b7280;
-      --sr-accent: #0095f6;
-      --sr-accent-hover: #0078d4;
-      --sr-active-bg: rgba(0,149,246,0.10);
-      --sr-active-border: rgba(0,149,246,0.35);
-      --sr-hover: rgba(0,0,0,0.03);
-      --sr-input-bg: rgba(255,255,255,0.9);
-      --sr-ok: #16a34a;
-      --sr-danger: #dc2626;
-      --sr-glass-bg: rgba(255,255,255,0.85);
-      --sr-glass-border: rgba(0,0,0,0.08);
-      --sr-glass-highlight: rgba(255,255,255,0.95);
-      color-scheme: light;
-    }
 
     /* --- Variant themes --- */
     [data-variant="ocean"] {
@@ -104,13 +50,13 @@
       transition: background-color 0.35s ease, color 0.35s ease;
       overflow-x: hidden;
     }
+    body.sr-no-scroll { overflow: hidden; }
     a { color: inherit; text-decoration: none; }
-
-    /* Custom scrollbar */
-    * { scrollbar-width: thin; scrollbar-color: var(--sr-border-strong) transparent; }
-    *::-webkit-scrollbar { width: 7px; height: 7px; }
-    *::-webkit-scrollbar-track { background: transparent; }
-    *::-webkit-scrollbar-thumb { background: var(--sr-border-strong); border-radius: 999px; }
+    :focus-visible { outline: 2px solid var(--sr-accent); outline-offset: 2px; }
+    .sr-visually-hidden {
+      position: absolute !important; width: 1px; height: 1px; overflow: hidden;
+      clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; padding: 0; margin: -1px;
+    }
 
     /* ===== Shell ===== */
     .sr-shell {
@@ -130,32 +76,34 @@
       gap: 16px;
       position: sticky;
       top: 0;
+      height: 100vh;
       min-height: 100vh;
       overflow-y: auto;
-      z-index: 20;
+      z-index: 105;
     }
 
     .sr-brand {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       padding: 4px 8px 14px;
       border-bottom: 1px solid var(--sr-border);
     }
     .sr-brand-name { font-size: 1.2rem; font-weight: 800; color: var(--sr-text); letter-spacing: -0.02em; }
     .sr-brand-tag {
       font-size: 0.68rem; font-weight: 700; padding: 3px 8px; border-radius: 999px;
-      background: var(--sr-active-bg); color: #bae6fd; border: 1px solid var(--sr-accent);
+      background: var(--sr-active-bg); color: var(--sr-accent); border: 1px solid var(--sr-active-border);
     }
 
     .sr-nav { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
     .sr-nav a {
       display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px;
       color: var(--sr-text); font-weight: 600; font-size: 0.93rem; border: 1px solid transparent;
-      white-space: nowrap; transition: background 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap; transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     }
     .sr-nav a:hover { background: var(--sr-panel); border-color: var(--sr-border); }
-    .sr-nav a.is-active { background: var(--sr-active-bg); border-color: var(--sr-active-border); color: #fff; }
+    .sr-nav a.is-active { background: var(--sr-active-bg); border-color: var(--sr-active-border); color: var(--sr-text); font-weight: 700; }
 
     .sr-sidebar-foot {
       border-top: 1px solid var(--sr-border); padding-top: 12px;
@@ -169,7 +117,8 @@
 
     /* ===== Main ===== */
     .sr-main {
-      padding: 20px 22px; max-width: 1100px; width: 100%; margin: 0 auto;
+      padding: 20px 22px 120px;
+      max-width: 1100px; width: 100%; margin: 0 auto;
       align-self: start; min-width: 0;
     }
 
@@ -183,14 +132,16 @@
       padding: 10px 16px;
       margin-bottom: 16px;
       background: var(--sr-panel);
-      border: 1px solid var(--sr-border);
+      border: 1px solid var(--sr-glass-border);
       border-radius: var(--sr-radius);
       backdrop-filter: blur(20px) saturate(180%);
       -webkit-backdrop-filter: blur(20px) saturate(180%);
-      border: 1px solid var(--sr-glass-border);
       box-shadow: var(--sr-shadow);
     }
+    .sr-topbar .sr-brand { border-bottom: none; padding: 0; }
     .sr-btn-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .sr-topbar-center { flex: 1; justify-content: center; }
+    .sr-theme-toggle { padding: 8px 11px; }
 
     /* ===== Buttons & Inputs ===== */
     button, .btn, a.btn {
@@ -201,6 +152,7 @@
       color: var(--sr-text);
       font-size: 0.9rem;
       font-weight: 600;
+      font-family: inherit;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -210,12 +162,15 @@
       transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
     }
     button:hover, .btn:hover, a.btn:hover { border-color: var(--sr-accent); background: var(--sr-hover); }
+    button:active, .btn:active, a.btn:active { transform: scale(0.98); }
     button.primary, .btn.primary, a.btn.primary {
       background: var(--sr-accent); border-color: var(--sr-accent); color: #fff;
     }
-    button.primary:hover, .btn.primary:hover, a.btn.primary:hover { background: var(--sr-accent-hover); }
+    button.primary:hover, .btn.primary:hover, a.btn.primary:hover { background: var(--sr-accent-hover); border-color: var(--sr-accent-hover); }
     button.accept, .btn.accept { background: var(--sr-ok); border-color: var(--sr-ok); color: #fff; }
-    button.reject, .btn.reject, .btn-danger { background: var(--sr-danger); border-color: var(--sr-danger); color: #fff; }
+    button.reject, .btn.reject, .btn-danger, button.danger, .btn.danger, button.btn-danger {
+      background: var(--sr-danger); border-color: var(--sr-danger); color: #fff;
+    }
     button:disabled, .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-full { width: 100%; }
 
@@ -225,8 +180,9 @@
       background: var(--sr-input-bg); color: var(--sr-text); font-size: 0.92rem;
       font-family: inherit;
     }
-    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--sr-active-border); }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--sr-active-border); box-shadow: 0 0 0 3px var(--sr-active-bg); }
     textarea { min-height: 90px; resize: vertical; }
+    input[type="checkbox"], input[type="radio"] { width: auto; }
 
     /* ===== Cards ===== */
     .card {
@@ -251,10 +207,12 @@
     .status-pill {
       display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem;
       padding: 5px 11px; border-radius: 999px; background: var(--sr-active-bg);
-      color: #bae6fd; border: 1px solid var(--sr-accent);
+      color: var(--sr-accent); border: 1px solid var(--sr-active-border);
     }
     .role-pill { background: rgba(168, 85, 247, 0.16); border-color: #a855f7; color: #e9d5ff; }
     .phase-pill { background: rgba(234, 179, 8, 0.15); border-color: #eab308; color: #fef08a; }
+    [data-theme="light"] .role-pill { color: #6b21a8; }
+    [data-theme="light"] .phase-pill { color: #854d0e; }
 
     /* ===== Lists ===== */
     .list-row {
@@ -266,7 +224,7 @@
     /* ===== Toast ===== */
     .sr-toast-stack {
       position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
-      z-index: 120; display: flex; flex-direction: column; align-items: center;
+      z-index: 140; display: flex; flex-direction: column; align-items: center;
       gap: 8px; pointer-events: none; width: min(92vw, 420px);
     }
     .sr-toast {
@@ -277,7 +235,7 @@
       box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 14px 32px rgba(0,0,0,0.45);
       animation: srToastIn 0.32s cubic-bezier(0.22, 1.25, 0.36, 1) both; text-align: center;
     }
-    [data-theme="light"] .sr-toast { color: #111827; background: rgba(255,255,255,0.90); border-color: rgba(0,0,0,0.08); }
+    [data-theme="light"] .sr-toast { color: #111827; background: rgba(255,255,255,0.95); border-color: rgba(15,23,42,0.10); box-shadow: 0 12px 28px rgba(15,23,42,0.14); }
     .sr-toast.is-error { border-color: rgba(255, 48, 64, 0.55); color: #ff6b78; }
     .sr-toast.is-success { border-color: rgba(34, 197, 94, 0.50); }
     .sr-toast.is-leaving { opacity: 0; transform: translateY(-10px) scale(0.95); transition: opacity 0.2s ease, transform 0.2s ease; }
@@ -285,14 +243,14 @@
 
     /* ===== Modals ===== */
     .sr-modal {
-      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.45); backdrop-filter: blur(8px);
-      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60;
+      position: fixed; inset: 0; background: var(--sr-overlay); backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 130;
     }
     .sr-modal.is-open { display: flex; }
     .sr-modal-card {
       width: 100%; max-width: 480px; background: var(--sr-panel); border: 1px solid var(--sr-border);
       border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 16px;
-      max-height: 86vh; overflow-y: auto; box-shadow: var(--sr-shadow);
+      max-height: 86vh; max-height: 86dvh; overflow-y: auto; box-shadow: var(--sr-shadow);
       backdrop-filter: blur(28px) saturate(200%);
       -webkit-backdrop-filter: blur(28px) saturate(200%);
     }
@@ -305,38 +263,45 @@
 
     /* ===== Mobile ===== */
     .sr-menu-btn { display: none; }
-    .sr-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 40; display: none; }
+    .sr-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 100; display: none; }
     .sr-backdrop.is-open { display: block; }
 
     @media (max-width: 980px) {
       .sr-shell { display: block; }
       .sr-shell > .sr-sidebar {
         position: fixed; top: 0; bottom: 0; left: 0;
-        width: min(270px, 82vw); min-height: 0; padding: 18px 14px;
-        overflow-y: auto; z-index: 45; transform: translateX(-100%);
+        width: min(270px, 82vw); height: 100vh; min-height: 0; padding: 18px 14px;
+        overflow-y: auto; transform: translateX(-100%);
         visibility: hidden; transition: transform 0.2s ease, visibility 0.2s;
       }
       .sr-shell > .sr-sidebar.is-open { transform: translateX(0); visibility: visible; }
       .sr-sidebar .sr-nav { flex-direction: column; flex-wrap: nowrap; }
       .sr-sidebar .sr-nav a { flex: 0 0 auto; justify-content: flex-start; font-size: 0.93rem; padding: 11px 12px; }
-      .sr-shell > .sr-main { padding: 12px; max-width: 100%; }
-      .sr-main > .sr-topbar { flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 10px; padding: 8px 10px; }
+      .sr-shell > .sr-main { padding: 12px 12px 112px; max-width: 100%; }
+      .sr-main > .sr-topbar { flex-wrap: nowrap; gap: 8px; padding: 8px 10px; }
       .sr-menu-btn { display: inline-flex; flex: 0 0 auto; width: 42px; height: 40px;
         padding: 0; align-items: center; justify-content: center; font-size: 1.1rem; }
       .sr-shell input:not([type="file"]), .sr-shell select, .sr-shell textarea { font-size: 16px !important; }
       .sr-main { min-width: 0; overflow-wrap: anywhere; }
     }
 
-    .sr-main > .sr-topbar > .sr-btn-group:first-of-type,
-    .sr-main > .sr-topbar > .sr-btn-group:nth-child(2) {
-      /* hide legacy left/right groups on mobile if needed */
+    @media (max-width: 760px) {
+      .sr-topbar-center { display: none; }
+      .sr-topbar .sr-username-link { display: none; }
+    }
+
+    @media (max-width: 520px) {
+      .sr-topbar { gap: 6px; }
+      .sr-topbar form.sr-logout-form { display: none; }
+      .sr-topbar .sr-theme-toggle { padding: 8px 10px; }
     }
   </style>
+  {% block extra_style %}{% endblock %}
 </head>
-<body>
+<body class="{% block body_class %}{% endblock %}" {% block body_attrs %}{% endblock %}>
   <div class="sr-shell">
     {% block sidebar %}
-    <aside class="sr-sidebar">
+    <aside class="sr-sidebar" id="sr-sidebar" aria-label="Asosiy menyu">
       <div>
         <div class="sr-brand">
           <span class="sr-brand-name">SinfRoom</span>
@@ -385,12 +350,12 @@
       {% block topbar %}
       <div class="sr-topbar">
         <div class="sr-btn-group">
-          <button type="button" class="sr-menu-btn" aria-label="Menyu">☰</button>
+          <button type="button" class="sr-menu-btn" aria-label="Menyu" aria-controls="sr-sidebar" aria-expanded="false">☰</button>
           <a class="sr-brand" href="{% url 'feed:home' %}">
             <span class="sr-brand-name">SinfRoom</span>
           </a>
         </div>
-        <div class="sr-btn-group" style="flex:1; justify-content:center; gap:8px;">
+        <div class="sr-btn-group sr-topbar-center">
           <a class="btn" href="{% url 'feed:home' %}">Lenta</a>
           <a class="btn" href="{% url 'chat:room' %}">Chat</a>
           <a class="btn" href="{% url 'games:lobby' %}">Xonalar</a>
@@ -400,10 +365,13 @@
           {% block top_actions %}{% endblock %}
         </div>
         <div class="sr-btn-group">
+          <button type="button" class="sr-theme-toggle" data-theme-toggle title="Mavzuni almashtirish" aria-label="Mavzuni almashtirish">
+            <span data-theme-icon aria-hidden="true">☀️</span>
+          </button>
           <button type="button" class="sr-settings-btn" id="openSettings" title="Sozlamalar" aria-label="Sozlamalar">⚙️</button>
           {% if request.user.is_authenticated and request.user.username %}
-            <a class="btn primary" href="{% url 'accounts:profile' request.user.username %}">@{{ request.user.username }}</a>
-            <form method="post" action="{% url 'accounts:logout' %}" style="display:inline;">
+            <a class="btn primary sr-username-link" href="{% url 'accounts:profile' request.user.username %}">@{{ request.user.username }}</a>
+            <form method="post" action="{% url 'accounts:logout' %}" class="sr-logout-form" style="display:inline;">
               {% csrf_token %}
               <button type="submit" class="btn btn-danger">Chiqish</button>
             </form>
@@ -418,19 +386,19 @@
     </main>
   </div>
 
-  <div id="sr-backdrop" class="sr-backdrop"></div>
-  <div class="sr-toast-stack" id="sr-toast-stack" aria-live="polite"></div>
+  <div id="sr-backdrop" class="sr-backdrop" aria-hidden="true"></div>
+  <div class="sr-toast-stack" id="sr-toast-stack" role="status" aria-live="polite"></div>
 
   <!-- Settings Modal -->
   <div class="sr-modal" id="settingsModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
     <div class="sr-modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <h3 id="settingsTitle">Sozlamalar</h3>
-        <button type="button" class="btn" id="closeSettings">✕</button>
+        <button type="button" class="btn" id="closeSettings" aria-label="Sozlamalarni yopish">✕</button>
       </div>
 
       <div class="setting-row">
-        <label>Korinish rejimi</label>
+        <label for="themeSelect">Ko'rinish rejimi</label>
         <select id="themeSelect">
           <option value="dark">Qora (Dark)</option>
           <option value="light">Yorug' (Light)</option>
@@ -438,7 +406,7 @@
       </div>
 
       <div class="setting-row">
-        <label>Variant rang</label>
+        <label for="variantSelect">Variant rang</label>
         <select id="variantSelect">
           <option value="">Standart</option>
           <option value="ocean">Okean</option>
@@ -449,7 +417,7 @@
       </div>
 
       <div class="setting-row">
-        <label>Shrift o'lchami</label>
+        <label for="fontSizeSelect">Shrift o'lchami</label>
         <select id="fontSizeSelect">
           <option value="small">Kichik</option>
           <option value="medium">O'rta</option>
@@ -464,7 +432,8 @@
     </div>
   </div>
 
-  {% block extra_script %}
+  {% block dock %}{% include "partials/dock.html" %}{% endblock %}
+
   <script>
     /* Global Toast */
     window.srToast = function (message, type = "info") {
@@ -480,81 +449,137 @@
       }, 2400);
     };
 
-    /* Theme & Font Settings */
-    (function(){
+    /* Theme settings, modal and mobile sidebar */
+    (function () {
       const root = document.documentElement;
       const modal = document.getElementById("settingsModal");
       const openBtn = document.getElementById("openSettings");
       const closeBtn = document.getElementById("closeSettings");
       const backdrop = document.getElementById("sr-backdrop");
+      const sidebar = document.querySelector(".sr-shell > .sr-sidebar");
+      const menuBtn = document.querySelector(".sr-menu-btn");
       const themeSelect = document.getElementById("themeSelect");
       const variantSelect = document.getElementById("variantSelect");
       const fontSelect = document.getElementById("fontSizeSelect");
       const saveBtn = document.getElementById("saveSettings");
       const resetBtn = document.getElementById("resetSettings");
+      if (!modal || !themeSelect || !variantSelect || !fontSelect) return;
 
-      function apply() {
-        root.setAttribute("data-theme", themeSelect.value);
-        root.setAttribute("data-variant", variantSelect.value || "");
-        root.setAttribute("data-font-size", fontSelect.value);
-        try {
-          localStorage.setItem("sr-theme", themeSelect.value);
-          localStorage.setItem("sr-variant", variantSelect.value || "");
-          localStorage.setItem("sr-font-size", fontSelect.value);
-        } catch {}
-        window.srToast?.("Sozlamalar saqlandi", "success");
+      // Global theme toggle (bind once; login/register pages hide the dock so this is their fallback)
+      document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
+        if (btn.dataset.themeBound === "1") return;
+        btn.dataset.themeBound = "1";
+        btn.addEventListener("click", () => {
+          const next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+          root.setAttribute("data-theme", next);
+          try { localStorage.setItem("sr-theme", next); } catch {}
+          document.querySelectorAll("[data-theme-icon]").forEach((el) => {
+            el.textContent = next === "light" ? "🌙" : "☀️";
+          });
+        });
+      });
+
+      function isModalOpen() { return modal.classList.contains("is-open"); }
+      function isSidebarOpen() { return Boolean(sidebar?.classList.contains("is-open")); }
+
+      function syncBackdrop() {
+        const open = isModalOpen() || isSidebarOpen();
+        backdrop?.classList.toggle("is-open", open);
+        backdrop?.setAttribute("aria-hidden", String(!open));
+        document.body.classList.toggle("sr-no-scroll", open);
+        menuBtn?.setAttribute("aria-expanded", String(isSidebarOpen()));
       }
 
-      function load() {
-        try {
-          const t = localStorage.getItem("sr-theme") || "dark";
-          const v = localStorage.getItem("sr-variant") || "";
-          const f = localStorage.getItem("sr-font-size") || "medium";
-          themeSelect.value = t;
-          variantSelect.value = v;
-          fontSelect.value = f;
-          root.setAttribute("data-theme", t);
-          root.setAttribute("data-variant", v || "");
-          root.setAttribute("data-font-size", f);
-        } catch {}
+      function openSettings() {
+        const theme = root.getAttribute("data-theme") || "dark";
+        const variant = root.getAttribute("data-variant") || "";
+        const font = root.getAttribute("data-font-size") || "medium";
+        themeSelect.value = theme;
+        variantSelect.value = variant;
+        fontSelect.value = font;
+        modal.classList.add("is-open");
+        modal.setAttribute("aria-hidden", "false");
+        syncBackdrop();
+        closeBtn?.focus();
       }
 
-      openBtn?.addEventListener("click", () => { modal.classList.add("is-open"); modal.setAttribute("aria-hidden","false"); backdrop?.classList.add("is-open"); });
-      closeBtn?.addEventListener("click", () => { modal.classList.remove("is-open"); modal.setAttribute("aria-hidden","true"); backdrop?.classList.remove("is-open"); });
-      backdrop?.addEventListener("click", () => { modal.classList.remove("is-open"); modal.setAttribute("aria-hidden","true"); backdrop?.classList.remove("is-open"); });
-      saveBtn?.addEventListener("click", apply);
+      function closeSettings() {
+        if (!isModalOpen()) return;
+        modal.classList.remove("is-open");
+        modal.setAttribute("aria-hidden", "true");
+        syncBackdrop();
+        openBtn?.focus();
+      }
+
+      function setSidebar(open) {
+        if (!sidebar) return;
+        sidebar.classList.toggle("is-open", open);
+        syncBackdrop();
+      }
+
+      function applySettings(showToast = true) {
+        const theme = themeSelect.value;
+        const variant = variantSelect.value;
+        const font = fontSelect.value;
+        root.setAttribute("data-theme", theme);
+        root.setAttribute("data-variant", variant || "");
+        root.setAttribute("data-font-size", font);
+        try {
+          localStorage.setItem("sr-theme", theme);
+          localStorage.setItem("sr-variant", variant || "");
+          localStorage.setItem("sr-font-size", font);
+        } catch {}
+        document.querySelectorAll("[data-theme-icon]").forEach((el) => {
+          el.textContent = theme === "light" ? "🌙" : "☀️";
+        });
+        if (showToast) window.srToast?.("Sozlamalar saqlandi", "success");
+      }
+
+      openBtn?.addEventListener("click", openSettings);
+      closeBtn?.addEventListener("click", closeSettings);
+      saveBtn?.addEventListener("click", () => {
+        applySettings(true);
+        closeSettings();
+      });
       resetBtn?.addEventListener("click", () => {
         themeSelect.value = "dark"; variantSelect.value = ""; fontSelect.value = "medium";
-        apply();
+        applySettings(false);
+        window.srToast?.("Standart sozlamalar qaytarildi", "success");
       });
-      document.addEventListener("keydown", (e) => { if (e.key === "Escape") { modal.classList.remove("is-open"); modal.setAttribute("aria-hidden","true"); backdrop?.classList.remove("is-open"); } });
 
-      load();
-    })();
+      backdrop?.addEventListener("click", () => {
+        if (isModalOpen()) closeSettings();
+        else setSidebar(false);
+      });
 
-    /* Mobile sidebar toggle */
-    (function(){
-      const sidebar = document.querySelector(".sr-shell > .sr-sidebar");
-      const topbar = document.querySelector(".sr-main > .sr-topbar");
-      const backdrop = document.getElementById("sr-backdrop");
-      const btn = document.createElement("button");
-      btn.type = "button"; btn.className = "sr-menu-btn";
-      btn.setAttribute("aria-label", "Menyu"); btn.setAttribute("aria-expanded", "false"); btn.textContent = "☰";
-      if (sidebar && topbar) {
-        topbar.prepend(btn);
-        function setSidebar(open) {
-          sidebar.classList.toggle("is-open", open);
-          backdrop.classList.toggle("is-open", open);
-          btn.setAttribute("aria-expanded", String(open));
+      menuBtn?.addEventListener("click", () => setSidebar(!isSidebarOpen()));
+      sidebar?.querySelectorAll("a").forEach((link) => {
+        link.addEventListener("click", () => setSidebar(false));
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          if (isModalOpen()) closeSettings();
+          else if (isSidebarOpen()) setSidebar(false);
         }
-        btn.addEventListener("click", () => setSidebar(!sidebar.classList.contains("is-open")));
-        backdrop.addEventListener("click", () => setSidebar(false));
-        document.addEventListener("keydown", (e) => { if (e.key === "Escape") setSidebar(false); });
-      }
+        if (e.key === "Tab" && isModalOpen()) {
+          const focusables = Array.from(
+            modal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
+          ).filter((el) => !el.disabled && el.offsetParent !== null);
+          if (!focusables.length) return;
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+          else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        }
+      });
+
+      window.addEventListener("resize", () => {
+        if (window.innerWidth > 980 && isSidebarOpen()) setSidebar(false);
+      });
     })();
   </script>
-  {% endblock %}
 
-  {% include "partials/dock.html" %}
+  {% block extra_script %}{% endblock %}
 </body>
 </html>

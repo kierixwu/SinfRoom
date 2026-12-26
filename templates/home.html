@@ -3,79 +3,7 @@
 
 {% block extra_style %}
 <style>
-  :root,
-  [data-theme="dark"] {
-    --ig-bg: #000000;
-    --ig-panel: rgba(10,10,10,0.55);
-    --ig-panel-2: rgba(20,20,20,0.45);
-    --ig-border: rgba(255,255,255,0.08);
-    --ig-border-strong: rgba(255,255,255,0.14);
-    --ig-text: #fafafa;
-    --ig-muted: #a8a8a8;
-    --ig-accent: #0095f6;
-    --ig-like: #ed4956;
-    --ig-glass: rgba(255,255,255,0.04);
-    --ig-glass-border: rgba(255,255,255,0.10);
-    --ig-fmt-accent: linear-gradient(135deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
-  }
-  [data-theme="light"] {
-    --ig-bg: #fafafa;
-    --ig-panel: rgba(255,255,255,0.85);
-    --ig-panel-2: rgba(245,245,245,0.7);
-    --ig-border: rgba(0,0,0,0.06);
-    --ig-border-strong: rgba(0,0,0,0.10);
-    --ig-text: #111827;
-    --ig-muted: #6b7280;
-    --ig-accent: #0095f6;
-    --ig-like: #ed4956;
-    --ig-glass: rgba(255,255,255,0.85);
-    --ig-glass-border: rgba(0,0,0,0.08);
-    --ig-fmt-accent: linear-gradient(135deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
-  }
-
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
-    background: var(--sr-bg);
-    color: var(--sr-text);
-    min-height: 100vh;
-    line-height: 1.45;
-  }
-
-  .sr-shell { display: block; min-height: 100vh; }
-  .sr-main {
-    padding: 18px 22px 120px;
-    max-width: 935px;
-    width: 100%;
-    margin: 0 auto;
-  }
-
-  /* Top bar */
-  .sr-topbar {
-    display: flex; justify-content: space-between; align-items: center; gap: 10px;
-    flex-wrap: wrap; padding: 10px 14px; margin-bottom: 14px;
-    background: var(--sr-panel);
-    border: 1px solid var(--sr-border);
-    border-radius: 20px;
-    backdrop-filter: blur(24px) saturate(180%);
-    -webkit-backdrop-filter: blur(24px) saturate(180%);
-    box-shadow: 0 10px 30px rgba(0,0,0,0.35);
-  }
-  .sr-btn-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-
-  .btn, button {
-    padding: 8px 14px; border-radius: 12px; border: 1px solid var(--sr-border-strong);
-    background: var(--sr-input-bg); color: var(--sr-text); font-weight: 600;
-    text-decoration: none; cursor: pointer; font-size: 0.88rem;
-    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
-  }
-  .btn:hover, button:hover { background: var(--sr-hover); border-color: var(--sr-accent); }
-  .btn.primary, button.primary { background: var(--sr-accent); border-color: transparent; color: #fff; }
-  .btn.primary:hover, button.primary:hover { background: var(--sr-accent-hover); }
-  .btn-full { width: 100%; }
-
-  .theme-toggle-btn { gap: 7px; font-size: 0.84rem; }
+  .sr-main { max-width: 980px; }
 
   /* Search bar liquid glass */
   .lg-home-search-wrap { position: relative; margin-bottom: 14px; z-index: 25; }
@@ -93,7 +21,7 @@
   }
   .lg-home-search:focus-within {
     border-color: var(--sr-accent);
-    box-shadow: inset 0 1px 1px var(--sr-glass-highlight), 0 0 0 4px rgba(0, 149, 246, 0.16);
+    box-shadow: inset 0 1px 1px var(--sr-glass-highlight), 0 0 0 4px var(--sr-active-bg);
     transform: translateY(-1px);
   }
   .lg-home-search-icon { width: 19px; height: 19px; color: var(--sr-muted); flex-shrink: 0; }
@@ -158,16 +86,6 @@
   }
 
   /* Stories */
-  .card {
-    background: var(--sr-panel);
-    border: 1px solid var(--sr-border);
-    border-radius: 18px;
-    padding: 16px;
-    margin-bottom: 16px;
-    box-shadow: var(--sr-shadow);
-    backdrop-filter: blur(24px) saturate(180%);
-    -webkit-backdrop-filter: blur(24px) saturate(180%);
-  }
   .stories-row {
     display: flex; gap: 14px; overflow-x: auto; padding: 4px 2px 8px;
     scrollbar-width: thin;
@@ -270,8 +188,8 @@
   .story-upload-thumb img { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; display: block; }
   .form-error {
     display: none; margin-top: 8px; padding: 8px 10px; border-radius: 10px;
-    background: rgba(255, 48, 64, 0.14); border: 1px solid rgba(255, 48, 64, 0.45);
-    color: #ff6b78; font-size: 0.82rem;
+    background: var(--sr-danger-bg); border: 1px solid var(--sr-danger-border);
+    color: var(--sr-danger-text); font-size: 0.82rem;
   }
 
   /* Feed posts */
@@ -351,8 +269,8 @@
     border-radius: 999px; display: inline-flex; align-items: center; gap: 6px; font-size: 0.9rem;
   }
   .ig-icon-btn:hover { background: var(--sr-hover); border-color: transparent; transform: scale(1.06); }
-  .ig-icon-btn.is-liked { color: var(--ig-like); }
-  .ig-icon-btn.is-liked svg { fill: var(--ig-like); stroke: var(--ig-like); }
+  .ig-icon-btn.is-liked { color: var(--sr-like); }
+  .ig-icon-btn.is-liked svg { fill: var(--sr-like); stroke: var(--sr-like); }
   .ig-likes-line { font-size: 0.88rem; font-weight: 700; color: var(--sr-text); margin-bottom: 6px; }
   .post-body {
     font-size: 0.93rem; color: var(--sr-text); margin-bottom: 8px;
@@ -406,12 +324,13 @@
     from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); }
   }
   .sr-lightbox {
-    position: fixed; inset: 0; z-index: 110; display: none;
+    position: fixed; inset: 0; z-index: 150; display: none;
     align-items: center; justify-content: center; padding: 20px;
     background: rgba(0,0,0,0.86); backdrop-filter: blur(22px);
     -webkit-backdrop-filter: blur(22px);
   }
   .sr-lightbox.is-open { display: flex; }
+  .sr-lightbox img[src=""], .sr-lightbox img:not([src]) { display: none; }
   .sr-lightbox img {
     max-width: min(94vw, 1100px); max-height: 88vh;
     border-radius: 16px; object-fit: contain;
@@ -425,18 +344,12 @@
   }
 
   @media (max-width: 1024px) { .suggest-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  @media (max-width: 900px) {
-    .sr-shell { grid-template-columns: 1fr; }
-    .sr-main { padding: 14px; }
-    .grid-2 { grid-template-columns: 1fr; }
-  }
   @media (max-width: 640px) {
     .suggest-grid {
       display: flex; flex-direction: row; gap: 10px; overflow-x: auto;
       padding-bottom: 6px; scroll-snap-type: x proximity;
     }
     .suggest-item { flex: 0 0 132px; scroll-snap-align: start; }
-    .sr-topbar { padding: 10px 12px; }
     .lg-home-search { padding: 6px 6px 6px 12px; gap: 6px; }
     .lg-home-submit { padding: 8px 13px; font-size: 0.82rem; }
     .comment-form { flex-direction: column; }
@@ -447,34 +360,6 @@
 {% endblock %}
 
 {% block content %}
-<div class="sr-topbar">
-  <div class="sr-btn-group">
-    <a class="sr-brand" href="{% url 'feed:home' %}">
-      <span class="sr-brand-name">SinfRoom</span>
-      <span class="sr-brand-tag">IG</span>
-    </a>
-    <button type="button" onclick="history.back()">Orqaga</button>
-    <button type="button" onclick="history.forward()">Oldinga</button>
-    <button type="button" class="theme-toggle-btn" data-theme-toggle title="Mavzuni almashtirish">
-      <span data-theme-icon>☀️</span>
-    </button>
-  </div>
-  <div class="sr-btn-group">
-    {% if request.user.is_private %}
-    <a class="btn" href="{% url 'accounts:follow_requests' %}">So'rovlar</a>
-    {% endif %}
-    {% if request.user.is_authenticated and request.user.username %}
-      <a class="btn primary" href="{% url 'accounts:profile' request.user.username %}">@{{ request.user.username }}</a>
-      <form method="post" action="{% url 'accounts:logout' %}" style="display:inline;">
-        {% csrf_token %}
-        <button type="submit">Chiqish</button>
-      </form>
-    {% else %}
-      <a class="btn primary" href="{% url 'accounts:login' %}">Kirish</a>
-    {% endif %}
-  </div>
-</div>
-
 <div class="lg-home-search-wrap" id="home-search-wrap">
   <form class="lg-home-search" method="get" action="{% url 'accounts:search' %}" id="home-search-form">
     <svg class="lg-home-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -546,16 +431,20 @@
 {% endif %}
 
 <section class="card ig-composer-card" aria-label="Yangi post yoki story yaratish">
-  <div class="ig-composer-tabs" role="tablist">
-    <button type="button" class="ig-composer-tab is-active" data-composer-tab="post">✍️ Yangi Post</button>
-    <button type="button" class="ig-composer-tab" data-composer-tab="story">🎞 Yangi Story</button>
+  <div class="ig-composer-tabs" role="tablist" aria-label="Post turi">
+    <button type="button" class="ig-composer-tab is-active" role="tab" aria-selected="true" aria-controls="composer-pane-post" id="composer-tab-post" data-composer-tab="post">✍️ Yangi Post</button>
+    <button type="button" class="ig-composer-tab" role="tab" aria-selected="false" aria-controls="composer-pane-story" id="composer-tab-story" data-composer-tab="story">🎞 Yangi Story</button>
   </div>
 
-  <div class="ig-composer-pane is-active" data-composer-pane="post">
+  <div class="ig-composer-pane is-active" data-composer-pane="post" id="composer-pane-post" role="tabpanel" aria-labelledby="composer-tab-post">
     <form method="post" enctype="multipart/form-data">
       {% csrf_token %}
       <input type="hidden" name="action" value="create_post">
-      {{ post_form.body }}
+      <textarea name="body" id="id_post_body" rows="3" placeholder="Sinfdoshlaringiz bilan nimani bo'lishasiz?" aria-label="Post matni">{{ post_form.body.value|default:"" }}</textarea>
+      <div class="form-error" id="post-form-error"{% if not post_form.errors %} style="display:none;"{% endif %} role="alert">
+        {% for error in post_form.non_field_errors %}{{ error }}{% if not forloop.last %}<br>{% endif %}{% endfor %}
+        {% for field in post_form %}{% for error in field.errors %}{{ error }}{% if not forloop.last %}<br>{% endif %}{% endfor %}{% endfor %}
+      </div>
       <div class="media-pickers">
         <label class="file-pill">
           <span>🖼 Rasm</span>
@@ -575,7 +464,7 @@
     </form>
   </div>
 
-  <div class="ig-composer-pane" data-composer-pane="story">
+  <div class="ig-composer-pane" data-composer-pane="story" id="composer-pane-story" role="tabpanel" aria-labelledby="composer-tab-story">
     <form method="post" enctype="multipart/form-data" id="create-story-form" novalidate>
       {% csrf_token %}
       <input type="hidden" name="action" value="create_story">
@@ -592,8 +481,11 @@
       <input type="file" name="image" id="id_story_image" accept="image/*" style="display:none;">
       <input type="file" name="video" id="id_story_video" accept="video/mp4,video/webm,video/ogg,video/*" style="display:none;">
 
-      {{ story_form.caption }}
-      <div class="form-error" id="story-form-error"></div>
+      <input type="text" name="caption" id="id_story_caption" placeholder="Story sarlavhasi (ixtiyoriy)" aria-label="Story sarlavhasi" value="{{ story_form.caption.value|default:"" }}">
+      <div class="form-error" id="story-form-error"{% if story_form.errors %} style="display:block;"{% else %} role="alert"{% endif %}>
+        {% for error in story_form.non_field_errors %}{{ error }}{% if not forloop.last %}<br>{% endif %}{% endfor %}
+        {% for field in story_form %}{% for error in field.errors %}{{ error }}{% if not forloop.last %}<br>{% endif %}{% endfor %}{% endfor %}
+      </div>
 
       <div class="post-actions-row">
         <span class="muted">24 soat faol turadi</span>
@@ -679,7 +571,7 @@
           <p class="post-body" data-post-body="{{ post.id }}" style="display:none;"></p>
         {% endif %}
         {% if post.author == request.user %}
-          <div class="ig-edit-box" data-edit-box="{{ post.id }}">
+          <div class="ig-edit-box" data-edit-box="{{ post.id }}" data-edit-url="{% url 'feed:edit_post_ajax' post_id=post.id %}">
             <textarea rows="2" data-edit-input="{{ post.id }}">{{ post.body }}</textarea>
             <div class="sr-btn-group">
               <button type="button" class="primary" data-edit-save="{{ post.id }}">Saqlash</button>
@@ -712,11 +604,11 @@
             {% endfor %}
           </div>
           <div class="comment-error" data-comment-error></div>
-          <form method="post" class="comment-form" data-ajax-comment-form>
+          <form method="post" class="comment-form" data-ajax-comment-form data-comment-url="{% url 'feed:add_comment_ajax' post.id %}">
             {% csrf_token %}
             <input type="hidden" name="action" value="comment">
             <input type="hidden" name="post_id" value="{{ post.id }}">
-            {{ comment_form.body }}
+            <input type="text" name="body" id="comment-body-{{ post.id }}" placeholder="Izoh yozing..." autocomplete="off" aria-label="@{{ post.author.username }} postiga izoh">
             <button type="submit" class="primary">Yuborish</button>
           </form>
         </section>
@@ -736,27 +628,11 @@
 {% endblock %}
 
 {% block extra_script %}
+<div class="sr-lightbox" id="sr-lightbox" role="dialog" aria-modal="true" aria-label="Rasm ko'rish">
+  <button type="button" class="sr-lightbox-close" id="sr-lightbox-close" aria-label="Yopish">✕</button>
+  <img id="sr-lightbox-img" src="" alt="Post rasmi">
+</div>
 <script>
-  // Theme Switcher (in header)
-  (() => {
-    const root = document.documentElement;
-    const syncButtons = () => {
-      const isLight = root.getAttribute("data-theme") === "light";
-      document.querySelectorAll("[data-theme-icon]").forEach((el) => {
-        el.textContent = isLight ? "🌙" : "☀️";
-      });
-    };
-    syncButtons();
-    document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
-        root.setAttribute("data-theme", next);
-        try { localStorage.setItem("sr-theme", next); } catch {}
-        syncButtons();
-      });
-    });
-  })();
-
   document.querySelectorAll('input[type="file"]').forEach((input) => {
     input.addEventListener("change", () => {
       const label = document.querySelector(`.file-name[data-for="${input.id}"]`);
@@ -912,8 +788,9 @@
       const bodyEl = document.querySelector(`[data-post-body="${id}"]`);
       const box = document.querySelector(`[data-edit-box="${id}"]`);
       if (!input || !id) return;
+      const editUrl = box?.getAttribute("data-edit-url") || `/posts/${id}/edit/`;
       try {
-        const resp = await fetch(`/feed/posts/${id}/edit/`, {
+        const resp = await fetch(editUrl, {
           method: "POST", credentials: "same-origin",
           headers: {
             "Content-Type": "application/x-www-form-urlencoded",
@@ -950,7 +827,9 @@
       const errorEl = card?.querySelector("[data-comment-error]");
       const text = (input?.value || "").trim();
       if (!postId || !input || !listEl || !text) return;
-      for (const url of [`/feed/posts/${postId}/comment/`, window.location.pathname]) {
+      const commentUrl = form.getAttribute("data-comment-url") || `/posts/${postId}/comment/`;
+      let lastError = "";
+      for (const url of [commentUrl, window.location.pathname]) {
         try {
           const resp = await fetch(url, {
             method: "POST", credentials: "same-origin",
@@ -972,12 +851,17 @@
             listEl.scrollTop = listEl.scrollHeight;
             if (countEl) countEl.textContent = `${listEl.querySelectorAll(".comment").length} ta izoh`;
             input.value = "";
+            if (errorEl) errorEl.style.display = "none";
             window.srToast?.("Izoh qo'shildi", "success");
             return;
           }
+          try {
+            const data = await resp.json();
+            if (data && data.error) lastError = data.error;
+          } catch {}
         } catch {}
       }
-      if (errorEl) { errorEl.textContent = "Izoh yuborilmadi."; errorEl.style.display = "block"; }
+      if (errorEl) { errorEl.textContent = lastError || "Izoh yuborilmadi."; errorEl.style.display = "block"; }
     });
   });
 
@@ -990,7 +874,9 @@
     const dropdown = document.getElementById("home-search-dropdown");
     if (!wrap || !form || !input || !dropdown) return;
     let timer = null; let controller = null;
-    function esc(str) { const div = document.createElement("div"); div.textContent = str || ""; return div.innerHTML; }
+    function esc(str) {
+      return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
     function closeDropdown() { dropdown.classList.remove("is-open"); }
     function renderDropdown(users, posts, query) {
       const q = query.trim();
@@ -1059,7 +945,11 @@
   document.querySelectorAll("[data-composer-tab]").forEach((tab) => {
     tab.addEventListener("click", () => {
       const name = tab.getAttribute("data-composer-tab");
-      document.querySelectorAll("[data-composer-tab]").forEach((t) => t.classList.toggle("is-active", t === tab));
+      document.querySelectorAll("[data-composer-tab]").forEach((t) => {
+        const active = t === tab;
+        t.classList.toggle("is-active", active);
+        t.setAttribute("aria-selected", String(active));
+      });
       document.querySelectorAll("[data-composer-pane]").forEach((p) => {
         p.classList.toggle("is-active", p.getAttribute("data-composer-pane") === name);
       });
@@ -1103,8 +993,4 @@
   });
 </script>
 
-<div class="sr-lightbox" id="sr-lightbox" role="dialog" aria-modal="true" aria-label="Rasm ko'rish">
-  <button type="button" class="sr-lightbox-close" id="sr-lightbox-close" aria-label="Yopish">✕</button>
-  <img id="sr-lightbox-img" src="" alt="Post rasmi">
-</div>
 {% endblock %}

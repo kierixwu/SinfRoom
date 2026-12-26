@@ -4,6 +4,7 @@ from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.core.cache import cache
+from django.core.exceptions import ValidationError
 from django.db.models import Count, Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -58,6 +59,7 @@ def login_view(request):
             login(request, user)
             return redirect("accounts:profile", username=user.username)
         error = "Username yoki parol noto'g'ri."
+        return render(request, "login.html", {"error": error, "username": username})
     return render(request, "login.html", {"error": error})
 
 
@@ -108,7 +110,13 @@ def profile_view(request, username):
                 update_fields.append("email")
             if "avatar" in request.FILES and hasattr(target, "avatar"):
                 avatar = request.FILES["avatar"]
-                validate_media_file(avatar, is_video=False)
+                try:
+                    validate_media_file(avatar, is_video=False)
+                except ValidationError as exc:
+                    if is_ajax:
+                        return JsonResponse({"ok": False, "error": exc.messages[0]}, status=400)
+                    messages.error(request, exc.messages[0])
+                    return redirect("accounts:profile", username=username)
                 target.avatar = avatar
                 update_fields.append("avatar")
 
@@ -179,7 +187,11 @@ def profile_view(request, username):
                 try:
                     comment_url = reverse("feed:add_comment_ajax", kwargs={"post_id": p.id})
                 except NoReverseMatch:
-                    comment_url = f"/feed/posts/{p.id}/comment/"
+                    comment_url = f"/posts/{p.id}/comment/"
+                try:
+                    edit_url = reverse("feed:edit_post_ajax", kwargs={"post_id": p.id})
+                except NoReverseMatch:
+                    edit_url = f"/posts/{p.id}/edit/"
 
                 posts_data.append({
                     "id": p.id,
@@ -187,6 +199,7 @@ def profile_view(request, username):
                     "image_url": image_url,
                     "video_url": video_url,
                     "comment_url": comment_url,
+                    "edit_url": edit_url,
                     "created_at": p.created_at,
                     "comments_count": len(comments_list),
                     "comments": comments_list,
@@ -239,7 +252,9 @@ def follow_requests_view(request):
     if request.method == "POST":
         follow_id = request.POST.get("follow_id")
         action = request.POST.get("action")
-        follow_obj = get_object_or_404(Follow, id=follow_id, following=request.user)
+        if not str(follow_id or "").isdigit():
+            return redirect("accounts:follow_requests")
+        follow_obj = get_object_or_404(Follow, id=int(follow_id), following=request.user)
 
         if action == "accept":
             follow_obj.is_accepted = True

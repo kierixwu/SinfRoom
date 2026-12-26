@@ -4,93 +4,7 @@
 
 {% block extra_style %}
 <style>
-  :root,
-  [data-theme="dark"] {
-    --ig-bg: #000000;
-    --ig-panel: rgba(10,10,10,0.55);
-    --ig-panel-2: rgba(20,20,20,0.45);
-    --ig-border: rgba(255,255,255,0.08);
-    --ig-border-strong: rgba(255,255,255,0.14);
-    --ig-text: #fafafa;
-    --ig-muted: #a8a8a8;
-    --ig-accent: #0095f6;
-    --ig-fmt-accent: linear-gradient(135deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
-  }
-  [data-theme="light"] {
-    --ig-bg: #fafafa;
-    --ig-panel: rgba(255,255,255,0.85);
-    --ig-panel-2: rgba(245,245,245,0.7);
-    --ig-border: rgba(0,0,0,0.06);
-    --ig-border-strong: rgba(0,0,0,0.10);
-    --ig-text: #111827;
-    --ig-muted: #6b7280;
-    --ig-accent: #0095f6;
-    --ig-fmt-accent: linear-gradient(135deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
-  }
-
-  *, *::before, *::after {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-  }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
-    background: var(--sr-bg);
-    color: var(--sr-text);
-    min-height: 100vh;
-    line-height: 1.45;
-    transition: background-color 0.22s ease, color 0.22s ease;
-  }
-
-  .sr-shell { display: block; min-height: 100vh; }
-  .sr-main {
-    padding: 18px 22px 112px;
-    max-width: 900px;
-    width: 100%;
-    margin: 0 auto;
-    align-self: start;
-    min-width: 0;
-  }
-
-  .sr-topbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-    padding: 10px 14px;
-    margin-bottom: 16px;
-    background: var(--sr-panel);
-    border: 1px solid var(--sr-border);
-    border-radius: 20px;
-    backdrop-filter: blur(24px) saturate(180%);
-    -webkit-backdrop-filter: blur(24px) saturate(180%);
-    box-shadow: 0 10px 30px rgba(0,0,0,0.35);
-  }
-  .sr-btn-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-
-  .btn, button {
-    padding: 8px 14px;
-    border-radius: 12px;
-    border: 1px solid var(--sr-border-strong);
-    background: var(--sr-input-bg);
-    color: var(--sr-text);
-    font-weight: 600;
-    text-decoration: none;
-    cursor: pointer;
-    font-size: 0.88rem;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    transition: background 0.15s ease, border-color 0.15s ease;
-  }
-  .btn:hover, button:hover { background: var(--sr-hover); border-color: var(--sr-accent); }
-  .btn.primary, button.primary { background: var(--sr-accent); border-color: transparent; color: #ffffff; }
-  .btn.primary:hover, button.primary:hover { background: var(--sr-accent-hover); }
-  .btn-full { width: 100%; }
-
-  .theme-toggle-btn { gap: 7px; font-size: 0.84rem; }
+  .sr-main { max-width: 920px; }
 
   /* Search hero liquid glass */
   .lg-search-hero {
@@ -408,11 +322,6 @@
   .lg-empty strong { display: block; color: var(--sr-text); font-size: 1rem; margin-bottom: 4px; }
 
   @media (max-width: 900px) {
-    .sr-shell { grid-template-columns: 1fr; }
-    .sr-sidebar { position: static; min-height: auto; padding: 14px; }
-    .sr-nav { flex-direction: row; flex-wrap: wrap; }
-    .sr-nav a { flex: 1 1 auto; justify-content: center; font-size: 0.85rem; padding: 8px 10px; }
-    .sr-main { padding: 14px; }
     .lg-results-grid, .lg-posts-grid { grid-template-columns: 1fr; }
   }
 
@@ -425,34 +334,6 @@
 {% endblock %}
 
 {% block content %}
-<div class="sr-topbar">
-  <div class="sr-btn-group">
-    <a class="sr-brand" href="{% url 'feed:home' %}">
-      <span class="sr-brand-name">SinfRoom</span>
-      <span class="sr-brand-tag">IG</span>
-    </a>
-    <button type="button" onclick="history.back()">Orqaga</button>
-    <button type="button" onclick="history.forward()">Oldinga</button>
-    <button type="button" data-theme-toggle title="Mavzuni almashtirish">
-      <span data-theme-icon>☀️</span>
-    </button>
-  </div>
-  <div class="sr-btn-group">
-    {% if request.user.is_private %}
-    <a class="btn" href="{% url 'accounts:follow_requests' %}">So'rovlar</a>
-    {% endif %}
-    {% if request.user.is_authenticated and request.user.username %}
-      <a class="btn primary" href="{% url 'accounts:profile' request.user.username %}">@{{ request.user.username }}</a>
-      <form method="post" action="{% url 'accounts:logout' %}" style="display:inline;">
-        {% csrf_token %}
-        <button type="submit">Chiqish</button>
-      </form>
-    {% else %}
-      <a class="btn primary" href="{% url 'accounts:login' %}">Kirish</a>
-    {% endif %}
-  </div>
-</div>
-
 <section class="lg-search-hero" aria-label="Foydalanuvchi va postlarni qidirish">
   <div class="lg-hero-head">
     <div>
@@ -488,10 +369,10 @@
     <button type="submit" class="lg-submit-btn">Qidirish</button>
   </form>
 
-  <div class="lg-tabs" role="tablist">
-    <button type="button" class="lg-tab {% if search_type == 'all' %}is-active{% endif %}" data-filter-tab="all">Barchasi</button>
-    <button type="button" class="lg-tab {% if search_type == 'users' %}is-active{% endif %}" data-filter-tab="users">Foydalanuvchilar</button>
-    <button type="button" class="lg-tab {% if search_type == 'posts' %}is-active{% endif %}" data-filter-tab="posts">Postlar</button>
+  <div class="lg-tabs" role="tablist" aria-label="Natijalar turi">
+    <button type="button" class="lg-tab {% if search_type == 'all' %}is-active{% endif %}" role="tab" aria-selected="{% if search_type == 'all' %}true{% else %}false{% endif %}" data-filter-tab="all">Barchasi</button>
+    <button type="button" class="lg-tab {% if search_type == 'users' %}is-active{% endif %}" role="tab" aria-selected="{% if search_type == 'users' %}true{% else %}false{% endif %}" data-filter-tab="users">Foydalanuvchilar</button>
+    <button type="button" class="lg-tab {% if search_type == 'posts' %}is-active{% endif %}" role="tab" aria-selected="{% if search_type == 'posts' %}true{% else %}false{% endif %}" data-filter-tab="posts">Postlar</button>
   </div>
 </section>
 
@@ -582,25 +463,6 @@
 
 {% block extra_script %}
 <script>
-  // Theme Switcher
-  (() => {
-    const root = document.documentElement;
-    const syncButtons = () => {
-      const isLight = root.getAttribute("data-theme") === "light";
-      document.querySelectorAll("[data-theme-icon]").forEach((el) => { el.textContent = isLight ? "🌙" : "☀️"; });
-      document.querySelectorAll("[data-theme-label]").forEach((el) => { el.textContent = isLight ? "Qora rejim" : "Yorug' rejim"; });
-    };
-    syncButtons();
-    document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
-        root.setAttribute("data-theme", next);
-        try { localStorage.setItem("sr-theme", next); } catch {}
-        syncButtons();
-      });
-    });
-  })();
-
   // Filter Tabs + Live Search (Users + Posts)
   (() => {
     const form = document.getElementById("page-search-form");
@@ -621,14 +483,12 @@
     let controller = null;
 
     function esc(str) {
-      const div = document.createElement("div");
-      div.textContent = str || "";
-      return div.innerHTML;
+      return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     }
     function escapeAttr(str) { return esc(str); }
 
     function applyTabVisibility() {
-      tabs.forEach((t) => t.classList.toggle("is-active", t.getAttribute("data-filter-tab") === activeTab));
+      tabs.forEach((t) => { const active = t.getAttribute("data-filter-tab") === activeTab; t.classList.toggle("is-active", active); t.setAttribute("aria-selected", String(active)); });
       if (usersSection) usersSection.style.display = (activeTab === "posts") ? "none" : "";
       if (postsSection) postsSection.style.display = (activeTab === "users") ? "none" : "";
     }

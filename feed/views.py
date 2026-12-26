@@ -1,5 +1,4 @@
 from datetime import timedelta
-import json
 
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
@@ -12,7 +11,7 @@ from django.views.decorators.http import require_POST
 
 from accounts.models import Follow, UserModel
 from accounts.views import can_view_profile
-from feed.cache import get_or_build
+from feed.cache import get_or_build, invalidate
 from feed.forms import CommentForm, PostForm, StoryForm
 from .models import Comment, Post, Story
 
@@ -82,6 +81,7 @@ def feed_home_view(request):
                 post = post_form.save(commit=False)
                 post.author = request.user
                 post.save()
+                invalidate()
                 return redirect("feed:home")
 
         elif action == "create_story":
@@ -90,10 +90,15 @@ def feed_home_view(request):
                 story = story_form.save(commit=False)
                 story.author = request.user
                 story.save()
+                invalidate()
                 return redirect("feed:home")
 
         elif action == "like":
             post = get_object_or_404(Post, id=request.POST.get("post_id"))
+            if not can_view_profile(post.author, request.user):
+                if _is_ajax(request):
+                    return JsonResponse({"ok": False, "error": "Ruxsat yo'q."}, status=403)
+                return redirect("feed:home")
             liked = False
             likes_count = 0
             if hasattr(post, "likes"):
@@ -104,12 +109,17 @@ def feed_home_view(request):
                     post.likes.add(request.user)
                     liked = True
                 likes_count = post.likes.count()
+            invalidate()
             if _is_ajax(request):
                 return JsonResponse({"ok": True, "liked": liked, "likes_count": likes_count})
             return redirect("feed:home")
 
         elif action == "comment":
             post = get_object_or_404(Post, id=request.POST.get("post_id"))
+            if not can_view_profile(post.author, request.user):
+                if _is_ajax(request):
+                    return JsonResponse({"ok": False, "error": "Ruxsat yo'q."}, status=403)
+                return redirect("feed:home")
             raw_text = (request.POST.get("text") or request.POST.get("body") or "").strip()
             post_data = request.POST.copy()
             text_field = _comment_text_field(Comment)
@@ -122,6 +132,7 @@ def feed_home_view(request):
                 comment.post = post
                 comment.author = request.user
                 comment.save()
+                invalidate()
                 if _is_ajax(request):
                     return JsonResponse({
                         "ok": True,
@@ -190,13 +201,18 @@ def feed_home_view(request):
 @login_required
 @require_POST
 def add_comment_ajax(request, post_id):
-    post = get_object_or_404(Post, pk=post_id)
+    post = get_object_or_404(Post.objects.select_related("author"), pk=post_id)
+    if not can_view_profile(post.author, request.user):
+        return JsonResponse({"ok": False, "error": "Ruxsat yo'q."}, status=403)
     text = (request.POST.get("text") or request.POST.get("body") or "").strip()
     if not text:
         return JsonResponse({"ok": False, "error": "Izoh bo'sh bo'lmasin."}, status=400)
+    if len(text) > 1000:
+        return JsonResponse({"ok": False, "error": "Izoh juda uzun."}, status=400)
 
     text_field = _comment_text_field(Comment)
     comment = Comment.objects.create(post=post, author=request.user, **{text_field: text})
+    invalidate()
 
     return JsonResponse({
         "ok": True,
@@ -227,6 +243,7 @@ def edit_post_ajax(request, post_id):
     if field_name:
         setattr(post, field_name, body)
         post.save(update_fields=[field_name])
+    invalidate()
 
     return JsonResponse({"ok": True, "body": body})
 
@@ -280,6 +297,6 @@ def story_detail_view(request, story_id):
             "is_owner": is_owner,
             "viewers": viewers,
             "viewers_count": viewers_count,
-            "author_stories_json": json.dumps(author_stories_payload),
+            "author_stories_data": author_stories_payload,
         },
     )

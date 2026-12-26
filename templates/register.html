@@ -5,7 +5,7 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    font-family: var(--sr-font-family);
     background:
       radial-gradient(600px 360px at 70% 10%, rgba(0, 149, 246, 0.16), transparent 60%),
       radial-gradient(560px 340px at 30% 90%, rgba(220, 38, 127, 0.14), transparent 60%),
@@ -13,14 +13,13 @@
     color: var(--sr-text);
     min-height: 100vh;
     min-height: 100dvh;
-    display: grid;
-    place-items: center;
-    padding: 20px;
+    padding: 0;
     transition: background-color 0.22s ease, color 0.22s ease;
   }
+  .sr-shell { display: block; width: 100%; min-height: 100vh; min-height: 100dvh; }
   .sr-main {
     display: flex; justify-content: center; align-items: center;
-    min-height: 100vh; padding: 20px; max-width: none; width: 100%; margin: 0;
+    min-height: 100vh; min-height: 100dvh; padding: 20px; max-width: none; width: 100%; margin: 0;
   }
   .theme-corner {
     position: fixed;
@@ -106,7 +105,7 @@
     overflow-wrap: anywhere;
   }
   .helptext { color: var(--sr-muted); }
-  .errorlist { color: #ff6b78; }
+  .errorlist { color: var(--sr-danger-text); }
   button[type="submit"] {
     width: 100%;
     padding: 12px;
@@ -138,9 +137,10 @@
 
 {% block sidebar %}{% endblock %}
 {% block topbar %}{% endblock %}
+{% block dock %}{% endblock %}
 
 {% block content %}
-<button type="button" class="theme-corner" data-theme-toggle title="Mavzuni almashtirish">
+<button type="button" class="theme-corner" data-theme-toggle title="Mavzuni almashtirish" aria-label="Mavzuni almashtirish">
   <span data-theme-icon>☀️</span>
 </button>
 
@@ -201,22 +201,4 @@
   </p>
 </div>
 
-<script>
-  (() => {
-    const root = document.documentElement;
-    const sync = () => {
-      const isLight = root.getAttribute("data-theme") === "light";
-      document.querySelectorAll("[data-theme-icon]").forEach((el) => { el.textContent = isLight ? "🌙" : "☀️"; });
-    };
-    sync();
-    document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
-        root.setAttribute("data-theme", next);
-        try { localStorage.setItem("sr-theme", next); } catch {}
-        sync();
-      });
-    };
-  })();
-</script>
 {% endblock %}

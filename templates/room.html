@@ -1,33 +1,25 @@
 {% extends "layouts/base.html" %}
 {% block title %}{{ room_name|default:"Sinf Chat" }} — Chatlar — SinfRoom{% endblock %}
 {% block active_page %}chat{% endblock %}
+{% block body_class %}{% if request.GET.room %}in-chat{% endif %}{% endblock %}
+{% block body_attrs %}data-room-slug="{{ current_room|default:'sinf' }}" data-username="{% if request.user.is_authenticated %}{{ request.user.username }}{% endif %}"{% endblock %}
 
 {% block extra_style %}
 <style>
   :root {
-    --chat-bg: #0f172a;
-    --chat-panel: rgba(15, 23, 42, 0.6);
-    --chat-panel-2: rgba(30, 41, 59, 0.5);
-    --chat-border: rgba(148, 163, 184, 0.16);
-    --chat-text: #f8fafc;
-    --chat-muted: #94a3b8;
-    --chat-accent: #0ea5e9;
-    --chat-active-bg: rgba(14, 165, 233, 0.14);
-    --chat-active-border: #38bdf8;
-    --chat-input-bg: rgba(2, 6, 23, 0.4);
+    --chat-panel: var(--sr-panel);
+    --chat-panel-2: var(--sr-panel-2);
+    --chat-border: var(--sr-border);
+    --chat-text: var(--sr-text);
+    --chat-muted: var(--sr-muted);
+    --chat-accent: var(--sr-accent);
+    --chat-active-bg: var(--sr-active-bg);
+    --chat-active-border: var(--sr-active-border);
+    --chat-input-bg: var(--sr-input-bg);
   }
 
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    background: var(--sr-bg);
-    color: var(--sr-text);
-    min-height: 100vh;
-    line-height: 1.45;
-  }
-
-  .sr-main { padding: 0; max-width: none; width: 100%; margin: 0; }
-  .sr-topbar { margin-bottom: 10px; }
+  .sr-main { padding: 16px 18px 102px; max-width: 1280px; width: 100%; margin: 0 auto; }
+  .sr-topbar { margin-bottom: 12px; }
 
   .messenger-shell {
     flex: 1; min-height: 0; display: grid;
@@ -50,10 +42,10 @@
     display: flex; flex-direction: column; gap: 8px;
   }
   .chat-head-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .chat-list-title { font-size: 1rem; font-weight: 800; color: #f8fafc; }
+  .chat-list-title { font-size: 1rem; font-weight: 800; color: var(--sr-text); }
   .chat-search, .modal-input {
     width: 100%; padding: 8px 11px; border-radius: 10px;
-    border: 1px solid #475569; background: var(--chat-input-bg); color: #f8fafc;
+    border: 1px solid var(--sr-border-strong); background: var(--chat-input-bg); color: var(--sr-text);
     font-size: 0.86rem; font-family: inherit;
   }
   .chat-search:focus, .modal-input:focus { outline: none; border-color: var(--chat-active-border); }
@@ -79,8 +71,8 @@
     padding: 5px 7px; border-radius: 8px; font-size: 0.75rem;
     border: 1px solid transparent; background: transparent; color: var(--chat-muted);
   }
-  .mini-icon-btn:hover { color: #f8fafc; background: var(--chat-panel); border-color: var(--chat-border); }
-  .mini-icon-btn.del:hover { color: #fecaca; background: rgba(239, 68, 68, 0.2); border-color: rgba(248, 113, 113, 0.5); }
+  .mini-icon-btn:hover { color: var(--sr-text); background: var(--sr-panel); border-color: var(--sr-border); }
+  .mini-icon-btn.del:hover { color: var(--sr-danger-text); background: var(--sr-danger-bg); border-color: var(--sr-danger-border); }
   .chat-avatar {
     width: 40px; height: 40px; border-radius: 50%;
     background: linear-gradient(135deg, #0ea5e9, #6366f1); color: #fff;
@@ -100,10 +92,10 @@
   .avatar-preview img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
   .chat-thread-body { min-width: 0; flex: 1; }
   .chat-thread-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-  .chat-thread-name { font-weight: 700; font-size: 0.9rem; color: #f8fafc;
+  .chat-thread-name { font-weight: 700; font-size: 0.9rem; color: var(--sr-text);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .chat-badge { font-size: 0.66rem; padding: 2px 7px; border-radius: 999px;
-    background: rgba(56, 189, 248, 0.18); color: #7dd3fc; font-weight: 700; }
+    background: var(--sr-info-bg); color: var(--sr-info-text); font-weight: 700; }
   .chat-thread-sub { font-size: 0.78rem; color: var(--chat-muted);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
@@ -111,14 +103,14 @@
   .chat-header {
     padding: 13px 18px; border-bottom: 1px solid var(--chat-border);
     display: flex; justify-content: space-between; align-items: center;
-    gap: 12px; background: rgba(15, 23, 42, 0.45); flex-wrap: wrap;
+    gap: 12px; background: var(--sr-panel-2); flex-wrap: wrap;
   }
   .chat-header-info { display: flex; align-items: center; gap: 12px; min-width: 0; }
   .chat-error-banner {
     display: none; padding: 8px 16px;
-    background: rgba(239, 68, 68, 0.16);
-    border-bottom: 1px solid rgba(248, 113, 113, 0.4);
-    color: #fca5a5; font-size: 0.85rem;
+    background: var(--sr-danger-bg);
+    border-bottom: 1px solid var(--sr-danger-border);
+    color: var(--sr-danger-text); font-size: 0.85rem;
   }
   .chat-messages {
     flex: 1; overflow-y: auto; padding: 16px 18px;
@@ -127,14 +119,14 @@
   }
   .unread-divider {
     align-self: stretch; display: flex; align-items: center; justify-content: center;
-    gap: 10px; margin: 6px 0; color: #7dd3fc; font-size: 0.78rem; font-weight: 700;
+    gap: 10px; margin: 6px 0; color: var(--sr-info-text); font-size: 0.78rem; font-weight: 700;
   }
   .unread-divider::before, .unread-divider::after {
-    content: ""; flex: 1; height: 1px; background: rgba(56, 189, 248, 0.35);
+    content: ""; flex: 1; height: 1px; background: var(--sr-info-border);
   }
   .unread-divider span {
     padding: 3px 12px; border-radius: 999px;
-    background: rgba(2, 132, 199, 0.22); border: 1px solid rgba(56, 189, 248, 0.45);
+    background: var(--sr-info-bg); border: 1px solid var(--sr-info-border);
     white-space: nowrap;
   }
   .msg-row {
@@ -153,7 +145,7 @@
     background: var(--chat-panel-2); border: 1px solid var(--chat-border);
     overflow-wrap: anywhere; word-break: break-word;
   }
-  .msg.mine { background: rgba(14, 165, 233, 0.18); border-color: rgba(14, 165, 233, 0.4); }
+  .msg.mine { background: var(--sr-active-bg); border-color: var(--sr-active-border); }
   .msg-meta {
     display: flex; justify-content: space-between; align-items: center;
     gap: 14px; font-size: 0.76rem; color: var(--chat-muted); margin-bottom: 4px;
@@ -163,21 +155,21 @@
     all: unset; cursor: pointer; font-size: 0.72rem; color: var(--chat-muted);
     padding: 1px 4px; border-radius: 6px;
   }
-  .msg-action-btn:hover { color: #f8fafc; background: rgba(255,255,255,0.08); }
-  .msg-action-btn.del:hover { color: #fecaca; background: rgba(239, 68, 68, 0.22); }
+  .msg-action-btn:hover { color: var(--sr-text); background: var(--sr-hover); }
+  .msg-action-btn.del:hover { color: var(--sr-danger-text); background: var(--sr-danger-bg); }
   .msg-edited-tag { font-size: 0.7rem; color: var(--chat-muted); margin-left: 6px; font-style: italic; }
   .scroll-bottom-btn {
     position: absolute; right: 22px; bottom: 84px; z-index: 20;
     display: none; align-items: center; gap: 8px;
     padding: 9px 14px; border-radius: 999px;
-    border: 1px solid rgba(56, 189, 248, 0.65);
-    background: rgba(15, 23, 42, 0.94); color: #f8fafc;
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45); backdrop-filter: blur(8px);
+    border: 1px solid var(--sr-active-border);
+    background: var(--sr-glass-drop); color: var(--sr-text);
+    box-shadow: var(--sr-shadow); backdrop-filter: blur(8px);
   }
   .scroll-bottom-btn.is-visible { display: inline-flex; }
   .unread-pill {
     min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px;
-    background: #0ea5e9; color: #fff; font-size: 0.75rem; font-weight: 800;
+    background: var(--sr-accent); color: #fff; font-size: 0.75rem; font-weight: 800;
     display: inline-grid; place-items: center;
   }
   .unread-pill.is-empty { display: none; }
@@ -187,18 +179,18 @@
   }
   .chat-form input[type="text"] {
     flex: 1; min-width: 0; padding: 10px 14px; border-radius: 12px;
-    border: 1px solid #475569; background: var(--chat-input-bg); color: #f8fafc;
+    border: 1px solid var(--sr-border-strong); background: var(--chat-input-bg); color: var(--sr-text);
     font-family: inherit;
   }
   .sr-modal {
-    position: fixed; inset: 0; background: rgba(2, 6, 23, 0.6); backdrop-filter: blur(8px);
+    position: fixed; inset: 0; background: var(--sr-overlay); backdrop-filter: blur(8px);
     display: none; align-items: center; justify-content: center;
-    padding: 16px; z-index: 60;
+    padding: 16px; z-index: 130;
   }
   .sr-modal.is-open { display: flex; }
   .sr-modal-card {
-    width: 100%; max-width: 460px; background: var(--chat-panel);
-    border: 1px solid var(--chat-border); border-radius: 20px; padding: 24px;
+    width: 100%; max-width: 460px; background: var(--sr-panel);
+    border: 1px solid var(--sr-border); border-radius: 20px; padding: 24px;
     display: flex; flex-direction: column; gap: 16px;
     max-height: 86vh; max-height: 86dvh; overflow-y: auto;
     box-shadow: var(--sr-shadow);
@@ -206,14 +198,14 @@
     -webkit-backdrop-filter: blur(28px) saturate(200%);
   }
   .sr-modal-card h3 { margin: 0; font-size: 1.25rem; }
-  .confirm-text { color: var(--chat-text); font-size: 0.92rem; line-height: 1.5; }
+  .confirm-text { color: var(--sr-text); font-size: 0.92rem; line-height: 1.5; }
   .confirm-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
   .selected-chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 24px; }
   .user-chip {
     display: inline-flex; align-items: center; gap: 6px;
     padding: 4px 10px; border-radius: 999px;
-    background: var(--chat-active-bg); border: 1px solid var(--chat-active-border);
-    color: #e0f2fe; font-size: 0.8rem; font-weight: 600;
+    background: var(--sr-active-bg); border: 1px solid var(--sr-active-border);
+    color: var(--sr-text); font-size: 0.8rem; font-weight: 600;
   }
   .user-chip button { all: unset; cursor: pointer; font-weight: 800; padding: 0 2px; }
   .member-results {
@@ -232,18 +224,18 @@
     background: linear-gradient(135deg, #0ea5e9, #6366f1); color: #fff;
     font-weight: 800; font-size: 0.78rem; display: grid; place-items: center; flex-shrink: 0;
   }
-  .muted { color: var(--chat-muted); font-size: 0.83rem; }
+  .muted { color: var(--sr-muted); font-size: 0.83rem; }
   .chat-back-btn, .chat-more-btn { display: none; }
 
   @media (max-width: 980px) {
-    .sr-main { height: 100vh; height: 100dvh; gap: 10px; padding: 0; }
-    .messenger-shell { display: flex; flex-direction: column; }
+    .sr-main { padding: 10px 10px 96px; max-width: 100%; }
+    .messenger-shell { display: flex; flex-direction: column; height: calc(100dvh - 176px); min-height: 420px; }
     .chat-list-pane, .chat-pane { flex: 1; min-height: 0; }
     .chat-list-pane { border-right: none; }
     body:not(.in-chat) .chat-pane { display: none; }
-    body.in-chat .chat-list-pane, body.in-chat .sr-topbar { display: none !important; }
-    body.in-chat .sr-shell > .sr-main { padding: 0; gap: 0; }
-    body.in-chat .messenger-shell { border: none; border-radius: 0; }
+    body.in-chat .chat-list-pane, body.in-chat .sr-topbar, body.in-chat .lg-dock-wrap { display: none !important; }
+    body.in-chat .sr-shell > .sr-main { padding: 0; height: 100dvh; max-width: 100%; }
+    body.in-chat .messenger-shell { height: 100dvh; border: none; border-radius: 0; }
     .chat-thread { padding: 11px 10px; }
     .chat-avatar { width: 44px; height: 44px; }
     .mini-icon-btn { min-width: 36px; min-height: 36px; font-size: 0.9rem; }
@@ -260,7 +252,7 @@
       flex-direction: column; align-items: stretch;
       padding: 8px; background: var(--chat-panel);
       border: 1px solid var(--chat-border);
-      border-radius: 14px; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5);
+      border-radius: 14px; box-shadow: var(--sr-shadow);
     }
     .chat-header-actions.is-open { display: flex; }
     .chat-messages { padding: 12px 10px; }
@@ -281,11 +273,6 @@
 {% endblock %}
 
 {% block content %}
-<body
-  class="{% if request.GET.room %}in-chat{% endif %}"
-  data-room-slug="{{ current_room|default:'sinf' }}"
-  data-username="{% if request.user.is_authenticated %}{{ request.user.username }}{% endif %}"
->
   <div class="messenger-shell">
     <aside class="chat-list-pane" aria-label="Chatlar ro'yxati">
       <div class="chat-list-head">
@@ -293,7 +280,7 @@
           <div class="chat-list-title">Chatlar</div>
           <button type="button" class="btn primary" id="open-group-modal">+ Guruh</button>
         </div>
-        <input type="text" class="chat-search" id="chat-search" placeholder="Chat yoki @username qidirish...">
+        <input type="text" class="chat-search" id="chat-search" placeholder="Chat yoki @username qidirish..." aria-label="Chatlarni qidirish">
       </div>
 
       <div class="chat-list" id="chat-list">
@@ -427,8 +414,8 @@
                     {{ msg.created_at|date:"H:i" }}
                     {% if msg.edited_at %}<em class="msg-edited-tag">(tahrirlangan)</em>{% endif %}
                     <span class="msg-actions">
-                      <button type="button" class="msg-action-btn" title="Tahrirlash" data-edit-msg="{{ msg.id }}">✎</button>
-                      <button type="button" class="msg-action-btn del" title="O'chirish" data-delete-msg="{{ msg.id }}">🗑</button>
+                      <button type="button" class="msg-action-btn" title="Tahrirlash" aria-label="Xabarni tahrirlash" data-edit-msg="{{ msg.id }}">✎</button>
+                      <button type="button" class="msg-action-btn del" title="O'chirish" aria-label="Xabarni o'chirish" data-delete-msg="{{ msg.id }}">🗑</button>
                     </span>
                   </span>
                 </div>
@@ -481,7 +468,7 @@
     <form class="sr-modal-card" id="create-group-form" enctype="multipart/form-data" novalidate>
       <div class="chat-head-row">
         <h3>Yangi guruh yaratish</h3>
-        <button type="button" class="btn" id="close-group-modal">✕</button>
+        <button type="button" class="btn" id="close-group-modal" aria-label="Yopish">✕</button>
       </div>
       <div class="avatar-picker">
         <span class="avatar-preview" id="create-avatar-preview">GR</span>
@@ -519,7 +506,7 @@
     <form class="sr-modal-card" id="edit-room-form" enctype="multipart/form-data" novalidate>
       <div class="chat-head-row">
         <h3>Guruhni tahrirlash</h3>
-        <button type="button" class="btn" id="close-edit-room-modal">✕</button>
+        <button type="button" class="btn" id="close-edit-room-modal" aria-label="Yopish">✕</button>
       </div>
       <div class="avatar-picker">
         <span class="avatar-preview" id="edit-avatar-preview">GR</span>
@@ -540,7 +527,7 @@
     <form class="sr-modal-card" id="edit-msg-form" novalidate>
       <div class="chat-head-row">
         <h3>Xabarni tahrirlash</h3>
-        <button type="button" class="btn" id="close-edit-msg-modal">✕</button>
+        <button type="button" class="btn" id="close-edit-msg-modal" aria-label="Yopish">✕</button>
       </div>
       <input type="hidden" id="edit-msg-id">
       <input type="text" class="modal-input" id="edit-msg-input" placeholder="Yangi xabar matni..." required>
@@ -553,7 +540,7 @@
     <div class="sr-modal-card" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
       <div class="chat-head-row">
         <h3 id="confirm-title">Tasdiqlash</h3>
-        <button type="button" class="btn" id="close-confirm-modal">✕</button>
+        <button type="button" class="btn" id="close-confirm-modal" aria-label="Yopish">✕</button>
       </div>
       <p class="confirm-text" id="confirm-message"></p>
       <div class="confirm-actions">
@@ -562,7 +549,6 @@
       </div>
     </div>
   </div>
-</body>
 {% endblock %}
 
 {% block extra_script %}
@@ -665,6 +651,13 @@
         fn(result);
       }
     }
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      document.querySelectorAll(".sr-modal.is-open").forEach((m) => {
+        if (m === confirmModal) finishConfirm(false);
+        else closeModal(m);
+      });
+    });
     okConfirmBtn?.addEventListener("click", () => finishConfirm(true));
     cancelConfirmBtn?.addEventListener("click", () => finishConfirm(false));
     closeConfirmBtn?.addEventListener("click", () => finishConfirm(false));

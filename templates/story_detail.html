@@ -8,22 +8,13 @@
   {% include "partials/theme_init.html" %}
   <style>
     :root {
-      --bg: #050811;
-      --surface: #111827;
-      --surface-2: #1f2937;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: rgba(255, 255, 255, 0.14);
-      --accent: #38bdf8;
-    }
-    [data-theme="light"] {
-      --bg: #fafafa;
-      --surface: #ffffff;
-      --surface-2: #f1f3f5;
-      --text: #111827;
-      --muted: #6b7280;
-      --border: rgba(0,0,0,0.08);
-      --accent: #0ea5e9;
+      --bg: var(--sr-bg);
+      --surface: var(--sr-panel);
+      --surface-2: var(--sr-panel-2);
+      --text: var(--sr-text);
+      --muted: var(--sr-muted);
+      --border: var(--sr-border);
+      --accent: var(--sr-accent);
     }
 
     * { box-sizing: border-box; }
@@ -99,6 +90,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      color: #fff;
       text-shadow: 0 1px 8px rgba(0, 0, 0, 0.75);
     }
 
@@ -137,6 +129,7 @@
     .icon-btn {
       width: 34px;
       height: 34px;
+      font: inherit;
       border-radius: 50%;
       border: 1px solid rgba(255, 255, 255, 0.22);
       background: rgba(15, 23, 42, 0.55);
@@ -159,6 +152,7 @@
       align-items: center;
       justify-content: center;
       background: #020617;
+      color: #fff;
     }
 
     .story-stage::before,
@@ -200,7 +194,11 @@
       bottom: 64px;
       z-index: 14;
       width: 36%;
+      padding: 0;
+      border: 0;
+      background: transparent;
       cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
     }
     .tap-zone.prev { left: 0; }
     .tap-zone.next { right: 0; }
@@ -214,6 +212,7 @@
       padding: 10px 14px;
       border-radius: 14px;
       background: rgba(15, 23, 42, 0.65);
+      color: #fff;
       backdrop-filter: blur(8px);
       font-size: 14px;
       line-height: 1.45;
@@ -225,7 +224,8 @@
       position: relative;
       z-index: 20;
       padding: 12px 14px;
-      background: rgba(15, 23, 42, 0.92);
+      background: var(--surface);
+      color: var(--text);
       border-top: 1px solid var(--border);
       display: flex;
       align-items: center;
@@ -254,8 +254,9 @@
     .sheet-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.55);
-      z-index: 40;
+      background: var(--sr-overlay);
+      backdrop-filter: blur(8px);
+      z-index: 150;
       display: none;
       align-items: flex-end;
       justify-content: center;
@@ -338,14 +339,15 @@
       </div>
 
       <div class="header-actions">
-        <button id="pauseBtn" class="icon-btn" type="button" title="To‘xtatish / Davom ettirish">❚❚</button>
-        <a class="icon-btn" href="{% url 'feed:home' %}" title="Yopish">✕</a>
+        <button id="storyThemeToggle" class="icon-btn" type="button" title="Mavzuni almashtirish" aria-label="Mavzuni almashtirish"><span data-theme-icon aria-hidden="true">☀️</span></button>
+        <button id="pauseBtn" class="icon-btn" type="button" title="To‘xtatish / Davom ettirish" aria-label="To‘xtatish yoki davom ettirish" aria-pressed="false">❚❚</button>
+        <a class="icon-btn" href="{% url 'feed:home' %}" title="Yopish" aria-label="Storyni yopish">✕</a>
       </div>
     </header>
 
     <section class="story-stage" id="storyStage">
-      <div class="tap-zone prev" id="prevZone" title="Oldingi story"></div>
-      <div class="tap-zone next" id="nextZone" title="Keyingi story"></div>
+      <button class="tap-zone prev" id="prevZone" type="button" title="Oldingi story" aria-label="Oldingi story"></button>
+      <button class="tap-zone next" id="nextZone" type="button" title="Keyingi story" aria-label="Keyingi story"></button>
       <div id="storyMediaHost" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;"></div>
       <div class="story-caption" id="storyCaption" style="display:none;"></div>
     </section>
@@ -364,11 +366,11 @@
   </main>
 
   {% if is_owner %}
-    <div id="viewersSheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Storyni ko‘rganlar">
+    <div id="viewersSheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Storyni ko‘rganlar" aria-hidden="true">
       <div class="sheet">
         <div class="sheet-head">
           <span>Storyni ko‘rganlar ({{ viewers_count }})</span>
-          <button id="closeViewersBtn" class="sheet-close" type="button">✕</button>
+          <button id="closeViewersBtn" class="sheet-close" type="button" aria-label="Yopish">✕</button>
         </div>
         <ul class="viewer-list">
           {% for viewer in viewers %}
@@ -395,7 +397,7 @@
     </div>
   {% endif %}
 
-  {{ author_stories_json|json_script:"author-stories-data" }}
+  {{ author_stories_data|json_script:"author-stories-data" }}
   <script>
     (() => {
       const DURATION_MS = 7000;
@@ -409,10 +411,24 @@
       const closeBtn = document.getElementById("closeViewersBtn");
       const prevZone = document.getElementById("prevZone");
       const nextZone = document.getElementById("nextZone");
+      const themeBtn = document.getElementById("storyThemeToggle");
+
+      function syncThemeIcon() {
+        const isLight = document.documentElement.getAttribute("data-theme") === "light";
+        document.querySelectorAll("[data-theme-icon]").forEach((el) => { el.textContent = isLight ? "🌙" : "☀️"; });
+      }
+      syncThemeIcon();
+      themeBtn?.addEventListener("click", () => {
+        const root = document.documentElement;
+        const next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+        root.setAttribute("data-theme", next);
+        try { localStorage.setItem("sr-theme", next); } catch {}
+        syncThemeIcon();
+      });
 
       let items = [];
       try {
-        items = JSON.parse(document.getElementById("authorStoriesData")?.textContent || "[]");
+        items = JSON.parse(document.getElementById("author-stories-data")?.textContent || "[]");
       } catch (_) {}
 
       if (!Array.isArray(items) || !items.length) {
@@ -430,7 +446,8 @@
           .replace(/&/g, "&amp;")
           .replace(/</g, "&lt;")
           .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
       }
 
       const fills = items.map(() => {
@@ -483,11 +500,13 @@
       }
 
       function goNext() {
+        if (sheet?.classList.contains("open")) return;
         if (currentIdx + 1 < items.length) renderStory(currentIdx + 1);
         else window.location.href = "{% url 'feed:home' %}";
       }
 
       function goPrev() {
+        if (sheet?.classList.contains("open")) return;
         if (currentIdx > 0) renderStory(currentIdx - 1);
       }
 
@@ -496,7 +515,10 @@
 
       function setPaused(val) {
         paused = val;
-        if (pauseBtn) pauseBtn.textContent = paused ? "▶" : "❚❚";
+        if (pauseBtn) {
+          pauseBtn.textContent = paused ? "▶" : "❚❚";
+          pauseBtn.setAttribute("aria-pressed", String(paused));
+        }
         lastTick = performance.now();
         if (activeVideo) {
           if (paused) activeVideo.pause();
@@ -504,20 +526,34 @@
         }
       }
 
-      openBtn?.addEventListener("click", () => { sheet?.classList.add("open"); setPaused(true); });
-      function closeSheet() { sheet?.classList.remove("open"); setPaused(false); }
+      openBtn?.addEventListener("click", () => {
+        sheet?.classList.add("open");
+        sheet?.setAttribute("aria-hidden", "false");
+        setPaused(true);
+        closeBtn?.focus();
+      });
+      function closeSheet() {
+        sheet?.classList.remove("open");
+        sheet?.setAttribute("aria-hidden", "true");
+        setPaused(false);
+        openBtn?.focus();
+      }
       closeBtn?.addEventListener("click", closeSheet);
       sheet?.addEventListener("click", (e) => { if (e.target === sheet) closeSheet(); });
       pauseBtn?.addEventListener("click", () => setPaused(!paused));
 
       document.addEventListener("keydown", (e) => {
+        const sheetOpen = Boolean(sheet?.classList.contains("open"));
         if (e.key === "Escape") {
-          if (sheet?.classList.contains("open")) closeSheet();
+          if (sheetOpen) closeSheet();
           else window.location.href = "{% url 'feed:home' %}";
-        } else if (e.key === "ArrowRight") {
+        } else if (!sheetOpen && e.key === "ArrowRight") {
           goNext();
-        } else if (e.key === "ArrowLeft") {
+        } else if (!sheetOpen && e.key === "ArrowLeft") {
           goPrev();
+        } else if (!sheetOpen && e.key === " " && e.target === document.body) {
+          e.preventDefault();
+          setPaused(!paused);
         }
       });
 
@@ -526,9 +562,11 @@
       function tick(now) {
         if (!paused) {
           const fill = fills[currentIdx];
-          if (activeVideo && Number.isFinite(activeVideo.duration) && activeVideo.duration > 0) {
-            const pct = Math.min(100, (activeVideo.currentTime / activeVideo.duration) * 100);
-            if (fill) fill.style.width = `${pct}%`;
+          if (activeVideo) {
+            if (Number.isFinite(activeVideo.duration) && activeVideo.duration > 0) {
+              const pct = Math.min(100, (activeVideo.currentTime / activeVideo.duration) * 100);
+              if (fill) fill.style.width = `${pct}%`;
+            }
             if (activeVideo.ended) { goNext(); return; }
           } else {
             elapsed += now - lastTick;

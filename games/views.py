@@ -75,12 +75,25 @@ def room_view(request, code):
         state.setdefault("history", [])
         safe_state = state
 
+    if game_type in ("uno", "mafia"):
+        my_color = "player"
+    else:
+        roles = state.get("roles") or {}
+        if roles.get("white") == username:
+            my_color = "white"
+        elif roles.get("black") == username:
+            my_color = "black"
+        else:
+            my_color = "spectator"
+
     return render(
         request,
         "games_room.html",
         {
             "room": room,
             "game_type": game_type,
+            "safe_state": safe_state,
             "safe_state_json": json.dumps(safe_state),
+            "my_color": my_color,
         },
     )
