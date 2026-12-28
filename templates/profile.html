@@ -153,212 +153,6 @@
   }
   .locked-box { text-align: center; padding: 36px 20px; color: var(--sr-muted); }
 
-  /* Format-aware video player (.sr-player) */
-  .sr-player {
-    --fmt-color: #38bdf8;
-    --fmt-glow: rgba(56, 189, 248, 0.25);
-    width: 100%;
-    padding: 3px;
-    border-radius: 16px;
-    background: linear-gradient(135deg, var(--fmt-color), rgba(15, 23, 42, 0.9));
-    box-shadow: 0 10px 28px var(--fmt-glow);
-  }
-  .sr-player[data-fmt="webm"] { --fmt-color: #22c55e; --fmt-glow: rgba(34, 197, 94, 0.25); }
-  .sr-player[data-fmt="ogg"]  { --fmt-color: #f59e0b; --fmt-glow: rgba(245, 158, 11, 0.25); }
-  .sr-player[data-fmt="mov"]  { --fmt-color: #a855f7; --fmt-glow: rgba(168, 85, 247, 0.25); }
-  .sr-player[data-fmt="mkv"]  { --fmt-color: #ec4899; --fmt-glow: rgba(236, 72, 153, 0.25); }
-
-  .sr-player-inner {
-    background: #020617;
-    border-radius: 13px;
-    border: 1px solid var(--fmt-color);
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-  }
-  .sr-player-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 8px 12px;
-    background: rgba(15, 23, 42, 0.9);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    font-size: 0.76rem;
-    color: #e2e8f0;
-  }
-  .sr-format-badge {
-    padding: 2px 8px;
-    border-radius: 999px;
-    font-weight: 800;
-    letter-spacing: 0.05em;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid var(--fmt-color);
-    color: var(--fmt-color);
-  }
-  .sr-video {
-    width: 100%;
-    max-height: 70vh;
-    object-fit: contain;
-    background: #000;
-    display: block;
-  }
-  .sr-player-controls {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 12px;
-    background: rgba(15, 23, 42, 0.95);
-  }
-  .sr-ctrl-btn {
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    background: rgba(30, 41, 59, 0.85);
-    color: #f8fafc;
-    border-radius: 8px;
-    padding: 5px 9px;
-    font-size: 0.82rem;
-    cursor: pointer;
-    flex-shrink: 0;
-  }
-  .sr-ctrl-btn:hover { border-color: var(--fmt-color); }
-  .sr-seek-wrap {
-    flex: 1;
-    height: 6px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.18);
-    overflow: hidden;
-    cursor: pointer;
-  }
-  .sr-seek-fill {
-    height: 100%;
-    width: 0%;
-    background: var(--fmt-color);
-  }
-
-  /* Story detail-style archive modal */
-  .story-modal-shell {
-    position: relative;
-    width: 100%;
-    max-width: 430px;
-    height: min(88vh, 780px);
-    height: min(88dvh, 780px);
-    border-radius: 22px;
-    overflow: hidden;
-    background: #000;
-    border: 1px solid var(--sr-border);
-    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
-    display: flex;
-    flex-direction: column;
-  }
-  .story-progress-wrap {
-    position: absolute;
-    top: 10px;
-    left: 12px;
-    right: 12px;
-    z-index: 20;
-    display: flex;
-    gap: 4px;
-  }
-  .story-progress-bar {
-    flex: 1 1 0;
-    height: 3px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.28);
-    overflow: hidden;
-  }
-  .story-progress-fill {
-    height: 100%;
-    width: 0%;
-    background: #fff;
-  }
-  .story-modal-header {
-    position: absolute;
-    top: 22px;
-    left: 12px;
-    right: 12px;
-    z-index: 20;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    color: #fff;
-    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.75);
-  }
-  .story-modal-author { display: flex; align-items: center; gap: 10px; min-width: 0; }
-  .story-modal-stage {
-    position: relative;
-    flex: 1;
-    min-height: 0;
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #020617;
-    color: #fff;
-  }
-  .story-modal-stage::before,
-  .story-modal-stage::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    height: 110px;
-    pointer-events: none;
-    z-index: 5;
-  }
-  .story-modal-stage::before { top: 0; background: linear-gradient(to bottom, rgba(0, 0, 0, 0.65), transparent); }
-  .story-modal-stage::after { bottom: 0; background: linear-gradient(to top, rgba(0, 0, 0, 0.78), transparent); }
-  .story-modal-media { width: 100%; height: 100%; object-fit: cover; }
-  .story-modal-text {
-    padding: 28px;
-    text-align: center;
-    font-size: clamp(18px, 5vw, 22px);
-    line-height: 1.5;
-    font-weight: 600;
-    overflow-wrap: anywhere;
-  }
-  .story-tap-zone {
-    position: absolute;
-    top: 64px;
-    bottom: 64px;
-    z-index: 14;
-    width: 36%;
-    border: 0;
-    background: transparent;
-    cursor: pointer;
-  }
-  .story-tap-zone.prev { left: 0; }
-  .story-tap-zone.next { right: 0; }
-  .story-modal-caption {
-    position: absolute;
-    left: 16px;
-    right: 16px;
-    bottom: 18px;
-    z-index: 16;
-    padding: 10px 14px;
-    border-radius: 14px;
-    background: rgba(15, 23, 42, 0.65);
-    color: #fff;
-    backdrop-filter: blur(8px);
-    font-size: 14px;
-    line-height: 1.45;
-    overflow-wrap: anywhere;
-  }
-  .story-icon-btn {
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    background: rgba(15, 23, 42, 0.55);
-    color: #fff;
-    font-size: 15px;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    backdrop-filter: blur(8px);
-  }
-
   /* Modals */
   .detail-modal {
     position: fixed;
@@ -400,7 +194,8 @@
     align-items: center;
     justify-content: center;
   }
-  .detail-media img {
+  .detail-media img,
+  .detail-media video {
     max-width: 100%;
     max-height: 75vh;
     width: auto;
@@ -462,7 +257,10 @@
   }
   @media (max-width: 600px) {
     .card { padding: 14px 10px; }
-    .posts-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .posts-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
     .post-card { border-radius: 10px; }
     .media-frame { aspect-ratio: 1 / 1; }
     .media-tag, .archive-status-pill { display: none; }
@@ -484,7 +282,6 @@
     .detail-modal { padding: 10px; }
     .detail-card { padding: 14px; }
     .detail-top { flex-wrap: wrap; }
-    .story-modal-shell { max-width: 100%; height: 100dvh; border-radius: 0; border: none; }
   }
 </style>
 {% endblock %}
@@ -683,39 +480,19 @@
   </div>
 </div>
 
-<!-- Story Archive Viewer Modal (story_detail.html uslubida) -->
-<div class="detail-modal" id="story-archive-modal" aria-hidden="true" style="padding:12px;">
-  <div class="story-modal-shell" role="dialog" aria-modal="true">
-    <div class="story-progress-wrap" id="archiveProgressWrap"></div>
-
-    <header class="story-modal-header">
-      <div class="story-modal-author">
-        <div class="avatar" style="width:36px;height:36px;font-size:0.9rem;border-width:1.5px;">
-          {% if target.avatar %}
-            <img src="{{ target.avatar.url }}" alt="@{{ target.username }}">
-          {% else %}
-            {{ target.username|slice:":1"|upper }}
-          {% endif %}
-        </div>
-        <div style="display:flex;flex-direction:column;min-width:0;">
-          <span id="archive-author" style="font-weight:700;font-size:14px;">@{{ target.username }}</span>
-          <span id="archive-date" style="font-size:12px;color:rgba(255,255,255,0.78);"></span>
-        </div>
-      </div>
-
-      <div style="display:flex;align-items:center;gap:6px;">
+<!-- Story Archive Viewer Modal -->
+<div class="detail-modal" id="story-archive-modal" aria-hidden="true">
+  <div class="detail-card" role="dialog" aria-modal="true" style="max-width: 680px;">
+    <div class="detail-top">
+      <span class="detail-author" id="archive-author">@user</span>
+      <div style="display:flex; align-items:center; gap:10px;">
         <span class="badge" id="archive-status-badge"></span>
-        <button id="archivePauseBtn" class="story-icon-btn" type="button" aria-label="To'xtatish">❚❚</button>
-        <button type="button" id="archive-close" class="story-icon-btn" aria-label="Yopish">✕</button>
+        <span class="detail-date" id="archive-date"></span>
+        <button type="button" id="archive-close" class="btn" aria-label="Yopish">✕</button>
       </div>
-    </header>
-
-    <section class="story-modal-stage">
-      <button class="story-tap-zone prev" id="archivePrevZone" type="button" aria-label="Oldingi story"></button>
-      <button class="story-tap-zone next" id="archiveNextZone" type="button" aria-label="Keyingi story"></button>
-      <div id="archive-media" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;"></div>
-      <div class="story-modal-caption" id="archive-caption" style="display:none;"></div>
-    </section>
+    </div>
+    <div class="detail-media" id="archive-media" style="display:none;"></div>
+    <p class="detail-caption" id="archive-caption" style="display:none;"></p>
   </div>
 </div>
 
@@ -776,85 +553,6 @@
   const emptyNote = document.getElementById("tab-empty-note");
   const tabCount = document.getElementById("tab-count");
 
-  function detectVideoFormat(url) {
-    const clean = String(url || "").split("?")[0].toLowerCase();
-    const ext = clean.split(".").pop();
-    return ["mp4", "webm", "ogg", "mov", "mkv"].includes(ext) ? ext : "video";
-  }
-
-  function formatTime(sec) {
-    if (!Number.isFinite(sec) || sec < 0) return "00:00";
-    const m = Math.floor(sec / 60);
-    const s = Math.floor(sec % 60);
-    return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-  }
-
-  function createFormatPlayer(videoUrl, autoplay = true) {
-    const fmt = detectVideoFormat(videoUrl);
-    const wrap = document.createElement("div");
-    wrap.className = "sr-player";
-    wrap.dataset.videoUrl = videoUrl;
-    wrap.dataset.fmt = fmt;
-
-    wrap.innerHTML = `
-      <div class="sr-player-inner">
-        <div class="sr-player-top">
-          <span class="sr-format-badge">${fmt.toUpperCase()}</span>
-          <span data-time-label>00:00 / 00:00</span>
-        </div>
-        <video class="sr-video" src="${videoUrl}" preload="metadata" playsinline ${autoplay ? "autoplay" : ""}></video>
-        <div class="sr-player-controls">
-          <button type="button" class="sr-ctrl-btn" data-play-btn title="Ijro / Pauza">${autoplay ? "❚❚" : "▶"}</button>
-          <div class="sr-seek-wrap" data-seek-wrap title="Vaqtga o'tish">
-            <div class="sr-seek-fill" data-seek-fill></div>
-          </div>
-          <button type="button" class="sr-ctrl-btn" data-mute-btn title="Ovoz">🔊</button>
-          <button type="button" class="sr-ctrl-btn" data-fs-btn title="To'liq ekran">⛶</button>
-        </div>
-      </div>
-    `;
-
-    const video = wrap.querySelector("video");
-    const playBtn = wrap.querySelector("[data-play-btn]");
-    const seekWrap = wrap.querySelector("[data-seek-wrap]");
-    const seekFill = wrap.querySelector("[data-seek-fill]");
-    const timeLabel = wrap.querySelector("[data-time-label]");
-    const muteBtn = wrap.querySelector("[data-mute-btn]");
-    const fsBtn = wrap.querySelector("[data-fs-btn]");
-
-    const syncPlayIcon = () => { playBtn.textContent = video.paused ? "▶" : "❚❚"; };
-    playBtn.addEventListener("click", () => {
-      if (video.paused) video.play().catch(() => {});
-      else video.pause();
-    });
-    video.addEventListener("play", syncPlayIcon);
-    video.addEventListener("pause", syncPlayIcon);
-    video.addEventListener("loadedmetadata", () => {
-      timeLabel.textContent = `00:00 / ${formatTime(video.duration)}`;
-    });
-    video.addEventListener("timeupdate", () => {
-      const pct = video.duration ? (video.currentTime / video.duration) * 100 : 0;
-      seekFill.style.width = `${Math.min(100, Math.max(0, pct))}%`;
-      timeLabel.textContent = `${formatTime(video.currentTime)} / ${formatTime(video.duration)}`;
-    });
-    seekWrap.addEventListener("click", (e) => {
-      if (!video.duration) return;
-      const rect = seekWrap.getBoundingClientRect();
-      const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
-      video.currentTime = ratio * video.duration;
-    });
-    muteBtn.addEventListener("click", () => {
-      video.muted = !video.muted;
-      muteBtn.textContent = video.muted ? "🔇" : "🔊";
-    });
-    fsBtn.addEventListener("click", () => {
-      const targetEl = wrap.querySelector(".sr-player-inner") || video;
-      targetEl.requestFullscreen?.().catch(() => {});
-    });
-
-    return wrap;
-  }
-
   function applyTab(tabName) {
     tabs.forEach((btn) => {
       const active = btn.dataset.tab === tabName;
@@ -890,40 +588,15 @@
   tabs.forEach((btn) => btn.addEventListener("click", () => applyTab(btn.dataset.tab || "text")));
   applyTab("text");
 
-  /* Story Archive Viewer (story_detail.html logikasi) */
   const archiveModal = document.getElementById("story-archive-modal");
   const archiveAuthor = document.getElementById("archive-author");
   const archiveDate = document.getElementById("archive-date");
   const archiveBadge = document.getElementById("archive-status-badge");
   const archiveMedia = document.getElementById("archive-media");
   const archiveCaption = document.getElementById("archive-caption");
-  const archiveProgressWrap = document.getElementById("archiveProgressWrap");
-  const archivePauseBtn = document.getElementById("archivePauseBtn");
 
-  const STORY_DURATION_MS = 7000;
-  let archiveIndex = 0;
-  let archiveFills = [];
-  let archiveElapsed = 0;
-  let archivePaused = false;
-  let archiveRaf = null;
-  let archiveLastTick = 0;
-
-  function stopArchiveTimer() {
-    if (archiveRaf) cancelAnimationFrame(archiveRaf);
-    archiveRaf = null;
-  }
-
-  function renderArchiveStory(idx) {
-    if (!archiveCards.length) return;
-    archiveIndex = ((idx % archiveCards.length) + archiveCards.length) % archiveCards.length;
-    const card = archiveCards[archiveIndex];
-    archiveElapsed = 0;
-    archiveLastTick = performance.now();
-
-    archiveFills.forEach((fill, i) => {
-      fill.style.width = i < archiveIndex ? "100%" : "0%";
-    });
-
+  function openArchiveModal(card) {
+    if (!archiveModal) return;
     archiveAuthor.textContent = card.dataset.author || "@user";
     archiveDate.textContent = card.dataset.date || "";
     const statusText = card.dataset.status || "Arxiv";
@@ -935,90 +608,34 @@
     const vidUrl = card.dataset.videoUrl || "";
     archiveMedia.innerHTML = "";
     if (imgUrl) {
+      archiveMedia.style.display = "flex";
       const img = document.createElement("img");
-      img.className = "story-modal-media";
       img.src = imgUrl;
       img.alt = "Story rasmi";
       archiveMedia.appendChild(img);
     } else if (vidUrl) {
+      archiveMedia.style.display = "flex";
       const video = document.createElement("video");
-      video.className = "story-modal-media";
       video.src = vidUrl;
       video.controls = true;
-      video.autoplay = !archivePaused;
+      video.autoplay = true;
       video.playsInline = true;
       archiveMedia.appendChild(video);
     } else {
-      const div = document.createElement("div");
-      div.className = "story-modal-text";
-      div.textContent = card.dataset.body || "Story";
-      archiveMedia.appendChild(div);
+      archiveMedia.style.display = "none";
     }
 
     const body = (card.dataset.body || "").trim();
-    archiveCaption.style.display = body && (imgUrl || vidUrl) ? "block" : "none";
+    archiveCaption.style.display = body ? "block" : "none";
     archiveCaption.textContent = body;
-  }
-
-  function tickArchive(now) {
-    if (!archiveModal?.classList.contains("is-open")) return;
-    if (!archivePaused) {
-      const fill = archiveFills[archiveIndex];
-      const video = archiveMedia.querySelector("video");
-      if (video && Number.isFinite(video.duration) && video.duration > 0) {
-        const pct = Math.min(100, (video.currentTime / video.duration) * 100);
-        if (fill) fill.style.width = `${pct}%`;
-        if (video.ended) { renderArchiveStory(archiveIndex + 1); }
-      } else {
-        archiveElapsed += now - archiveLastTick;
-        const pct = Math.min(100, (archiveElapsed / STORY_DURATION_MS) * 100);
-        if (fill) fill.style.width = `${pct}%`;
-        if (archiveElapsed >= STORY_DURATION_MS) { renderArchiveStory(archiveIndex + 1); }
-      }
-    }
-    archiveLastTick = now;
-    archiveRaf = requestAnimationFrame(tickArchive);
-  }
-
-  function openArchiveModal(card) {
-    if (!archiveModal) return;
-    archiveProgressWrap.innerHTML = "";
-    archiveFills = archiveCards.map(() => {
-      const bar = document.createElement("div");
-      bar.className = "story-progress-bar";
-      const fill = document.createElement("div");
-      fill.className = "story-progress-fill";
-      bar.appendChild(fill);
-      archiveProgressWrap.appendChild(bar);
-      return fill;
-    });
-    archivePaused = false;
-    archivePauseBtn.textContent = "❚❚";
     archiveModal.classList.add("is-open");
-    renderArchiveStory(Math.max(0, archiveCards.indexOf(card)));
-    stopArchiveTimer();
-    archiveLastTick = performance.now();
-    archiveRaf = requestAnimationFrame(tickArchive);
   }
 
   function closeArchiveModal() {
-    stopArchiveTimer();
     archiveModal?.classList.remove("is-open");
     if (archiveMedia) archiveMedia.innerHTML = "";
   }
 
-  archivePauseBtn?.addEventListener("click", () => {
-    archivePaused = !archivePaused;
-    archivePauseBtn.textContent = archivePaused ? "▶" : "❚❚";
-    archiveLastTick = performance.now();
-    const video = archiveMedia.querySelector("video");
-    if (video) {
-      if (archivePaused) video.pause();
-      else video.play().catch(() => {});
-    }
-  });
-  document.getElementById("archivePrevZone")?.addEventListener("click", () => renderArchiveStory(archiveIndex - 1));
-  document.getElementById("archiveNextZone")?.addEventListener("click", () => renderArchiveStory(archiveIndex + 1));
   archiveCards.forEach((card) => card.addEventListener("click", () => openArchiveModal(card)));
   document.getElementById("archive-close")?.addEventListener("click", closeArchiveModal);
   archiveModal?.addEventListener("click", (e) => { if (e.target === archiveModal) closeArchiveModal(); });
@@ -1156,7 +773,12 @@
       mediaEl.appendChild(img);
     } else if (vidUrl) {
       mediaEl.style.display = "flex";
-      mediaEl.appendChild(createFormatPlayer(vidUrl, true));
+      const video = document.createElement("video");
+      video.src = vidUrl;
+      video.controls = true;
+      video.autoplay = true;
+      video.playsInline = true;
+      mediaEl.appendChild(video);
     } else {
       mediaEl.style.display = "none";
     }
@@ -1191,9 +813,6 @@
     if (e.key === "Escape") {
       closePostDetail();
       closeArchiveModal();
-    } else if (archiveModal?.classList.contains("is-open")) {
-      if (e.key === "ArrowRight") renderArchiveStory(archiveIndex + 1);
-      if (e.key === "ArrowLeft") renderArchiveStory(archiveIndex - 1);
     }
   });
 

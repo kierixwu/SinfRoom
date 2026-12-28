@@ -3,6 +3,7 @@ import uuid
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 
+from .mafia_engine import sanitize_mafia_state_for_user
 from .models import GameRoom
 from .uno_engine import init_uno_state, sanitize_uno_state_for_user
 
@@ -63,11 +64,27 @@ def room_view(request, code):
             room.save(update_fields=["state"])
 
         safe_state = sanitize_uno_state_for_user(state, username)
+    elif game_type == "mafia":
+        state.setdefault("game_type", game_type)
+        state.setdefault("phase", "lobby")
+        state.setdefault("history", [])
+        safe_state = sanitize_mafia_state_for_user(state, username)
     else:
         state.setdefault("game_type", game_type)
         state.setdefault("phase", "lobby")
         state.setdefault("history", [])
         safe_state = state
+
+    if game_type in ("uno", "mafia"):
+        my_color = "player"
+    else:
+        roles = state.get("roles") or {}
+        if roles.get("white") == username:
+            my_color = "white"
+        elif roles.get("black") == username:
+            my_color = "black"
+        else:
+            my_color = "spectator"
 
     return render(
         request,
@@ -75,6 +92,8 @@ def room_view(request, code):
         {
             "room": room,
             "game_type": game_type,
+            "safe_state": safe_state,
             "safe_state_json": json.dumps(safe_state),
+            "my_color": my_color,
         },
     )

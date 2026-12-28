@@ -3,6 +3,9 @@ from datetime import timedelta
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
+from django.core.cache import cache
+from django.core.exceptions import ValidationError
+from django.db.models import Count, Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import NoReverseMatch, reverse
@@ -10,8 +13,23 @@ from django.utils import timezone
 from django.contrib.auth import get_user_model
 from django.db.models import Q
 
+from feed.forms import validate_media_file
+from feed.models import Story
 from .forms import RegisterForm
 from .models import Follow, UserModel
+
+LOGIN_MAX_ATTEMPTS = 5
+LOGIN_LOCKOUT_SECONDS = 300
+
+
+def _login_rate_limit(request):
+    ip = request.META.get("REMOTE_ADDR", "unknown")
+    key = f"login_attempts:{ip}"
+    attempts = cache.get(key, 0)
+    if attempts >= LOGIN_MAX_ATTEMPTS:
+        return False
+    cache.set(key, attempts + 1, LOGIN_LOCKOUT_SECONDS)
+    return True
 
 try:
     from feed.models import Post, Story
@@ -32,13 +50,19 @@ def register_view(request):
 def login_view(request):
     error = None
     if request.method == "POST":
+        if not _login_rate_limit(request):
+            error = "Juda ko'p urinish. 5 daqiqadan keyin qayta urining."
+            return render(request, "login.html", {"error": error})
         username = request.POST.get("username", "").strip()
         password = request.POST.get("password", "")
         user = authenticate(request, username=username, password=password)
         if user is not None:
+            ip = request.META.get("REMOTE_ADDR", "unknown")
+            cache.delete(f"login_attempts:{ip}")
             login(request, user)
             return redirect("accounts:profile", username=user.username)
         error = "Username yoki parol noto'g'ri."
+        return render(request, "login.html", {"error": error, "username": username})
     return render(request, "login.html", {"error": error})
 
 
@@ -48,6 +72,16 @@ def logout_view(request):
         logout(request)
         return redirect("accounts:login")
     return redirect("accounts:profile", username=request.user.username)
+
+
+def can_view_profile(target, viewer):
+    """Yopiq (private) profilga kirish ruxsatini tekshiradi."""
+    if target == viewer:
+        return True
+    if not target.is_private:
+        return True
+    follow = Follow.objects.filter(follower=viewer, following=target, is_accepted=True).first()
+    return bool(follow)
 
 
 def _media_url(obj, field_name):
@@ -78,7 +112,15 @@ def profile_view(request, username):
                 target.email = email
                 update_fields.append("email")
             if "avatar" in request.FILES and hasattr(target, "avatar"):
-                target.avatar = request.FILES["avatar"]
+                avatar = request.FILES["avatar"]
+                try:
+                    validate_media_file(avatar, is_video=False)
+                except ValidationError as exc:
+                    if is_ajax:
+                        return JsonResponse({"ok": False, "error": exc.messages[0]}, status=400)
+                    messages.error(request, exc.messages[0])
+                    return redirect("accounts:profile", username=username)
+                target.avatar = avatar
                 update_fields.append("avatar")
 
             if update_fields:
@@ -108,11 +150,7 @@ def profile_view(request, username):
         return redirect("accounts:profile", username=username)
 
     follow = Follow.objects.filter(follower=request.user, following=target).first()
-    can_view = (
-        target == request.user
-        or not target.is_private
-        or bool(follow and follow.is_accepted)
-    )
+    can_view = can_view_profile(target, request.user)
 
     followers_count = Follow.objects.filter(following=target, is_accepted=True).count()
     following_count = Follow.objects.filter(follower=target, is_accepted=True).count()
@@ -152,7 +190,11 @@ def profile_view(request, username):
                 try:
                     comment_url = reverse("feed:add_comment_ajax", kwargs={"post_id": p.id})
                 except NoReverseMatch:
-                    comment_url = f"/feed/posts/{p.id}/comment/"
+                    comment_url = f"/posts/{p.id}/comment/"
+                try:
+                    edit_url = reverse("feed:edit_post_ajax", kwargs={"post_id": p.id})
+                except NoReverseMatch:
+                    edit_url = f"/posts/{p.id}/edit/"
 
                 posts_data.append({
                     "id": p.id,
@@ -160,6 +202,7 @@ def profile_view(request, username):
                     "image_url": image_url,
                     "video_url": video_url,
                     "comment_url": comment_url,
+                    "edit_url": edit_url,
                     "created_at": p.created_at,
                     "comments_count": len(comments_list),
                     "comments": comments_list,
@@ -219,7 +262,9 @@ def follow_requests_view(request):
     if request.method == "POST":
         follow_id = request.POST.get("follow_id")
         action = request.POST.get("action")
-        follow_obj = get_object_or_404(Follow, id=follow_id, following=request.user)
+        if not str(follow_id or "").isdigit():
+            return redirect("accounts:follow_requests")
+        follow_obj = get_object_or_404(Follow, id=int(follow_id), following=request.user)
 
         if action == "accept":
             follow_obj.is_accepted = True

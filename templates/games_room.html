@@ -11,6 +11,9 @@
       --light-sq: #e2e8f0;
       --dark-sq: #64748b;
       --sel: #facc15;
+      --chat-bubble-in: var(--sr-panel-2, #1a1a1f);
+      --chat-bubble-out: var(--sr-accent, #0095f6);
+      --chat-input-bg: var(--sr-panel-2, #121215);
     }
 
     * { box-sizing: border-box; }
@@ -60,11 +63,12 @@
 
     .layout {
       display: grid;
-      grid-template-columns: 1fr 350px;
+      grid-template-columns: 1fr 390px;
       gap: 16px;
-      max-width: 1240px;
+      max-width: 1280px;
       margin: 18px auto;
       padding: 0 16px;
+      align-items: start;
     }
 
     .card {
@@ -75,6 +79,12 @@
       box-shadow: var(--sr-shadow);
       backdrop-filter: blur(24px) saturate(180%);
       -webkit-backdrop-filter: blur(24px) saturate(180%);
+    }
+
+    .sidebar-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
 
     .meta-row {
@@ -207,31 +217,148 @@
     }
     .mafia-player.dead { opacity: 0.55; border-style: dashed; }
 
-    .list { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; }
+    .list { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 180px; overflow-y: auto; }
     .player-item, .log-item { background: var(--sr-panel-2); border: 1px solid var(--sr-border); border-radius: 8px; padding: 8px 10px; font-size: 13px; overflow-wrap: anywhere; }
-    .chat-msg.mafia-msg { border-color: var(--sr-danger-border); background: var(--sr-danger-bg); color: var(--sr-danger-text); }
-    .chat-head { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
-    .chat-form { display: flex; gap: 8px; margin-top: 6px; }
-    .chat-input {
+
+    /* Room Chat — Instagram / Telegram style (mine right, others left) */
+    .room-chat-card {
+      padding: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      height: 430px;
+      min-height: 360px;
+    }
+    .room-chat-head {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--sr-border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--sr-panel-2);
+    }
+    .room-chat-head h3 { margin: 0; font-size: 15px; font-weight: 800; }
+    .room-chat-sub {
+      padding: 6px 14px;
+      border-bottom: 1px solid var(--sr-border);
+      font-size: 12px;
+      color: var(--sr-muted);
+    }
+    .room-chat-feed {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .room-chat-empty {
+      margin: auto;
+      text-align: center;
+      color: var(--sr-muted);
+      font-size: 13px;
+    }
+    .rc-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 7px;
+      align-self: flex-start;
+      max-width: 84%;
+    }
+    .rc-row.mine {
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    }
+    .rc-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--sr-panel-2);
+      border: 1px solid var(--sr-border);
+      color: var(--sr-text);
+      font-size: 11px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .rc-bubble {
+      background: var(--chat-bubble-in);
+      color: var(--sr-text);
+      border: 1px solid var(--sr-border);
+      border-radius: 16px 16px 16px 5px;
+      padding: 8px 12px;
+      min-width: 0;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    .rc-row.mine .rc-bubble {
+      background: var(--chat-bubble-out);
+      color: #ffffff;
+      border-color: transparent;
+      border-radius: 16px 16px 5px 16px;
+    }
+    .rc-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--sr-muted);
+      margin-bottom: 2px;
+    }
+    .rc-row.mine .rc-meta { color: rgba(255, 255, 255, 0.82); justify-content: flex-end; }
+    .rc-tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(239, 68, 68, 0.22);
+      color: #fca5a5;
+    }
+    .rc-row.mafia .rc-bubble {
+      border-color: var(--sr-danger-border);
+      background: var(--sr-danger-bg);
+      color: var(--sr-danger-text);
+    }
+    .rc-text { font-size: 13.5px; line-height: 1.38; white-space: pre-wrap; }
+
+    .room-chat-form {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-top: 1px solid var(--sr-border);
+      background: var(--sr-panel-2);
+    }
+    .room-chat-input {
       flex: 1;
       min-width: 0;
-      padding: 8px 10px;
-      border-radius: 10px;
+      padding: 9px 14px;
+      border-radius: 999px;
       border: 1px solid var(--sr-border);
-      background: var(--sr-panel-2);
+      background: var(--chat-input-bg);
       color: var(--sr-text);
-      font-size: 14px;
+      font-size: 13.5px;
     }
-    .chat-input:focus { outline: none; border-color: var(--sr-accent); }
+    .room-chat-input:focus { outline: none; border-color: var(--sr-accent); }
+    .room-chat-send {
+      border-radius: 999px;
+      padding: 9px 16px;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
     .muted { color: var(--sr-muted); font-size: 13px; }
 
     @media (max-width: 900px) {
       .layout { grid-template-columns: 1fr; margin: 12px auto; padding: 0 12px; }
+      .room-chat-card { height: 390px; }
     }
     @media (max-width: 600px) {
       .topbar { padding: 10px 12px; flex-wrap: wrap; }
       .topbar-left { width: 100%; justify-content: space-between; }
       .card { padding: 12px; }
+      .room-chat-card { padding: 0; height: 380px; }
       .board {
         grid-template-columns: repeat(8, minmax(32px, calc((100vw - 56px) / 8)));
         grid-template-rows: repeat(8, minmax(32px, calc((100vw - 56px) / 8)));
@@ -242,8 +369,6 @@
       .uno-card { width: 72px; height: 108px; font-size: 20px; border-radius: 12px; }
       .uno-hand { gap: 8px; justify-content: center; }
       .mafia-grid { grid-template-columns: 1fr; }
-      .chat-form { flex-direction: column; }
-      .chat-form button { width: 100%; }
     }
   </style>
 </head>
@@ -369,26 +494,34 @@
       {% endif %}
     </section>
 
-    <aside class="card">
-      <h3>Ishtirokchilar</h3>
-      <ul id="playersList" class="list"><li class="muted">Yuklanmoqda...</li></ul>
+    <aside class="sidebar-stack">
+      <section class="card">
+        <h3 style="margin:0 0 8px;">Ishtirokchilar</h3>
+        <ul id="playersList" class="list" style="margin-bottom:0;"><li class="muted">Yuklanmoqda...</li></ul>
+      </section>
 
-      <div class="chat-head">
-        <h3 style="margin:0;">Xona chati</h3>
-        <select id="roomChatChannel" aria-label="Chat kanali" style="margin-left:auto; padding:4px 8px; font-size:12px;">
-          <option value="public">Umumiy (Ertalab)</option>
-          <option value="mafia" style="display:none;">Mafiya (Kecha)</option>
-        </select>
-      </div>
-      <div id="roomChatNotice" class="muted" style="margin-bottom:6px;"></div>
-      <ul id="roomChatList" class="list"><li class="muted">Xabarlar hali yo‘q.</li></ul>
-      <form id="roomChatForm" class="chat-form">
-        <input id="roomChatInput" class="chat-input" type="text" placeholder="Xabar yozing..." autocomplete="off" maxlength="400" aria-label="Xona chatiga xabar">
-        <button id="roomChatSendBtn" type="submit" class="primary">Yuborish</button>
-      </form>
+      <section class="card room-chat-card" aria-label="Xona chati">
+        <div class="room-chat-head">
+          <h3>Xona chati</h3>
+          <select id="roomChatChannel" aria-label="Chat kanali" style="margin-left:auto; padding:4px 8px; font-size:12px;">
+            <option value="public">Umumiy (Ertalab)</option>
+            <option value="mafia" style="display:none;">Mafiya (Kecha)</option>
+          </select>
+        </div>
+        <div id="roomChatNotice" class="room-chat-sub">Umumiy chat faol.</div>
+        <div id="roomChatList" class="room-chat-feed">
+          <div class="room-chat-empty">Xabarlar hali yo‘q.</div>
+        </div>
+        <form id="roomChatForm" class="room-chat-form" novalidate>
+          <input id="roomChatInput" class="room-chat-input" type="text" placeholder="Xabar yozing..." autocomplete="off" maxlength="400" aria-label="Xona chatiga xabar">
+          <button id="roomChatSendBtn" type="submit" class="primary room-chat-send">Yuborish</button>
+        </form>
+      </section>
 
-      <h3 style="margin-top:16px;">Tarix / Log</h3>
-      <ul id="logList" class="list"><li class="muted">Hali yurish yo‘q.</li></ul>
+      <section class="card">
+        <h3 style="margin:0 0 8px;">Tarix / Log</h3>
+        <ul id="logList" class="list" style="margin-bottom:0;"><li class="muted">Hali yurish yo‘q.</li></ul>
+      </section>
     </aside>
   </main>
 
@@ -410,7 +543,7 @@
     })();
   </script>
 
-<script>
+  <script>
     (() => {
       const body = document.body;
       const roomCode = (body.dataset.roomCode || "").trim();
@@ -495,40 +628,73 @@
         if (mode === "ok" || mode === "err") wsBadge.classList.add(mode);
       }
 
+      function buildChatBubbleNode(msgObj) {
+        const sender = String(msgObj?.sender || "user");
+        const isMine = Boolean(username && sender === username);
+        const isMafia = msgObj?.channel === "mafia";
+
+        const row = document.createElement("div");
+        row.className = `rc-row${isMine ? " mine" : ""}${isMafia ? " mafia" : ""}`;
+
+        const avatar = document.createElement("span");
+        avatar.className = "rc-avatar";
+        avatar.textContent = sender.slice(0, 1).toUpperCase();
+
+        const bubble = document.createElement("div");
+        bubble.className = "rc-bubble";
+
+        const meta = document.createElement("div");
+        meta.className = "rc-meta";
+
+        const author = document.createElement("strong");
+        author.textContent = `@${sender}`;
+        meta.appendChild(author);
+
+        if (isMafia) {
+          const tag = document.createElement("span");
+          tag.className = "rc-tag";
+          tag.textContent = "MAFIYA";
+          meta.appendChild(tag);
+        }
+
+        const timeTxt = msgObj?.time || msgObj?.created_at || "";
+        if (timeTxt) {
+          const tm = document.createElement("span");
+          tm.textContent = timeTxt;
+          meta.appendChild(tm);
+        }
+
+        const textEl = document.createElement("div");
+        textEl.className = "rc-text";
+        textEl.textContent = msgObj?.text || "";
+
+        bubble.append(meta, textEl);
+        row.append(avatar, bubble);
+        return row;
+      }
+
       function clearRoomChat() {
         if (!roomChatList) return;
-        roomChatList.innerHTML = '<li class="muted">O‘yin tugadi — chat tozalandi.</li>';
+        roomChatList.innerHTML = '<div class="room-chat-empty">O‘yin tugadi — chat tozalandi.</div>';
       }
 
       function renderChatHistory(items) {
         if (!roomChatList) return;
         const list = Array.isArray(items) ? items : [];
         if (!list.length) {
-          roomChatList.innerHTML = '<li class="muted">Xabarlar hali yo‘q.</li>';
+          roomChatList.innerHTML = '<div class="room-chat-empty">Xabarlar hali yo‘q.</div>';
           return;
         }
         roomChatList.innerHTML = "";
-        list.forEach((m) => {
-          const li = document.createElement("li");
-          const isMafia = m.channel === "mafia";
-          li.className = `log-item chat-msg${isMafia ? " mafia-msg" : ""}`;
-          const prefix = isMafia ? "[MAFIYA] " : "";
-          li.textContent = `${prefix}@${m.sender || "user"}: ${m.text || ""}`;
-          roomChatList.appendChild(li);
-        });
+        list.forEach((m) => roomChatList.appendChild(buildChatBubbleNode(m)));
         roomChatList.scrollTop = roomChatList.scrollHeight;
       }
 
       function appendChatMessage(msgObj) {
         if (!msgObj || !msgObj.text || !roomChatList) return;
-        const empty = roomChatList.querySelector(".muted");
+        const empty = roomChatList.querySelector(".room-chat-empty");
         if (empty) empty.remove();
-        const li = document.createElement("li");
-        const isMafia = msgObj.channel === "mafia";
-        li.className = `log-item chat-msg${isMafia ? " mafia-msg" : ""}`;
-        const prefix = isMafia ? "[MAFIYA] " : "";
-        li.textContent = `${prefix}@${msgObj.sender || "user"}: ${msgObj.text}`;
-        roomChatList.appendChild(li);
+        roomChatList.appendChild(buildChatBubbleNode(msgObj));
         roomChatList.scrollTop = roomChatList.scrollHeight;
       }
 
@@ -596,9 +762,10 @@
       function sendPayload(payload) {
         if (!socket || socket.readyState !== WebSocket.OPEN) {
           appendLog("WebSocket hozircha ulanmagan.", true);
-          return;
+          return false;
         }
         socket.send(JSON.stringify(payload));
+        return true;
       }
 
       function renderPlayers() {
@@ -1092,9 +1259,10 @@
         const text = (roomChatInput?.value || "").trim();
         if (!text) return;
         const channel = roomChatChannel?.value || "public";
-        sendPayload({ type: "chat_message", text, channel });
-        roomChatInput.value = "";
-        roomChatInput.focus();
+        if (sendPayload({ type: "chat_message", text, channel })) {
+          roomChatInput.value = "";
+          roomChatInput.focus();
+        }
       });
 
       roomChatChannel?.addEventListener("change", renderChatControls);
@@ -1202,7 +1370,7 @@
             return;
           }
           if (data.type === "chat_message") {
-            appendChatMessage({ sender: data.sender, text: data.text, channel: data.channel });
+            appendChatMessage({ sender: data.sender, text: data.text, channel: data.channel, time: data.time });
             return;
           }
 

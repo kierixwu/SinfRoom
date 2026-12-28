@@ -341,11 +341,7 @@
       <p class="lg-hero-sub">Foydalanuvchilar (@username, ism, bio) va postlar bo'yicha qidiring</p>
     </div>
     <span class="lg-count-pill" id="search-count-pill">
-      {% if is_searching %}
-        {{ users|length }} foydalanuvchi • {{ posts|length }} post
-      {% else %}
-        {{ recent_users|length }} oxirgi profil
-      {% endif %}
+      {{ users|length }} foydalanuvchi • {{ posts|length }} post
     </span>
   </div>
 
@@ -382,93 +378,50 @@
 
 <div id="users-section">
   <div class="lg-section-title">
-    <span id="users-section-title">
-      {% if is_searching %}Foydalanuvchilar{% else %}Oxirgi qidirilgan profillar{% endif %}
-    </span>
-    <span class="muted" id="users-count-label">
-      {% if is_searching %}{{ users|length }} ta{% else %}{{ recent_users|length }} ta{% endif %}
-    </span>
+    <span>Foydalanuvchilar</span>
+    <span class="muted" id="users-count-label">{{ users|length }} ta</span>
   </div>
   <section class="lg-results-grid" id="search-users-grid" aria-live="polite">
-    {% if is_searching %}
-      {% for item in users %}
-        <article class="lg-user-card">
-          <div class="lg-user-left">
-            <a href="{{ item.profile_url }}" style="text-decoration:none;flex-shrink:0;">
-              {% if item.avatar_url %}
-                <img class="lg-avatar" src="{{ item.avatar_url }}" alt="{{ item.username }}">
-              {% else %}
-                <span class="lg-avatar">{{ item.username|slice:":1"|upper }}</span>
+    {% for item in users %}
+      <article class="lg-user-card">
+        <div class="lg-user-left">
+          <a href="{{ item.profile_url }}" style="text-decoration:none;flex-shrink:0;">
+            {% if item.avatar_url %}
+              <img class="lg-avatar" src="{{ item.avatar_url }}" alt="{{ item.username }}">
+            {% else %}
+              <span class="lg-avatar">{{ item.username|slice:":1"|upper }}</span>
+            {% endif %}
+          </a>
+          <div class="lg-user-meta">
+            <div class="lg-username-row">
+              <a class="lg-username" href="{{ item.profile_url }}">@{{ item.username }}</a>
+              {% if item.is_private %}<span class="lg-badge">Yopiq</span>{% endif %}
+              {% if item.follow_state == "following" %}
+                <span class="lg-badge following">Obunachi</span>
+              {% elif item.follow_state == "pending" %}
+                <span class="lg-badge">So'rov yuborilgan</span>
               {% endif %}
-            </a>
-            <div class="lg-user-meta">
-              <div class="lg-username-row">
-                <a class="lg-username" href="{{ item.profile_url }}">@{{ item.username }}</a>
-                {% if item.is_private %}<span class="lg-badge">Yopiq</span>{% endif %}
-                {% if item.follow_state == "following" %}
-                  <span class="lg-badge following">Obunachi</span>
-                {% elif item.follow_state == "pending" %}
-                  <span class="lg-badge">So'rov yuborilgan</span>
-                {% endif %}
-              </div>
-              {% if item.full_name or item.bio %}
-                <div class="lg-bio">
-                  {% if item.full_name %}{{ item.full_name }}{% endif %}{% if item.full_name and item.bio %} • {% endif %}{% if item.bio %}{{ item.bio }}{% endif %}
-                </div>
-              {% endif %}
-              <div class="lg-stats">{{ item.followers_count }} ta obunachi</div>
             </div>
-          </div>
-          <a class="lg-profile-btn" href="{{ item.profile_url }}">Profil</a>
-        </article>
-      {% empty %}
-        <div class="lg-empty">
-          <strong>Foydalanuvchi topilmadi</strong>
-          <span>Boshqa username yoki kalit so'z bilan urinib ko'ring.</span>
-        </div>
-      {% endfor %}
-    {% else %}
-      {% for item in recent_users %}
-        <article class="lg-user-card">
-          <div class="lg-user-left">
-            <a href="{{ item.profile_url }}" style="text-decoration:none;flex-shrink:0;">
-              {% if item.avatar_url %}
-                <img class="lg-avatar" src="{{ item.avatar_url }}" alt="{{ item.username }}">
-              {% else %}
-                <span class="lg-avatar">{{ item.username|slice:":1"|upper }}</span>
-              {% endif %}
-            </a>
-            <div class="lg-user-meta">
-              <div class="lg-username-row">
-                <a class="lg-username" href="{{ item.profile_url }}">@{{ item.username }}</a>
-                {% if item.is_private %}<span class="lg-badge">Yopiq</span>{% endif %}
-                {% if item.follow_state == "following" %}
-                  <span class="lg-badge following">Obunachi</span>
-                {% elif item.follow_state == "pending" %}
-                  <span class="lg-badge">So'rov yuborilgan</span>
-                {% endif %}
+            {% if item.full_name or item.bio %}
+              <div class="lg-bio">
+                {% if item.full_name %}{{ item.full_name }}{% endif %}{% if item.full_name and item.bio %} • {% endif %}{% if item.bio %}{{ item.bio }}{% endif %}
               </div>
-              {% if item.full_name or item.bio %}
-                <div class="lg-bio">
-                  {% if item.full_name %}{{ item.full_name }}{% endif %}{% if item.full_name and item.bio %} • {% endif %}{% if item.bio %}{{ item.bio }}{% endif %}
-                </div>
-              {% endif %}
-              <div class="lg-stats">{{ item.followers_count }} ta obunachi</div>
-            </div>
+            {% endif %}
+            <div class="lg-stats">{{ item.followers_count }} ta obunachi</div>
           </div>
-          <a class="lg-profile-btn" href="{{ item.profile_url }}">Profil</a>
-        </article>
-      {% empty %}
-        <div class="lg-empty">
-          <strong>Qidiruv tarixi bo'sh</strong>
-          <span>Foydalanuvchi yoki post qidiring.</span>
         </div>
-      {% endfor %}
-    {% endif %}
+        <a class="lg-profile-btn" href="{{ item.profile_url }}">Profil</a>
+      </article>
+    {% empty %}
+      <div class="lg-empty">
+        <strong>Foydalanuvchi topilmadi</strong>
+        <span>Boshqa username yoki kalit so'z bilan urinib ko'ring.</span>
+      </div>
+    {% endfor %}
   </section>
 </div>
 
-<div id="posts-section" {% if not is_searching %}style="display:none;"{% endif %}>
+<div id="posts-section">
   <div class="lg-section-title">
     <span>Postlar</span>
     <span class="muted" id="posts-count-label">{{ posts|length }} ta</span>
@@ -510,7 +463,7 @@
 
 {% block extra_script %}
 <script>
-  // Filter Tabs + Live Search (Users + Recent Profiles + Posts)
+  // Filter Tabs + Live Search (Users + Posts)
   (() => {
     const form = document.getElementById("page-search-form");
     const input = document.getElementById("page-search-input");
@@ -518,7 +471,6 @@
     const usersGrid = document.getElementById("search-users-grid");
     const postsGrid = document.getElementById("search-posts-grid");
     const usersSection = document.getElementById("users-section");
-    const usersSectionTitle = document.getElementById("users-section-title");
     const postsSection = document.getElementById("posts-section");
     const countPill = document.getElementById("search-count-pill");
     const usersCountLabel = document.getElementById("users-count-label");
@@ -527,31 +479,18 @@
     if (!form || !input || !usersGrid || !postsGrid) return;
 
     let activeTab = "{{ search_type|default:'all'|escapejs }}";
-    let isSearching = {{ is_searching|yesno:"true,false" }};
     let timer = null;
     let controller = null;
 
     function esc(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
+      return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     }
+    function escapeAttr(str) { return esc(str); }
 
     function applyTabVisibility() {
-      tabs.forEach((t) => {
-        const active = t.getAttribute("data-filter-tab") === activeTab;
-        t.classList.toggle("is-active", active);
-        t.setAttribute("aria-selected", String(active));
-      });
-      if (usersSection) {
-        usersSection.style.display = (isSearching && activeTab === "posts") ? "none" : "";
-      }
-      if (postsSection) {
-        postsSection.style.display = (!isSearching || activeTab === "users") ? "none" : "";
-      }
+      tabs.forEach((t) => { const active = t.getAttribute("data-filter-tab") === activeTab; t.classList.toggle("is-active", active); t.setAttribute("aria-selected", String(active)); });
+      if (usersSection) usersSection.style.display = (activeTab === "posts") ? "none" : "";
+      if (postsSection) postsSection.style.display = (activeTab === "users") ? "none" : "";
     }
     applyTabVisibility();
 
@@ -562,10 +501,10 @@
       });
     });
 
-    function renderUsers(items, emptyTitle, emptySub) {
+    function renderUsers(items) {
       if (usersCountLabel) usersCountLabel.textContent = `${items.length} ta`;
       if (!items.length) {
-        usersGrid.innerHTML = `<div class="lg-empty"><strong>${esc(emptyTitle)}</strong><span>${esc(emptySub)}</span></div>`;
+        usersGrid.innerHTML = `<div class="lg-empty"><strong>Foydalanuvchi topilmadi</strong><span>Boshqa username yoki kalit so'z bilan urinib ko'ring.</span></div>`;
         return;
       }
       usersGrid.innerHTML = items.map((item) => {
@@ -576,24 +515,22 @@
         const privateBadge = item.is_private ? `<span class="lg-badge">Yopiq</span>` : "";
         const followBadge = item.follow_state === "following"
           ? `<span class="lg-badge following">Obunachi</span>`
-          : item.follow_state === "pending"
-            ? `<span class="lg-badge">So'rov yuborilgan</span>`
-            : "";
+          : item.follow_state === "pending" ? `<span class="lg-badge">So'rov yuborilgan</span>` : "";
         const bioParts = [item.full_name, item.bio].filter(Boolean).map(esc).join(" • ");
         return `
           <article class="lg-user-card">
             <div class="lg-user-left">
-              <a href="${esc(item.profile_url)}" style="text-decoration:none;flex-shrink:0;">${avatarHtml}</a>
+              <a href="${escapeAttr(item.profile_url)}" style="text-decoration:none;flex-shrink:0;">${avatarHtml}</a>
               <div class="lg-user-meta">
                 <div class="lg-username-row">
-                  <a class="lg-username" href="${esc(item.profile_url)}">@${esc(item.username)}</a>
+                  <a class="lg-username" href="${escapeAttr(item.profile_url)}">@${esc(item.username)}</a>
                   ${privateBadge}${followBadge}
                 </div>
                 ${bioParts ? `<div class="lg-bio">${bioParts}</div>` : ""}
                 <div class="lg-stats">${Number(item.followers_count || 0)} ta obunachi</div>
               </div>
             </div>
-            <a class="lg-profile-btn" href="${esc(item.profile_url)}">Profil</a>
+            <a class="lg-profile-btn" href="${escapeAttr(item.profile_url)}">Profil</a>
           </article>
         `;
       }).join("");
@@ -647,25 +584,13 @@
         });
         if (!resp.ok) return;
         const data = await resp.json();
-        if (!data || !data.ok) return;
-
-        isSearching = Boolean(data.is_searching);
-        const users = data.users || data.results || [];
-        const recentUsers = data.recent_users || [];
-        const posts = data.posts || [];
-
-        if (isSearching) {
-          if (usersSectionTitle) usersSectionTitle.textContent = "Foydalanuvchilar";
+        if (data && data.ok) {
+          const users = data.users || data.results || [];
+          const posts = data.posts || [];
           if (countPill) countPill.textContent = `${users.length} foydalanuvchi • ${posts.length} post`;
-          renderUsers(users, "Foydalanuvchi topilmadi", "Boshqa username yoki kalit so'z bilan urinib ko'ring.");
+          renderUsers(users);
           renderPosts(posts);
-        } else {
-          if (usersSectionTitle) usersSectionTitle.textContent = "Oxirgi qidirilgan profillar";
-          if (countPill) countPill.textContent = `${recentUsers.length} oxirgi profil`;
-          renderUsers(recentUsers, "Qidiruv tarixi bo'sh", "Foydalanuvchi yoki post qidiring.");
-          renderPosts([]);
         }
-        applyTabVisibility();
       } catch (err) {
         if (err.name !== "AbortError") console.error(err);
       }

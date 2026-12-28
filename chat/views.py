@@ -181,8 +181,9 @@ def class_chat_view(request):
     messages = list(
         Message.objects.filter(room=current_room)
         .select_related("sender")
-        .order_by("created_at", "id")[:100]
+        .order_by("-created_at", "-id")[:100]
     )
+    messages.reverse()
 
     read_state = RoomReadState.objects.filter(user=request.user, room=current_room).first()
     last_read_id = read_state.last_read_message_id if read_state else 0
